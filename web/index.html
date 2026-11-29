@@ -2350,6 +2350,31 @@ inherits: false;
 <body class="relative w-screen h-screen overflow-hidden">
   <!-- ===================== k9 • TELA DE CARREGAMENTO (Kármenor) ===================== -->
   <style>
+    /* ===== k13 • Divisões de Kármenor e Cápsula de Enxame Nanométrico ===== */
+    .nanite-icon { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -0.22em; margin: 0 .08em; background: url("data:image/webp;base64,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") center / contain no-repeat; filter: drop-shadow(0 0 3px rgba(0,229,255,.55)); }
+    .rb-ico.nanite-icon.nanite-hud { width: 30px; height: 30px; vertical-align: middle; margin: 0; font-size: 0; }
+    .nm-crest { display: inline-block; object-fit: contain; vertical-align: middle; filter: drop-shadow(0 2px 4px rgba(0,0,0,.6)); user-select: none; }
+    .nm-crest.big { filter: drop-shadow(0 0 14px color-mix(in srgb, var(--dg) 45%, transparent)) drop-shadow(0 4px 8px rgba(0,0,0,.7)); }
+    #leagueIco { display: grid; place-items: center; } #leagueIco .nm-crest.hud { width: 40px; height: 40px; margin-top: -4px; }
+    .dv-hero { display: flex; align-items: center; gap: 16px; padding: 14px; border-radius: 16px; margin-bottom: 10px;
+      background: radial-gradient(circle at 14% 50%, color-mix(in srgb, var(--dg) 28%, transparent), transparent 60%), linear-gradient(90deg, color-mix(in srgb, var(--dc) 30%, #0c0a09), rgba(12,10,9,.9)); border: 1px solid color-mix(in srgb, var(--dc) 70%, transparent); }
+    .dv-hero-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+    .dv-hero-t > b { font: 900 20px 'Orbitron', sans-serif; color: #fff; text-shadow: 0 0 12px var(--dg); } .dv-hero-t small { color: #d6d3d1; font-size: 12.5px; }
+    .dv-bar { display: block; height: 9px; border-radius: 6px; background: rgba(0,0,0,.5); overflow: hidden; border: 1px solid rgba(255,255,255,.12); margin: 3px 0; }
+    .dv-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--dc), var(--dg)); box-shadow: 0 0 10px var(--dg); }
+    .dv-perks { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12.5px; color: #fde68a; }
+    .dv-season { font-size: 12.5px; color: #d6d3d1; padding: 8px 12px; border-radius: 10px; background: rgba(28,25,23,.85); border: 1px solid #44403c; margin-bottom: 10px; } .dv-season .warn { color: #fda4af; }
+    .dv-list { display: flex; flex-direction: column; gap: 6px; }
+    .dv-row { position: relative; display: flex; align-items: center; gap: 12px; padding: 6px 12px 6px 8px; border-radius: 12px; background: rgba(28,25,23,.8); border: 1px solid #44403c; opacity: .72; }
+    .dv-row.is-past { opacity: .9; } .dv-row.is-on { opacity: 1; border-color: var(--dc); background: linear-gradient(90deg, color-mix(in srgb, var(--dc) 30%, #1c1917), rgba(28,25,23,.9)); box-shadow: 0 0 16px color-mix(in srgb, var(--dg) 25%, transparent); }
+    .dv-txt { flex: 1; display: flex; flex-direction: column; } .dv-txt > b { font: 800 13.5px 'Orbitron', sans-serif; color: #fde68a; } .dv-row.is-on .dv-txt b { color: #fff; } .dv-txt small { color: #a8a29e; font-size: 12px; }
+    .dv-rw { display: flex; flex-direction: column; align-items: flex-end; font-size: 12px; color: #a7f3d0; } .dv-rw span:last-child { color: #7df3ff; }
+    .dv-row em { position: absolute; top: -7px; right: 10px; font: 800 9px 'Orbitron', sans-serif; font-style: normal; color: #0c0a09; background: var(--dg); padding: 1px 6px; border-radius: 6px; }
+    .dv-card { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; padding: 10px 12px; margin: 10px 0; border-radius: 14px; cursor: pointer; color: #e7e5e4; font-family: 'Rajdhani', sans-serif;
+      background: linear-gradient(90deg, color-mix(in srgb, var(--dc) 32%, #0c0a09), rgba(12,10,9,.92)); border: 1px solid color-mix(in srgb, var(--dc) 75%, transparent); }
+    .dv-card-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; } .dv-card-t > b { font: 900 17px 'Orbitron', sans-serif; color: #fff; text-shadow: 0 0 10px var(--dg); } .dv-card-t small { color: #d6d3d1; font-size: 12px; }
+    .rk-badge .nm-crest { width: 64px; height: 64px; } .mm-core .nm-crest { width: 42px; height: 42px; }
+    @media (max-width: 560px) { .dv-hero { flex-direction: column; text-align: center; } .dv-perks { justify-content: center; } }
     /* ===== k12 • Batalhar Online, alerta de invasão e espectador ===== */
     #bhTabs .tab-btn.rk-tab { border-color: #f43f5e; color: #fecdd3; }
     #bhTabs .tab-btn.rk-tab.is-on { background: linear-gradient(180deg, rgba(244,63,94,.3), rgba(76,5,25,.4)); }
@@ -3028,7 +3053,7 @@ inherits: false;
         <span class="crew"><b>⚡</b><i>Kael Vane</i><small>Catalisador</small></span>
         <span class="crew"><b>🔧</b><i>Brix</i><small>Rato-Arcano</small></span>
         <span class="crew"><b>⚔️</b><i>Valeria</i><small>Braço-de-Forja</small></span>
-        <span class="crew"><b>💎</b><i>Lyr</i><small>Cria da Masmorra</small></span>
+        <span class="crew"><b>🔮</b><i>Lyr</i><small>Cria da Masmorra</small></span>
       </div>
       <div class="intro-actions">
         <button id="introSkip" type="button" class="intro-skip" onclick="skipIntroTyping()">⏭ Pular</button>
@@ -3323,7 +3348,7 @@ inherits: false;
       PAD:      { group: 'Exército', icon: '🛡️', category: 'PAD', name: 'Plataforma de Mobilização', size: 1.5, height: 8, hp: 500, color: '#38bdf8', housing: 20, cost: 400, currency: 'crypto', build: 30, desc: '+20 de alojamento de tropas.' },
       DOCK_KAEL:    { group: 'Heróis', icon: '⚡', category: 'HERO_DOCK', heroId: 'VALKYRIE', name: 'Doca I: Kael "O Catalisador"', size: 1.6, height: 14, hp: 800, color: '#38bdf8', cost: 500, currency: 'quantum', build: 120, desc: 'Desperta Kael Vane, a anomalia de Éter.' },
       DOCK_VALERIA: { group: 'Heróis', icon: '⚔️', category: 'HERO_DOCK', heroId: 'COMMANDER', name: 'Doca II: Valeria "Braço-de-Forja"', size: 1.6, height: 14, hp: 800, color: '#f59e0b', cost: 900, currency: 'quantum', build: 150, desc: 'Recruta a ex-Paladina Corporativa.' },
-      DOCK_LYR:     { group: 'Heróis', icon: '💎', category: 'HERO_DOCK', heroId: 'AEGIS', name: 'Doca III: Lyr, Cria da Masmorra', size: 1.6, height: 14, hp: 800, color: '#00F5A0', cost: 1500, currency: 'quantum', build: 180, desc: 'Lyr conversa com a arquitetura viva.' },
+      DOCK_LYR:     { group: 'Heróis', icon: '🔮', category: 'HERO_DOCK', heroId: 'AEGIS', name: 'Doca III: Lyr, Cria da Masmorra', size: 1.6, height: 14, hp: 800, color: '#00F5A0', cost: 1500, currency: 'quantum', build: 180, desc: 'Lyr conversa com a arquitetura viva.' },
       BASTION: { group: 'Heróis', icon: '⚜️', category: 'HERO_BASTION', name: 'Bastião dos Renegados', size: 3.0, height: 26, hp: 1400, color: '#fbbf24', cost: 1200, currency: 'crypto', build: 90, desc: 'Santuário da Luz-Líquida erguido pelo Brix: evolui Kael, Valeria e Lyr, define postura de guarda e cura os heróis.' },
       UAP_HANGAR: { group: 'Exército', icon: '🛩️', category: 'UAP_HANGAR', name: 'Hangar de Síntese Tática', size: 3.0, height: 30, hp: 900, color: '#00E5FF', cost: 600, currency: 'crypto', build: 40, desc: 'Bunker de titânio-sucata: sintetiza, equipa e evolui os UAPs de Suporte (P.E.M., gases e escadas).' },
       WALL:     { group: 'Muralhas', icon: '🧱', category: 'WALL', name: 'Muralha Hard-Light', size: 0.85, height: 15, hp: 500, color: '#06b6d4', cost: 50, currency: 'crypto', build: 0, desc: 'Barreira de sucata e luz sólida (instantânea).' }
@@ -4340,7 +4365,7 @@ inherits: false;
         '⚡ KAEL "O CATALISADOR" VANE — único sobrevivente do Projeto Gênesis. No peito, em vez de coração, um reator de Éter puro; ele sangra Luz-Líquida, o combustível Magitek mais puro que existe. Cínico, disfarçado de Limpador de Dutos, vende gotas do próprio sangue no mercado negro para comprar tempo de vida para órfãos — um crime hediondo de piedade.',
         '⚔️ VALERIA "BRAÇO-DE-FORJA" — ex-Paladina Corporativa. Vendeu o medo e a empatia em troca de um braço e uma espinha Magitek de combate. Fria e pragmática, entrou na história para vender Kael pelo maior lance; ficou ao descobrir que o sistema que a mutilou planeja descartá-la.',
         '🔧 BRIX, O "RATO-ARCANO" — goblinóide mutado pela radiação mágica, mecânico brilhante e vigarista. Seu exoesqueleto é feito de micro-ondas e cajados quebrados; seus drones de sucata são a espinha dorsal desta base. Fala rápido demais e tem ataques de pânico cósmico: ele já ouviu o que o abismo sussurra.',
-        '💎 LYR, CRIA DA MASMORRA — nascida no andar 89. Pele de escamas de quartzo, nenhuma noção de dinheiro, mentira ou roupas normais. Conversa com a arquitetura do labirinto. Para ela, a Masmorra não é perigo: é mãe.'] },
+        '🔮 LYR, CRIA DA MASMORRA — nascida no andar 89. Pele de escamas de quartzo, nenhuma noção de dinheiro, mentira ou roupas normais. Conversa com a arquitetura do labirinto. Para ela, a Masmorra não é perigo: é mãe.'] },
       { lvl: 3, num: 'II', title: 'A Descida às Masmorras', body: [
         'Os Tecno-Pontífices descobriram que a energia do abismo está secando. Precisam de uma bateria eterna — e o sinal de Kael aparece no instante em que ele usa o próprio sangue para salvar um amigo.',
         'Os Inquisidores, ciborgues movidos a almas torturadas, invadem o gueto. O amigo trai Kael, porque em Kármenor a traição é recompensada. Num acesso de fúria, Kael libera uma onda de choque arcana que desintegra um quarteirão inteiro. Agora todos sabem o que ele é.',
@@ -4450,8 +4475,18 @@ inherits: false;
     // ---- nível do Comandante (XP) e Liga Abissal (troféus) ----
     function commanderLevel() { return Math.min(234, 1 + Math.floor(Math.sqrt((state.xp || 0) / 10))); }
     function commanderXpProgress() { const l = commanderLevel(), a = 10 * (l - 1) ** 2, b = 10 * l ** 2; return l >= 234 ? 1 : Math.max(0, Math.min(1, ((state.xp || 0) - a) / (b - a))); }
-    const LEAGUES = [[0, 'Sucata III', '🥉'], [150, 'Sucata II', '🥉'], [300, 'Sucata I', '🥉'], [500, 'Ferrugem III', '🥈'], [750, 'Ferrugem II', '🥈'], [1000, 'Ferrugem I', '🥈'], [1400, 'Éter III', '🥇'], [1800, 'Éter II', '🥇'], [2200, 'Éter I', '🥇'], [2800, 'Abismo', '💠']];
-    function currentLeague() { let L = LEAGUES[0], idx = 0; LEAGUES.forEach((l, i) => { if ((state.trophies || 0) >= l[0]) { L = l; idx = i; } }); return { min: L[0], name: L[1], icon: L[2], idx, next: LEAGUES[idx + 1] }; }
+    // 7 Divisões de Troféus de Kármenor (k13): mín, máx, nome, material, cores, bônus de saque PvP (%), recompensa da temporada (Nanites)
+    const NM_DIV = [
+      { i: 0, min: 0,    max: 399,  name: 'Limpador de Dutos',      mat: 'Bronze enferrujado e escudo de canos rebitados', c1: '#8C4A27', c2: '#D97706', loot: 5,  season: 25 },
+      { i: 1, min: 400,  max: 799,  name: 'Rato-Arcano',            mat: 'Cobre oxidado e engrenagens de latão com núcleo de faísca ciano', c1: '#B45309', c2: '#00E5FF', loot: 12, season: 60 },
+      { i: 2, min: 800,  max: 1199, name: 'Insurgente da Ferrugem', mat: 'Ferro forjado com espigões de vergalhão e fornalha âmbar', c1: '#475569', c2: '#F59E0B', loot: 20, season: 120 },
+      { i: 3, min: 1200, max: 1699, name: 'Caçador de Coletores',   mat: 'Aço Magitek com lâminas serrilhadas cruzadas', c1: '#334155', c2: '#38BDF8', loot: 30, season: 250 },
+      { i: 4, min: 1700, max: 2299, name: 'Paladino de Forja',      mat: 'Titânio dourado alado com núcleo de Luz-Líquida', c1: '#EAB308', c2: '#FEF08A', loot: 45, season: 450 },
+      { i: 5, min: 2300, max: 2999, name: 'Apóstolo do Éter',       mat: 'Obsidiana e prata com quartzo violeta do Andar 89', c1: '#9333EA', c2: '#D8B4FE', loot: 60, season: 750 },
+      { i: 6, min: 3000, max: null, name: 'Coração do Abismo',      mat: 'Coroa de obsidiana e ouro com anéis magnéticos e reator de Éter', c1: '#F59E0B', c2: '#00F0FF', loot: 80, season: 1200 }
+    ];
+    const LEAGUES = NM_DIV.map(d => [d.min, d.name, '']);
+    function currentLeague() { let L = LEAGUES[0], idx = 0; LEAGUES.forEach((l, i) => { if ((state.trophies || 0) >= l[0]) { L = l; idx = i; } }); return { min: L[0], name: L[1], icon: nmCrest(idx, 26), idx, next: LEAGUES[idx + 1] }; }
 
     // ---- 1 clique: coletar todos os Rigs e Recicladores prontos ----
     function readyProducers() { return state.buildings.filter(b => (b.category === 'RESOURCE_CRYPTO' || b.category === 'RESOURCE_NUTRIENT') && b.level > 0 && (b.readyAmount || 0) >= 15); }
@@ -4505,7 +4540,7 @@ inherits: false;
       { id: 'three', icon: '⭐', title: 'Fúria dos Três Sóis', desc: 'Consiga 3★ em 3 invasões.', goal: 3, val: () => state.stats.threeStars, reward: 60 },
       { id: 'core5', icon: '🔥', title: 'Coração da Resistência', desc: 'Evolua o Núcleo ao Nv.5.', goal: 5, val: () => getNexusLevel(), reward: 100 },
       { id: 'hero', icon: '👑', title: 'A Trupe Reunida', desc: 'Desperte um herói numa Doca.', goal: 1, val: () => Object.keys(HERO_CATALOG).filter(isHeroUnlocked).length, reward: 80 },
-      { id: 'league', icon: '🥈', title: 'Liga da Ferrugem', desc: 'Alcance 500 troféus.', goal: 500, val: () => state.trophies || 0, reward: 70 }
+      { id: 'league', icon: '🐀', title: 'Rato-Arcano', desc: 'Alcance 400 troféus no ⚔️ Batalhar Online.', goal: 400, val: () => state.trophies || 0, reward: 70 }
     ];
     const achClaimable = () => ACHIEVEMENTS.filter(a => !state.achClaimed[a.id] && a.val() >= a.goal).length;
     function claimAchievement(id) {
@@ -4527,7 +4562,7 @@ inherits: false;
               <div class="prof-edit"><input id="callsignInput" maxlength="16" value="${(state.profile.callsign || '').replace(/"/g, '&quot;')}" /><button type="button" class="nx-go" onclick="saveCallsign()">Salvar</button></div>
               <div class="prof-xp"><i style="width:${(commanderXpProgress() * 100).toFixed(1)}%"></i></div><small>${(state.xp || 0).toLocaleString('pt-BR')} XP • Nível de Comandante ${lvl}</small></div></div>
           <div class="prof-grid">
-            ${[['🏆', 'Troféus', (state.trophies || 0).toLocaleString('pt-BR')], [L.icon, 'Divisão Abissal', L.name], ['🏛️', 'Núcleo Clandestino', 'Nv.' + getNexusLevel()], ['⚔️', 'Invasões vencidas', state.stats.wins + ' / ' + state.stats.raids], ['⭐', 'Vitórias 3★', state.stats.threeStars], ['🏗️', 'Estruturas construídas', state.stats.built], ['🧹', 'Destroços removidos', state.stats.debris], ['👑', 'Heróis despertos', Object.keys(HERO_CATALOG).filter(isHeroUnlocked).length + ' / 3']].map(([i, k, v]) => `<div class="prof-stat"><span>${i}</span><small>${k}</small><b>${v}</b></div>`).join('')}
+            ${[['🏆', 'Troféus', (state.trophies || 0).toLocaleString('pt-BR')], [L.icon, 'Divisão', L.name], ['🏛️', 'Núcleo Clandestino', 'Nv.' + getNexusLevel()], ['⚔️', 'Invasões vencidas', state.stats.wins + ' / ' + state.stats.raids], ['⭐', 'Vitórias 3★', state.stats.threeStars], ['🏗️', 'Estruturas construídas', state.stats.built], ['🧹', 'Destroços removidos', state.stats.debris], ['👑', 'Heróis despertos', Object.keys(HERO_CATALOG).filter(isHeroUnlocked).length + ' / 3']].map(([i, k, v]) => `<div class="prof-stat"><span>${i}</span><small>${k}</small><b>${v}</b></div>`).join('')}
           </div>`;
       } else {
         body.innerHTML = `<div class="ach-list">${ACHIEVEMENTS.map(a => { const v = Math.min(a.goal, a.val()), done = v >= a.goal, got = state.achClaimed[a.id];
@@ -4563,7 +4598,7 @@ inherits: false;
     function openComms() {
       ensureMetaState();
       document.getElementById('commsModal').classList.remove('hidden');
-      const who = { Kael: '⚡', Brix: '🔧', Valeria: '⚔️', Lyr: '💎' };
+      const who = { Kael: '⚡', Brix: '🔧', Valeria: '⚔️', Lyr: '🔮' };
       const live = commsTips().map(([w, m]) => `<div class="msg is-live"><span class="msg-who">${who[w] || '📡'} ${w}</span><p>${m}</p></div>`).join('');
       const hist = state.log.slice().reverse().map(e => `<div class="msg"><span class="msg-who">${who[e.who] || '📡'} ${e.who}<i>${new Date(e.t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</i></span><p>${e.msg}</p></div>`).join('');
       document.getElementById('commsBody').innerHTML = `<div class="k-kicker">AO VIVO</div>${live}${hist ? `<div class="k-kicker" style="margin-top:10px">REGISTRO</div>${hist}` : ''}`;
@@ -8857,7 +8892,7 @@ inherits: false;
       const seg = (key, opts) => `<div class="gfx-seg">${opts.map(([v, l]) => `<button type="button" class="${GFX[key] === v ? 'on' : ''}" onclick="applyGfx({${key}:${JSON.stringify(v)}})">${l}</button>`).join('')}</div>`;
       box.innerHTML = `
         <div class="gfx-presets">${Object.entries(GFX_PRESETS).map(([id, p]) => `<button type="button" class="gfx-pre ${GFX.preset === id ? 'on' : ''}" onclick="applyGfxPreset('${id}')">
-          <b>${id === 'perf' ? '🔋' : id === 'bal' ? '⚖️' : id === 'turbo' ? '🔥' : '💎'} ${p.label}</b><small>${p.sub}</small><em>${Math.round(p.scale * 100)}% • ${p.fps} FPS • sombras ${['off', 'simples', 'completas'][p.shadows]}</em></button>`).join('')}</div>
+          <b>${id === 'perf' ? '🔋' : id === 'bal' ? '⚖️' : id === 'turbo' ? '🔥' : '✨'} ${p.label}</b><small>${p.sub}</small><em>${Math.round(p.scale * 100)}% • ${p.fps} FPS • sombras ${['off', 'simples', 'completas'][p.shadows]}</em></button>`).join('')}</div>
         <div class="gfx-row"><span>Escala de Resolução</span>${seg('scale', [[0.5, '50%'], [0.75, '75%'], [0.8, '80%'], [1, '100%']])}</div>
         <div class="gfx-row"><span>Taxa de Quadros</span>${seg('fps', [[30, '30 FPS'], [60, '60 FPS']])}</div>
         <div class="gfx-row"><span>Qualidade de Sombras</span>${seg('shadows', [[0, 'Desativadas'], [1, 'Simples'], [2, 'Completas']])}</div>
@@ -10025,7 +10060,7 @@ inherits: false;
     // k9 • PRÉ-CARREGADOR PROGRESSIVO (estilo Clash of Clans) + OTA via GitHub
     // 5 etapas sequenciais com pausas de quadro: nada pesado é criado ao mesmo tempo.
     // =========================================================================
-    const NM_CLIENT_VERSION = '1.4.0';
+    const NM_CLIENT_VERSION = '1.5.0';
     const NM_REPO = 'SturtEw/necromaquina-nexus-2184';
     const NM_OTA_URL = `https://raw.githubusercontent.com/${NM_REPO}/main/version.json`;
     const NM_RELEASES_URL = `https://github.com/${NM_REPO}/releases/latest`;
@@ -10796,7 +10831,7 @@ inherits: false;
       KAEL:    { name: 'Kael Vane', role: 'O Catalisador', icon: '⚡', color: '#38bdf8', unit: 'VALKYRIE' },
       VALERIA: { name: 'Valeria', role: 'Braço-de-Forja', icon: '⚔️', color: '#f59e0b', unit: 'COMMANDER' },
       BRIX:    { name: 'Brix', role: 'Rato-Arcano', icon: '🔧', color: '#fb923c', unit: null },
-      LYR:     { name: 'Lyr', role: 'Cria da Masmorra', icon: '💎', color: '#00F5A0', unit: 'AEGIS' },
+      LYR:     { name: 'Lyr', role: 'Cria da Masmorra', icon: '🔮', color: '#00F5A0', unit: 'AEGIS' },
       PONT:    { name: 'Tecno-Pontífice', role: 'Interceptação inimiga', icon: '☩', color: '#f43f5e', unit: null }
     };
     const CAMP_ACTS = [
@@ -11241,7 +11276,7 @@ inherits: false;
     // uma única sessão por aparelho: chamadas simultâneas esperam o mesmo login (evita duas contas anônimas)
     { const _ps = pvpSession; let inflight = null; pvpSession = function () { if (!inflight) inflight = _ps.apply(this, arguments).finally(() => { inflight = null; }); return inflight; }; }
     const rkRpc = (fn, args) => pvpFetch('/rest/v1/rpc/' + fn, { method: 'POST', body: JSON.stringify(args || {}) });
-    const RK_LEAGUES = [[0, 'Liga da Ferrugem', '🥉'], [400, 'Liga do Cobre', '🟠'], [800, 'Liga da Prata Ácida', '🥈'], [1300, 'Liga do Ouro Líquido', '🥇'], [2000, 'Liga do Cristal de Quartzo', '💎'], [3000, 'Liga dos Titãs da Forja', '👑']];
+    const RK_LEAGUES = NM_DIV.map((d, i) => [d.min, d.name, nmCrest(i, 30)]);
     const rkLeague = t => { let r = RK_LEAGUES[0]; for (const l of RK_LEAGUES) if ((t || 0) >= l[0]) r = l; return r; };
     function rkApplyServer(o) {
       if (!o) return;
@@ -11597,7 +11632,7 @@ inherits: false;
       const t = state.trophies || 0, lg = rkLeague(t), nx = RK_LEAGUES.find(l => l[0] > t), sh = shieldRemaining(), online = !!pvpCfg();
       const log = (PVP.log || []).filter(b => b.status !== 'live').slice(0, 8);
       body.innerHTML = `
-        <div class="rk-league"><span class="rk-badge">${lg[2]}</span><div><b>${lg[1]}</b><small>🏆 ${t} troféus${nx ? ` • próxima liga em ${nx[0] - t}` : ' • liga máxima'}</small></div></div>
+        <div class="rk-league"><span class="rk-badge">${nmCrest(nmDivIdx(t), 64)}</span><div><b>${lg[1]}</b><small>🏆 ${t} troféus${nx ? ` • próxima liga em ${nx[0] - t}` : ' • liga máxima'}</small></div></div>
         <button type="button" class="rk-big" onclick="openMatchmaking()"><span>⚔️ BATALHAR ONLINE</span><small>Partida ranqueada • ±150 🏆 • sem escudo</small></button>
         <div class="rk-facts">
           <div>🏆 <b>Único modo que vale troféus</b> (Voltagem de Honra). Campanha e treinos dão só recursos e XP.</div>
@@ -12055,6 +12090,124 @@ inherits: false;
         return _ds.apply(this, arguments);
       }; }
 
+    // =========================================================================
+    // k13 • 7 DIVISÕES DE TROFÉUS DE KÁRMENOR + ÍCONE DA CÁPSULA DE ENXAME NANOMÉTRICO
+    // =========================================================================
+    // NM_DIV vem do topo do script (substitui as Divisões Abissais genéricas)
+    function nmCrest(i, px, cls) { const d = NM_DIV[Math.max(0, Math.min(NM_DIV.length - 1, i | 0))]; return `<img class="nm-crest ${cls || ''}" src="nm_sprites/ranks/r${d.i}.webp" width="${px}" height="${px}" alt="${d.name}" draggable="false" style="--dc:${d.c1};--dg:${d.c2}">`; }
+    function nmDivIdx(t) { let r = 0; NM_DIV.forEach((d, i) => { if ((t || 0) >= d.min) r = i; }); return r; }
+    function nmDiv(t) { return NM_DIV[nmDivIdx(t)]; }
+    function renderNaniteIcon(size) { return `<span class="nanite-icon"${size ? ` style="width:${size}px;height:${size}px"` : ''} aria-label="Nanites"></span>`; }
+
+    // ---------- 💎 → Cápsula de Enxame Nanométrico (todo texto que aparecer na tela) ----------
+    const NM_GEM = '\u{1F48E}';
+    function nmGemNode(t) {
+      const s = t.nodeValue; if (!s || s.indexOf(NM_GEM) < 0) return;
+      const p = t.parentNode; if (!p || p.nodeName === 'SCRIPT' || p.nodeName === 'STYLE' || p.nodeName === 'TEXTAREA' || p.nodeName === 'OPTION') { if (p && (p.nodeName === 'OPTION')) t.nodeValue = s.split(NM_GEM).join('Nanites'); return; }
+      const parts = s.split(NM_GEM), frag = document.createDocumentFragment();
+      parts.forEach((x, i) => { if (x) frag.appendChild(document.createTextNode(x)); if (i < parts.length - 1) { const sp = document.createElement('span'); sp.className = 'nanite-icon'; sp.setAttribute('aria-label', 'Nanites'); frag.appendChild(sp); } });
+      p.replaceChild(frag, t);
+    }
+    function nmGemScan(root) {
+      if (!root) return;
+      if (root.nodeType === 3) { nmGemNode(root); return; }
+      if (root.nodeType !== 1 && root.nodeType !== 11) return;
+      if (root.nodeType === 1) for (const a of ['title', 'aria-label', 'placeholder']) { const v = root.getAttribute && root.getAttribute(a); if (v && v.indexOf(NM_GEM) >= 0) root.setAttribute(a, v.split(NM_GEM).join('Nanites')); }
+      const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), list = [];
+      let n; while ((n = w.nextNode())) if (n.nodeValue.indexOf(NM_GEM) >= 0) list.push(n);
+      list.forEach(nmGemNode);
+    }
+    new MutationObserver(ms => { for (const m of ms) { if (m.type === 'characterData') nmGemNode(m.target); else m.addedNodes.forEach(nmGemScan); } })
+      .observe(document.body, { childList: true, subtree: true, characterData: true });
+    nmGemScan(document.body);
+    // textos desenhados no canvas não aceitam HTML: lá vira a palavra "Nanites"
+    { const _ft = nmFT; nmFT = function () { for (const o of arguments) if (o && typeof o.text === 'string' && o.text.indexOf(NM_GEM) >= 0) o.text = o.text.replace(/\s*\u{1F48E}/gu, ' Nanites'); return _ft.apply(this, arguments); }; }
+    // valores do HUD que comparam textContent (para não reescrever o ícone a cada quadro)
+    try { const g = document.querySelector('#naniteHud .rb-gem'); if (g) { g.textContent = ''; g.classList.add('nanite-icon', 'nanite-hud'); } } catch (e) { }
+
+    // ---------- HUD, Perfil e Tabela de Divisões ----------
+    function nmCrestHud() {
+      const el = document.getElementById('leagueIco'); if (!el) return;
+      const i = nmDivIdx(state.trophies || 0);
+      if (el.dataset.div !== String(i)) { el.dataset.div = String(i); el.innerHTML = nmCrest(i, 40, 'hud'); }
+      const b = document.getElementById('btnLeague'); if (b) { const d = NM_DIV[i]; b.title = `${d.name} • ${state.trophies || 0} troféus`; b.setAttribute('aria-label', `Divisão: ${d.name}`); b.style.setProperty('--dc', d.c1); }
+    }
+    setInterval(nmCrestHud, 400);
+    openLeague = function () {
+      ensureMetaState(); nmSeasonTick();
+      const t = state.trophies || 0, i = nmDivIdx(t), d = NM_DIV[i], nx = NM_DIV[i + 1];
+      const pct = nx ? Math.max(0, Math.min(100, (t - d.min) / (nx.min - d.min) * 100)) : 100;
+      const se = state.season, best = NM_DIV[se.best || 0], left = nmSeasonEnd() - Date.now();
+      document.getElementById('leagueModal').classList.remove('hidden');
+      document.getElementById('leagueKicker').textContent = `${t.toLocaleString('pt-BR')} TROFÉUS • ${d.name.toUpperCase()}`;
+      const title = document.querySelector('#leagueModal .k-title'); if (title) title.textContent = '🏆 TABELA DE DIVISÕES';
+      document.getElementById('leagueBody').innerHTML = `
+        <div class="dv-hero" style="--dc:${d.c1};--dg:${d.c2}">${nmCrest(i, 132, 'big')}
+          <div class="dv-hero-t"><span class="k-kicker">SUA DIVISÃO</span><b>${d.name}</b><small>${d.mat}</small>
+            <div class="dv-bar"><i style="width:${pct.toFixed(1)}%"></i></div>
+            <small>${nx ? `🏆 ${t.toLocaleString('pt-BR')} / ${nx.min.toLocaleString('pt-BR')} • faltam <b>${(nx.min - t).toLocaleString('pt-BR')}</b> para <b>${nx.name}</b>` : '👑 Divisão máxima de Kármenor'}</small>
+            <div class="dv-perks"><span>⚔️ Bônus de saque PvP <b>+${d.loot}%</b></span><span>🗓️ Temporada: ${d.season.toLocaleString('pt-BR')} ${renderNaniteIcon()}</span></div></div></div>
+        <div class="dv-season">🗓️ <b>Temporada ${nmSeasonName(se.id)}</b> • termina em ${nmFmtLeft(left)} • melhor divisão: <b>${best.name}</b>${se.played ? '' : ' • <span class="warn">jogue 1 Batalha Online para receber a recompensa</span>'}</div>
+        <div class="dv-list">${NM_DIV.slice().reverse().map(x => { const k = NM_DIV.indexOf(x), on = k === i, past = k < i;
+          return `<div class="dv-row ${on ? 'is-on' : past ? 'is-past' : ''}" style="--dc:${x.c1};--dg:${x.c2}">${nmCrest(k, 54)}
+            <div class="dv-txt"><b>${x.name}</b><small>${x.min.toLocaleString('pt-BR')}${x.max ? ' – ' + x.max.toLocaleString('pt-BR') : '+'} 🏆</small></div>
+            <div class="dv-rw"><span>+${x.loot}% saque</span><span>${x.season.toLocaleString('pt-BR')} ${renderNaniteIcon()}</span></div>${on ? '<em>VOCÊ</em>' : ''}</div>`; }).join('')}</div>
+        <p class="lg-intro">Só o ⚔️ Batalhar Online mexe nos troféus. O bônus de saque vale nas batalhas ranqueadas; a recompensa da temporada é entregue no primeiro acesso do mês seguinte, pela melhor divisão alcançada.</p>`;
+    };
+    { const _rp = renderProfile; renderProfile = function () {
+        const r = _rp.apply(this, arguments);
+        if (profileTab === 'profile') {
+          const body = document.getElementById('profBody'), head = body && body.querySelector('.prof-head');
+          if (head && !body.querySelector('.dv-card')) {
+            const t = state.trophies || 0, i = nmDivIdx(t), d = NM_DIV[i], nx = NM_DIV[i + 1], pct = nx ? (t - d.min) / (nx.min - d.min) * 100 : 100;
+            head.insertAdjacentHTML('afterend', `<button type="button" class="dv-card" style="--dc:${d.c1};--dg:${d.c2}" onclick="openLeague()">${nmCrest(i, 84, 'big')}
+              <span class="dv-card-t"><span class="k-kicker">DIVISÃO DE TROFÉUS</span><b>${d.name}</b><small>🏆 ${t.toLocaleString('pt-BR')}${nx ? ` • próxima: ${nx.name} (${nx.min.toLocaleString('pt-BR')})` : ' • divisão máxima'}</small>
+              <span class="dv-bar"><i style="width:${pct.toFixed(1)}%"></i></span><small>⚔️ +${d.loot}% saque PvP • 📊 Tabela de Divisões ›</small></span></button>`);
+          }
+        }
+        return r;
+      }; }
+
+    // ---------- bônus de saque nas batalhas ranqueadas ----------
+    { const _f = finishTacticalRaid; finishTacticalRaid = function (pct, stars) {
+        const opp = PVP.active, ranked = !!(opp && opp.ranked) && !raidEnded, before = ranked ? Object.assign({}, state.resources) : null;
+        const r = _f.apply(this, arguments);
+        if (ranked) {
+          const d = nmDiv(state.trophies || 0), caps = getStorageCaps(), capOf = { crypto: caps.cryptoMax, nutrients: caps.nutrientMax, quantum: caps.quantumMax };
+          [['crypto', 'summaryLootCrypto', 'Hash Credits'], ['nutrients', 'summaryLootNutrient', 'Nutrientes Básicos'], ['quantum', 'summaryLootQuantum', 'Quantum Core']].forEach(([k, id, l]) => {
+            const got = (state.resources[k] || 0) - (before[k] || 0); if (got <= 0) return;
+            const extra = Math.round(got * d.loot / 100); state.resources[k] = Math.min(capOf[k], state.resources[k] + extra);
+            const el = document.getElementById(id); if (el) el.innerText = `+${(got + extra).toLocaleString('pt-BR')} ${l} (+${d.loot}% ${d.name})`;
+          });
+          ensureSeason(); state.season.played = true; saveState(); try { updateAllHUD(); } catch (e) { }
+        }
+        return r;
+      }; }
+
+    // ---------- temporadas mensais ----------
+    const nmSeasonId = (t = Date.now()) => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
+    const nmSeasonName = id => { const [y, m] = String(id).split('-'); return ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'][(+m || 1) - 1] + '/' + y; };
+    const nmSeasonEnd = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth() + 1, 1).getTime(); };
+    const nmFmtLeft = ms => { const h = Math.max(0, Math.floor(ms / 3600e3)); return h >= 48 ? `${Math.floor(h / 24)} dias` : `${h}h`; };
+    function ensureSeason() { if (!state.season || typeof state.season !== 'object') state.season = { id: nmSeasonId(), best: nmDivIdx(state.trophies || 0), played: false }; return state.season; }
+    function nmSeasonTick() {
+      if (typeof state === 'undefined' || !state || !state.buildings || (window.NMBOOT && NMBOOT.active)) return;
+      const se = ensureSeason(), cur = nmSeasonId();
+      if (se.id !== cur) {
+        const best = NM_DIV[se.best || 0];
+        if (se.played) {
+          state.resources.nanites = (state.resources.nanites || 0) + best.season;
+          setTimeout(() => showToast(`🗓️ Fim da temporada ${nmSeasonName(se.id)}: ${best.name} → +${best.season.toLocaleString('pt-BR')} 💎`, best.c1), 1500);
+          pushLog('Valeria', `Temporada ${nmSeasonName(se.id)} encerrada como ${best.name}: +${best.season} Nanites.`);
+        }
+        state.season = { id: cur, best: nmDivIdx(state.trophies || 0), played: false }; saveState();
+      } else {
+        const i = nmDivIdx(state.trophies || 0);
+        if (i > (se.best || 0)) { se.best = i; if (se.played || i > 0) showToast(`🏆 Nova divisão: ${NM_DIV[i].name}!`, NM_DIV[i].c1); saveState(); }
+      }
+    }
+    setInterval(nmSeasonTick, 5000); setTimeout(nmSeasonTick, 3000);
+
     function loop(now) {
       requestAnimationFrame(loop);
       // limitador de quadros (30/60 FPS) por ritmo de delta-time
@@ -12181,7 +12334,7 @@ inherits: false;
           setText($('cmdName'), state.profile.callsign || 'Comandante'); setText($('cmdLevel'), String(commanderLevel()));
           $('cmdXpBar').style.width = (commanderXpProgress() * 100).toFixed(1) + '%';
           const ready = readyProducers().length; setText($('collectCount'), ready ? String(ready) : ''); $('btnCollectAll').classList.toggle('is-idle', !ready);
-          const L = currentLeague(); setText($('leagueIco'), L.icon); setText($('leagueTrophies'), String(state.trophies || 0)); $('btnLeague').title = `${L.name} • ${state.trophies || 0} troféus`;
+          const L = currentLeague(); setText($('leagueTrophies'), String(state.trophies || 0)); $('btnLeague').title = `${L.name} • ${state.trophies || 0} troféus`;
           const unread = Math.max(0, state.log.length - (state.commsSeen || 0)); setText($('commsPip'), String(unread)); $('commsPip').classList.toggle('is-zero', !unread);
           setText($('eventPip'), String(state.event.left)); $('eventPip').classList.toggle('is-zero', !state.event.left); setText($('eventTimer'), fmtHM(msToMidnight()));
           // inferior esquerdo

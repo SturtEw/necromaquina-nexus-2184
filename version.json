@@ -1,13 +1,11 @@
 {
-  "version": "1.4.0",
+  "version": "1.5.0",
   "minClientVersion": "1.0.0",
   "patchNotesPT": [
-    "⚔️ Batalhar Online ranqueado: radar de busca (±150 🏆, só bases sem escudo), Próximo Alvo e Cancelar Busca.",
-    "🏆 Agora só o Batalhar Online vale troféus. Campanha e Postos da IA dão recursos e XP.",
-    "🔴 Alerta de Invasão: se atacarem sua base com você online, dá para assistir ao ataque AO VIVO.",
-    "🧱 Muros: a seleção continua depois de evoluir, para encadear vários níveis seguidos.",
-    "✥ Mover estruturas: arraste (segurar 180 ms ou tocar na selecionada) ou use o botão Mover e toque no destino.",
-    "📦 Centro de Edição de Layouts com 3 slots: inventário lateral, Recolher Tudo, fileira de muros, rascunhos e Colocar em Uso."
+    "🏆 7 Divisões de Troféus de Kármenor com insígnias novas: Limpador de Dutos, Rato-Arcano, Insurgente da Ferrugem, Caçador de Coletores, Paladino de Forja, Apóstolo do Éter e Coração do Abismo.",
+    "⚔️ Cada divisão dá bônus de saque no Batalhar Online (+5% a +80%) e recompensa de Nanites no fim de cada temporada mensal.",
+    "📊 Nova Tabela de Divisões com progresso até o próximo rank; insígnia no HUD e no Perfil do Comandante.",
+    "Os Nanites ganharam o ícone oficial: a Cápsula de Enxame Nanométrico."
   ],
   "balanceOverridesUrl": "https://raw.githubusercontent.com/SturtEw/necromaquina-nexus-2184/main/patches/balance_v1.json",
   "maintenanceMode": false,
