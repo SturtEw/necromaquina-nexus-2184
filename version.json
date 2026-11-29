@@ -1,7 +1,8 @@
 {
-  "version": "1.7.0",
+  "version": "1.7.1",
   "minClientVersion": "1.0.0",
   "patchNotesPT": [
+    "🎨 Nova tela de carregamento com a arte oficial de Kármenor e placa de título emoldurada (ferro enferrujado, rebites e Éter).",
     "📡 Torre de Transmissão do Enclave: reconstrua no Núcleo Nv.4 e funde ou entre em Enclaves (clãs) com emblema, TAG e troféus mínimos.",
     "💬 Chat do Enclave na borda esquerda: mensagens, atalhos táticos, pedidos e doações de tropas (Cápsula Orbital na invasão) e desafios amistosos de layout.",
     "⚖️ Balanceamento PvP completo: HP, Dano por Ataque, Tempo entre Ataques e DPS Efetivo em todas as cartas; curva única de +12% por nível.",

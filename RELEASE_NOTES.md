@@ -1,3 +1,14 @@
+## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.7.1
+
+### 🎨 Tela de carregamento
+- A arte oficial de Kármenor substitui a pintura procedural na tela de carregamento: a Trupe na borda do abismo e a colônia com Núcleo, torres e muralhas de Luz-Líquida.
+- Ela vem em duas resoluções (1920 px e 1100 px; aparelhos de até 4 GB usam a menor).
+- Placa de título emoldurada com:
+  - aro de bronze enferrujado com chanfros;
+  - chapa de ferro com linha de Éter;
+  - rebites e listras de risco;
+  - letras de cobre com brilho que percorre o nome **NECROMÁQUINA**.
+
 ## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.7.0
 
 ### 📡 Torre de Transmissão do Enclave + Chat de Clã
