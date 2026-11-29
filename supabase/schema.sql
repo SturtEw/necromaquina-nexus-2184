@@ -175,3 +175,69 @@ $$;
 
 grant execute on function public.nx_publish(text, int, jsonb, timestamptz, int), public.nx_presence(), public.nx_find_opponent(int, uuid[]),
   public.nx_start_battle(uuid, text), public.nx_finish_battle(bigint, int, int), public.nx_gc() to authenticated;
+
+-- =====================================================================
+-- v3 (1.6.0) — ☁️ CONTA DA RESISTÊNCIA: salvamento na nuvem + Código de Sincronização
+-- =====================================================================
+create extension if not exists pgcrypto;
+create table if not exists public.saves (
+  owner       uuid primary key references auth.users (id) on delete cascade default auth.uid(),
+  data        jsonb not null check (pg_column_size(data) < 600000),
+  core_level  int,
+  trophies    int,
+  rev         int not null default 0,
+  device      text,
+  updated_at  timestamptz not null default now()
+);
+alter table public.saves enable row level security;
+drop policy if exists "saves_own_select" on public.saves;
+drop policy if exists "saves_own_insert" on public.saves;
+drop policy if exists "saves_own_update" on public.saves;
+create policy "saves_own_select" on public.saves for select to authenticated using (owner = auth.uid());
+create policy "saves_own_insert" on public.saves for insert to authenticated with check (owner = auth.uid());
+create policy "saves_own_update" on public.saves for update to authenticated using (owner = auth.uid()) with check (owner = auth.uid());
+grant select, insert, update on public.saves to authenticated;
+
+-- códigos de recuperação: só o hash fica no banco
+create table if not exists public.recovery (
+  code_hash  text primary key,
+  owner      uuid not null references auth.users (id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+alter table public.recovery enable row level security;   -- sem políticas: acesso só pelas funções abaixo
+
+create or replace function public.nx_recovery_create()
+returns text language plpgsql security definer set search_path = public, extensions as $$
+declare alphabet text := 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; raw bytea := gen_random_bytes(16); code text := 'KRM'; i int;
+begin
+  if auth.uid() is null then raise exception 'login'; end if;
+  for i in 0..15 loop
+    if i % 4 = 0 then code := code || '-'; end if;
+    code := code || substr(alphabet, (get_byte(raw, i) % 32) + 1, 1);
+  end loop;
+  delete from public.recovery where owner = auth.uid();
+  insert into public.recovery (code_hash, owner) values (encode(digest(code, 'sha256'), 'hex'), auth.uid());
+  return code;
+end $$;
+
+-- usa o código: a conta antiga (vila, base ranqueada, histórico) passa para a sessão deste aparelho
+create or replace function public.nx_recovery_claim(p_code text)
+returns json language plpgsql security definer set search_path = public, extensions as $$
+declare old uuid; me uuid := auth.uid(); s public.saves;
+begin
+  if me is null then raise exception 'login'; end if;
+  select owner into old from public.recovery where code_hash = encode(digest(upper(trim(p_code)), 'sha256'), 'hex');
+  if old is null then raise exception 'Código não encontrado.'; end if;
+  if old <> me then
+    delete from public.saves where owner = me;
+    delete from public.bases where owner = me;
+    update public.saves   set owner = me where owner = old;
+    update public.bases   set owner = me where owner = old;
+    update public.battles set attacker = me where attacker = old;
+    update public.battles set defender = me where defender = old;
+    update public.recovery set owner = me where owner = old;
+  end if;
+  select * into s from public.saves where owner = me;
+  return json_build_object('data', s.data, 'rev', s.rev, 'updated_at', s.updated_at);
+end $$;
+grant execute on function public.nx_recovery_create(), public.nx_recovery_claim(text) to authenticated;

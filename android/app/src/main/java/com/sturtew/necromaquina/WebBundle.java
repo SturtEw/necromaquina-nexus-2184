@@ -162,12 +162,19 @@ final class WebBundle {
             String enc = mime.startsWith("text/") || mime.endsWith("javascript") || mime.endsWith("json") ? "utf-8" : null;
             try {
                 File dir = active;
+                WebResourceResponse r = null;
                 if (dir != null) {
                     File f = new File(dir, path);
-                    if (f.isFile()) return new WebResourceResponse(mime, enc, new BufferedInputStream(new FileInputStream(f)));
+                    if (f.isFile()) r = new WebResourceResponse(mime, enc, new BufferedInputStream(new FileInputStream(f)));
                 }
-                AssetManager am = ctx.getAssets();
-                return new WebResourceResponse(mime, enc, am.open("www/" + path, AssetManager.ACCESS_STREAMING));
+                if (r == null) {
+                    AssetManager am = ctx.getAssets();
+                    r = new WebResourceResponse(mime, enc, am.open("www/" + path, AssetManager.ACCESS_STREAMING));
+                }
+                java.util.Map<String, String> h = new java.util.HashMap<>();
+                h.put("Cache-Control", "no-store, max-age=0");
+                r.setResponseHeaders(h);
+                return r;
             } catch (IOException e) {
                 WebResourceResponse r = new WebResourceResponse("text/plain", "utf-8", null);
                 r.setStatusCodeAndReasonPhrase(404, "Not Found");

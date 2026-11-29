@@ -1,11 +1,12 @@
 {
-  "version": "1.5.0",
+  "version": "1.6.0",
   "minClientVersion": "1.0.0",
   "patchNotesPT": [
-    "🏆 7 Divisões de Troféus de Kármenor com insígnias novas: Limpador de Dutos, Rato-Arcano, Insurgente da Ferrugem, Caçador de Coletores, Paladino de Forja, Apóstolo do Éter e Coração do Abismo.",
-    "⚔️ Cada divisão dá bônus de saque no Batalhar Online (+5% a +80%) e recompensa de Nanites no fim de cada temporada mensal.",
-    "📊 Nova Tabela de Divisões com progresso até o próximo rank; insígnia no HUD e no Perfil do Comandante.",
-    "Os Nanites ganharam o ícone oficial: a Cápsula de Enxame Nanométrico."
+    "📱 Celulares de 4 GB: Ultra Leve automático, pixels reais limitados (até 9x menos trabalho por quadro), sem shadowBlur e gradientes reaproveitados.",
+    "👤 Perfil do Comandante unificado: Perfil & Conta • Conquistas • Configurações (gráficos, áudio, introdução, atualizações e Resetar Vila).",
+    "☁️ Conta da Resistência: crie conta com e-mail e senha ou use o Código de Sincronização para levar a vila para outro aparelho.",
+    "🛡️ Molduras de Kármenor na tela e em todas as janelas.",
+    "📲 App Android: confere atualizações sempre que abre e limpa o cache ao mudar de versão."
   ],
   "balanceOverridesUrl": "https://raw.githubusercontent.com/SturtEw/necromaquina-nexus-2184/main/patches/balance_v1.json",
   "maintenanceMode": false,

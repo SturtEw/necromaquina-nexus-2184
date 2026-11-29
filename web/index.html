@@ -2350,6 +2350,60 @@ inherits: false;
 <body class="relative w-screen h-screen overflow-hidden">
   <!-- ===================== k9 • TELA DE CARREGAMENTO (Kármenor) ===================== -->
   <style>
+    /* ===== k14 • MOLDURAS DE KÁRMENOR (viewport + janelas) ===== */
+    #nmFrame { position: fixed; inset: 0; z-index: 30; pointer-events: none; }
+    #nmFrame::before { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 90px rgba(10,6,4,.55), inset 0 0 0 1px rgba(0,229,255,.18); }
+    #nmFrame .tl { position: absolute; left: 6px; right: 6px; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,184,0,.35) 18%, rgba(0,229,255,.35) 50%, rgba(255,184,0,.35) 82%, transparent); }
+    #nmFrame .tl.t { top: 5px; } #nmFrame .tl.b { bottom: 5px; }
+    #nmFrame .tv { position: absolute; top: 6px; bottom: 6px; width: 1px; background: linear-gradient(180deg, transparent, rgba(0,229,255,.32) 30%, rgba(255,184,0,.3) 70%, transparent); }
+    #nmFrame .tv.l { left: 5px; } #nmFrame .tv.r { right: 5px; }
+    #nmFrame .cn { position: absolute; width: 46px; height: 46px; }
+    #nmFrame .cn::before { content: ''; position: absolute; inset: 0; border: 4px solid #1C1917; border-right: 0; border-bottom: 0; border-radius: 3px 0 0 0;
+      box-shadow: inset 1px 1px 0 rgba(255,184,0,.35), -1px -1px 0 rgba(0,0,0,.6); }
+    #nmFrame .cn::after { content: ''; position: absolute; left: 6px; top: 6px; width: 16px; height: 16px; opacity: .45;
+      background: repeating-linear-gradient(-45deg, #f59e0b 0 3px, #1c1917 3px 6px); clip-path: polygon(0 0, 100% 0, 0 100%); }
+    #nmFrame .cn i { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #a8a29e, #44403c 70%); box-shadow: 0 0 0 1px #0c0a09; }
+    #nmFrame .cn i:nth-child(1) { left: 28px; top: -1px; } #nmFrame .cn i:nth-child(2) { left: -1px; top: 28px; }
+    #nmFrame .cn.a { left: max(2px, env(safe-area-inset-left)); top: max(2px, env(safe-area-inset-top)); }
+    #nmFrame .cn.b { right: max(2px, env(safe-area-inset-right)); top: max(2px, env(safe-area-inset-top)); transform: scaleX(-1); }
+    #nmFrame .cn.c { left: max(2px, env(safe-area-inset-left)); bottom: max(2px, env(safe-area-inset-bottom)); transform: scaleY(-1); }
+    #nmFrame .cn.d { right: max(2px, env(safe-area-inset-right)); bottom: max(2px, env(safe-area-inset-bottom)); transform: scale(-1, -1); }
+    body.nm-le #nmFrame, body[data-mode="RAID"] #nmFrame .cn::after { opacity: .6; }
+    /* janelas: cantos chanfrados, aço enferrujado + titânio escuro, acento de Luz-Líquida/Éter e placas rebitadas */
+    .k-modal .k-panel { --ch: 14px; position: relative; border-radius: 4px !important;
+      clip-path: polygon(var(--ch) 0, calc(100% - var(--ch)) 0, 100% var(--ch), 100% calc(100% - var(--ch)), calc(100% - var(--ch)) 100%, var(--ch) 100%, 0 calc(100% - var(--ch)), 0 var(--ch));
+      border: 2px solid #5b3a26 !important;
+      box-shadow: inset 0 0 0 1px #0c0a09, inset 0 0 0 3px #2a2522, inset 0 0 0 4px rgba(255,184,0,.22), inset 0 0 40px rgba(0,0,0,.45) !important;
+      background-image: linear-gradient(180deg, rgba(255,184,0,.06), transparent 90px), repeating-linear-gradient(135deg, rgba(255,255,255,.012) 0 2px, transparent 2px 7px) !important; }
+    .k-modal .k-panel::before, .k-modal .k-panel::after { content: ''; position: absolute; z-index: 3; pointer-events: none; width: 26px; height: 26px;
+      background: radial-gradient(circle at 9px 9px, #a8a29e 0 2px, #292524 2.5px 3.2px, transparent 3.5px), linear-gradient(135deg, #3f3a36, #1c1917); clip-path: polygon(0 0, 100% 0, 0 100%); opacity: .95; }
+    .k-modal .k-panel::before { left: 0; top: 0; } .k-modal .k-panel::after { right: 0; bottom: 0; transform: rotate(180deg); }
+    .k-modal .k-head { position: relative; border-bottom: 1px solid rgba(255,184,0,.35) !important; background: linear-gradient(180deg, rgba(60,36,20,.55), rgba(12,10,9,0)) !important; }
+    .k-modal .k-head::after { content: ''; position: absolute; left: 18px; right: 18px; bottom: -1px; height: 1px; background: linear-gradient(90deg, transparent, #FFB800 20%, #00E5FF 50%, #FFB800 80%, transparent); box-shadow: 0 0 8px rgba(255,184,0,.6); }
+    .k-modal .k-title { text-shadow: 0 0 10px rgba(255,184,0,.35); }
+    .k-modal .k-close { clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px); border-radius: 2px !important; }
+    #nmTurboToast, #rkAlert { clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); border-radius: 2px !important; }
+    /* ===== k14 • Perfil & Conta / Configurações ===== */
+    .k14-sec { margin-top: 12px; padding: 12px; background: rgba(28,25,23,.85); border: 1px solid #44403c; clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
+    .k14-h { font: 800 11px 'Orbitron', sans-serif; letter-spacing: .08em; color: #FFB800; margin: 0 0 8px; }
+    .k14-hwg { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 6px; }
+    .k14-hwg span { display: flex; flex-direction: column; padding: 6px 8px; background: rgba(0,0,0,.35); border: 1px solid #292524; } .k14-hwg span.w { grid-column: 1 / -1; }
+    .k14-hwg small { color: #a8a29e; font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; } .k14-hwg b { color: #e7e5e4; font-size: 13px; word-break: break-word; }
+    .k14-game { margin-top: 14px; padding-top: 10px; border-top: 1px solid rgba(255,184,0,.25); }
+    .k14-range { width: min(260px, 52vw); accent-color: #FFB800; } .k14-val { color: #FFB800; margin-left: 6px; }
+    .k14-red { background: linear-gradient(180deg, #9f1239, #4c0519) !important; border-color: #fda4af !important; color: #fff !important; }
+    .cl-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: space-between; margin-bottom: 8px; }
+    .cl-status { font-weight: 700; font-size: 13px; } .cl-status.ok { color: #6ee7b7; } .cl-status.sync { color: #7df3ff; } .cl-status.err { color: #fda4af; } .cl-status.local { color: #fde68a; }
+    .cl-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; }
+    .cl-form input, .cl-btns input { min-height: 40px; padding: 0 10px; background: #0c0a09; border: 1px solid #57534e; color: #f5f5f4; font: 600 14px 'Rajdhani', sans-serif; border-radius: 2px; }
+    .cl-btns { display: flex; gap: 6px; flex-wrap: wrap; grid-column: 1 / -1; margin-top: 4px; } .cl-btns input { flex: 1; min-width: 180px; text-transform: uppercase; }
+    .cl-btns .nx-go, .cl-row .nx-go, .cl-acc .nx-go, .cl-code .nx-go { min-height: 40px; padding: 0 14px; }
+    .cl-acc { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; color: #d6d3d1; } .cl-acc b { color: #fff; }
+    .cl-code { margin-top: 12px; } .cl-codebox { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; flex-wrap: wrap; }
+    .cl-codebox code { font: 800 15px 'Orbitron', monospace; color: #7df3ff; letter-spacing: .06em; background: #0c0a09; border: 1px dashed #0e7490; padding: 6px 10px; }
+    .cl-note { display: block; font-size: 12px; color: #a8a29e; margin: 6px 0 0; } .cl-msg { margin-top: 6px; font-size: 12.5px; min-height: 16px; } .cl-msg.ok { color: #6ee7b7; } .cl-msg.err { color: #fda4af; }
+    .cl-choose { margin-bottom: 10px; padding: 10px; border: 1px solid #FFB800; background: rgba(120,53,15,.25); display: flex; flex-direction: column; gap: 8px; }
+    .cl-pick { display: flex; flex-direction: column; gap: 4px; } .cl-pick b { color: #fde68a; } .cl-pick small { color: #d6d3d1; } .cl-pick .nx-go { align-self: flex-start; min-height: 38px; padding: 0 12px; }
     /* ===== k13 • Divisões de Kármenor e Cápsula de Enxame Nanométrico ===== */
     .nanite-icon { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -0.22em; margin: 0 .08em; background: url("data:image/webp;base64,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") center / contain no-repeat; filter: drop-shadow(0 0 3px rgba(0,229,255,.55)); }
     .rb-ico.nanite-icon.nanite-hud { width: 30px; height: 30px; vertical-align: middle; margin: 0; font-size: 0; }
@@ -3098,6 +3152,8 @@ inherits: false;
   <div id="leTop" class="hidden le-top"></div>
   <div id="leInv" class="hidden le-inv"></div>
   <div id="leFloat" class="hidden le-float"></div>
+  <!-- k14 • Moldura de Kármenor (não bloqueia toques) -->
+  <div id="nmFrame" aria-hidden="true"><i class="tl t"></i><i class="tl b"></i><i class="tv l"></i><i class="tv r"></i><span class="cn a"><i></i><i></i></span><span class="cn b"><i></i><i></i></span><span class="cn c"><i></i><i></i></span><span class="cn d"><i></i><i></i></span></div>
   <div id="profileModal" class="hidden k-modal" role="dialog" aria-label="Perfil do Comandante">
     <div class="k-panel">
       <div class="k-head"><div><span class="k-kicker">RESISTÊNCIA DE KÁRMENOR</span><h2 class="k-title">🪪 COMANDANTE</h2></div><button type="button" class="k-close" onclick="closeModal('profileModal')" aria-label="Fechar">✕</button></div>
@@ -3378,7 +3434,7 @@ inherits: false;
     // ---- gráficos & desempenho ----
     const GFX_KEY = 'protocol_nexus_2184_gfx_v1';
     const GFX_PRESETS = {
-      perf: { label: 'Modo Desempenho', sub: 'Aparelhos fracos', scale: 0.5, fps: 30, shadows: 0, vfx: 0, flat: true },
+      perf: { label: 'Ultra Leve (4GB RAM)', sub: 'Celulares de entrada', scale: 0.55, fps: 30, shadows: 0, vfx: 0, flat: true },
       bal:  { label: 'Equilibrado', sub: 'Padrão', scale: 0.8, fps: 60, shadows: 1, vfx: 1, flat: false },
       max:  { label: 'Qualidade Máxima', sub: 'Aparelhos potentes', scale: 1.0, fps: 60, shadows: 2, vfx: 2, flat: false }
     };
@@ -6817,7 +6873,7 @@ inherits: false;
     let RENDER_DPR = 1;
     function resize() {
       // Canvas nítido em telas de alta densidade: width/height continuam em pixels CSS (mesmas coordenadas da lógica)
-      RENDER_DPR = Math.max(0.35, Math.min(2, window.devicePixelRatio || 1) * (GFX.scale || 1));
+      RENDER_DPR = Math.max(0.35, Math.min(nmDprCap(), window.devicePixelRatio || 1) * (GFX.scale || 1));
       width = window.innerWidth;
       height = window.innerHeight;
       canvas.width = Math.round(width * RENDER_DPR);
@@ -10060,7 +10116,7 @@ inherits: false;
     // k9 • PRÉ-CARREGADOR PROGRESSIVO (estilo Clash of Clans) + OTA via GitHub
     // 5 etapas sequenciais com pausas de quadro: nada pesado é criado ao mesmo tempo.
     // =========================================================================
-    const NM_CLIENT_VERSION = '1.5.0';
+    const NM_CLIENT_VERSION = '1.6.0';
     const NM_REPO = 'SturtEw/necromaquina-nexus-2184';
     const NM_OTA_URL = `https://raw.githubusercontent.com/${NM_REPO}/main/version.json`;
     const NM_RELEASES_URL = `https://github.com/${NM_REPO}/releases/latest`;
@@ -10377,6 +10433,7 @@ inherits: false;
       if (s && s.access_token && s.expires_at > now + 60) return s;
       let d = null;
       if (s && s.refresh_token) { try { d = await pvpFetch('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: JSON.stringify({ refresh_token: s.refresh_token }) }, false); } catch (e) { d = null; } }
+      if (!d && pvpStore.account) throw new Error('A sessão da sua conta expirou: entre de novo em Perfil › Conta.');
       if (!d) d = await pvpFetch('/auth/v1/signup', { method: 'POST', body: JSON.stringify({ data: {} }) }, false);       // login anônimo
       if (!d || !d.access_token) throw new Error('Não foi possível entrar na Arena.');
       pvpStore.session = { access_token: d.access_token, refresh_token: d.refresh_token, expires_at: d.expires_at || (now + (d.expires_in || 3600)), uid: (d.user && d.user.id) || (s && s.uid) };
@@ -11911,9 +11968,9 @@ inherits: false;
     function leFloat() {
       const el = document.getElementById('leFloat'); if (!el) return;
       const b = LE.active && LE.sel && !MV.lift ? state.buildings.find(x => x.id === LE.sel) : null;
-      if (!b) { el.classList.add('hidden'); return; }
+      if (!b) { if (!el.classList.contains('hidden')) el.classList.add('hidden'); return; }
       const p = gp(b.gx, b.gy, (b.height || 20) + 30), s = worldToScreen(p[0], p[1]);
-      el.classList.remove('hidden'); el.style.left = Math.round(s.x) + 'px'; el.style.top = Math.round(s.y) + 'px';
+      if (el.classList.contains('hidden')) el.classList.remove('hidden'); el.style.left = Math.round(s.x) + 'px'; el.style.top = Math.round(s.y) + 'px';
       const html = `<button type="button" onclick="leStashSel(false)">⬇️ Recolher</button>${b.category === 'WALL' ? '<button type="button" onclick="leStashSel(true)">⬇️ Fileira</button>' : ''}<small>arraste ou toque no destino</small>`;
       if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
     }
@@ -12130,7 +12187,7 @@ inherits: false;
       const el = document.getElementById('leagueIco'); if (!el) return;
       const i = nmDivIdx(state.trophies || 0);
       if (el.dataset.div !== String(i)) { el.dataset.div = String(i); el.innerHTML = nmCrest(i, 40, 'hud'); }
-      const b = document.getElementById('btnLeague'); if (b) { const d = NM_DIV[i]; b.title = `${d.name} • ${state.trophies || 0} troféus`; b.setAttribute('aria-label', `Divisão: ${d.name}`); b.style.setProperty('--dc', d.c1); }
+      const b = document.getElementById('btnLeague'); if (b) { const d = NM_DIV[i], t = `${d.name} • ${state.trophies || 0} troféus`; if (b.title !== t) b.title = t; if (b.dataset.al !== d.name) { b.dataset.al = d.name; b.setAttribute('aria-label', `Divisão: ${d.name}`); b.style.setProperty('--dc', d.c1); } }
     }
     setInterval(nmCrestHud, 400);
     openLeague = function () {
@@ -12208,6 +12265,296 @@ inherits: false;
     }
     setInterval(nmSeasonTick, 5000); setTimeout(nmSeasonTick, 3000);
 
+    // =========================================================================
+    // k14 • DESEMPENHO REAL EM CELULARES DE 4 GB + PERFIL DO COMANDANTE UNIFICADO
+    // =========================================================================
+    const NM_MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || !!window.NexusAndroid;
+    // teto do devicePixelRatio por preset: num celular DPR 3, "50%" agora é de fato 50% de 1x (e não de 3x)
+    function nmDprCap() { const p = GFX.preset; return p === 'perf' || p === 'turbo' ? 1.0 : p === 'bal' ? 1.25 : p === 'max' ? (NM_MOBILE ? 1.5 : 2) : 1.25; }
+    function nmSetTitle(el, t) { if (el && el.title !== t) el.title = t; }
+    // shadowBlur: proibido em celular; no PC só no Qualidade Máxima
+    nmQualitySync = function () { NMQ.blur = !NM_MOBILE && (GFX.preset === 'max' || (GFX.preset === 'custom' && GFX.shadows >= 2 && GFX.vfx >= 2)); };
+    nmQualitySync();
+    // gradientes: o render pedia ~28 por quadro; agora cada combinação (coordenadas + paradas) é criada 1x e reaproveitada
+    (function () {
+      const P = CanvasRenderingContext2D.prototype, real = ctx, cache = new Map();
+      function NmGrad(t, a) { this.t = t; this.a = a; this.s = []; }
+      NmGrad.prototype.addColorStop = function (o, c) { this.s.push(o, c); };
+      const resolve = (g, c) => {
+        let k = g.t; for (const v of g.a) k += ',' + Math.round(v * 4); k += '|' + g.s.join(',');
+        let r = cache.get(k);
+        if (!r) {
+          if (cache.size > 600) cache.clear();
+          r = (g.t === 'l' ? P.createLinearGradient : P.createRadialGradient).apply(c, g.a);
+          for (let i = 0; i < g.s.length; i += 2) r.addColorStop(g.s[i], g.s[i + 1]);
+          cache.set(k, r);
+        }
+        return r;
+      };
+      try {
+        real.createLinearGradient = function () { return new NmGrad('l', Array.prototype.slice.call(arguments)); };
+        real.createRadialGradient = function () { return new NmGrad('r', Array.prototype.slice.call(arguments)); };
+        for (const prop of ['fillStyle', 'strokeStyle']) {
+          const d = Object.getOwnPropertyDescriptor(P, prop);
+          Object.defineProperty(real, prop, { configurable: true, get() { return d.get.call(this); }, set(v) { d.set.call(this, v instanceof NmGrad ? resolve(v, this) : v); } });
+        }
+        window.nmGradStats = () => ({ cached: cache.size });
+      } catch (e) { }
+    })();
+    // 1º acesso num celular de até 4 GB: Ultra Leve automático (uma vez; depois vale a escolha do jogador)
+    (function () {
+      try {
+        if (localStorage.getItem('nm_k14_auto')) return;
+        localStorage.setItem('nm_k14_auto', '1');
+        const mem = navigator.deviceMemory || 0, cores = navigator.hardwareConcurrency || 8;
+        if (NM_MOBILE && ((mem && mem <= 4) || (!mem && cores <= 6)) && GFX.preset !== 'perf') {
+          applyGfxPreset('perf');
+          setTimeout(() => showToast('🔋 Ultra Leve (4 GB RAM) ativado para este aparelho • Perfil › ⚙️ Configurações', '#00F5A0'), 4500);
+        } else resize();
+      } catch (e) { }
+    })();
+    { const _ag = applyGfx; applyGfx = function () { const r = _ag.apply(this, arguments); resize(); groundKey = ''; return r; }; }
+
+    // ---------- Perfil do Comandante: 👤 Perfil & Conta • 🏆 Conquistas • ⚙️ Configurações ----------
+    function nmHw() {
+      let gpu = '—';
+      try { const c = document.createElement('canvas'), gl = c.getContext('webgl'); const ext = gl && gl.getExtension('WEBGL_debug_renderer_info'); if (ext) gpu = gl.getParameter(ext.UNMASKED_RENDERER_WEBGL); const lose = gl && gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext(); } catch (e) { }
+      let app = null; try { if (window.NexusAndroid && NexusAndroid.appInfo) app = JSON.parse(NexusAndroid.appInfo()); } catch (e) { }
+      return { cores: navigator.hardwareConcurrency || '—', mem: navigator.deviceMemory ? navigator.deviceMemory + ' GB' + (navigator.deviceMemory >= 8 ? '+' : '') : '—', gpu: String(gpu).replace(/ANGLE \(|\)$/g, '').slice(0, 60), scr: `${screen.width}×${screen.height} @${(window.devicePixelRatio || 1).toFixed(2)}x`, buf: `${canvas.width}×${canvas.height}`, app };
+    }
+    let nmHwCache = null;
+    { const _rp = renderProfile; renderProfile = function () {
+        const r = _rp.apply(this, arguments);
+        const tabs = document.getElementById('profTabs');
+        if (tabs) tabs.querySelectorAll('.tab-btn').forEach(b => {
+          const t = (b.getAttribute('onclick') || '').match(/profileTab='(\w+)'/); if (!t) return;
+          const lbl = { profile: '👤 Perfil & Conta', missions: '🏆 Conquistas', settings: '⚙️ Configurações' }[t[1]];
+          if (lbl && !b.dataset.k14) { b.dataset.k14 = 1; const badge = b.textContent.match(/\((\d+)\)/); b.textContent = lbl + (badge ? ` (${badge[1]})` : ''); }
+        });
+        if (profileTab === 'profile') {
+          const body = document.getElementById('profBody');
+          if (body && !body.querySelector('.k14-hw')) {
+            const h = nmHwCache || (nmHwCache = nmHw());
+            body.insertAdjacentHTML('beforeend', `<div class="k14-sec k14-acc" id="k14Acc"></div>
+              <div class="k14-sec k14-hw"><div class="k14-h">🛰️ HARDWARE DO APARELHO</div><div class="k14-hwg">
+                <span><small>CPU</small><b>${h.cores} núcleos</b></span><span><small>RAM</small><b>${h.mem}</b></span><span><small>Tela</small><b>${h.scr}</b></span>
+                <span><small>Render interno</small><b>${h.buf}</b></span><span class="w"><small>GPU</small><b>${pvpEsc(h.gpu)}</b></span>
+                ${h.app ? `<span class="w"><small>App Android</small><b>v${pvpEsc(h.app.versionName)} • conteúdo ${h.app.webVersion}</b></span>` : ''}</div></div>`);
+            try { cloudRenderAccount(); } catch (e) { }
+          }
+        }
+        return r;
+      }; }
+    // ⚙️ Configurações: TUDO num lugar só (gráficos, áudio, introdução, atualizações e reset)
+    { const _rg = renderGfxModal; renderGfxModal = function () {
+        const r = _rg.apply(this, arguments);
+        const box = document.getElementById('gfxBody'); if (!box) return r;
+        const rowOf = txt => [...box.querySelectorAll('.gfx-row')].find(x => (x.firstElementChild && x.firstElementChild.textContent || '').indexOf(txt) === 0);
+        const sc = rowOf('Escala de Resolução');
+        if (sc) { const v = Math.round((GFX.scale || 1) * 100); sc.innerHTML = `<span>Escala de Resolução <b class="k14-val" id="k14ScaleV">${v}%</b><small class="nm-sub">Pixels reais: teto de ${nmDprCap()}x da tela neste preset</small></span><input type="range" class="k14-range" min="45" max="100" step="5" value="${v}" oninput="document.getElementById('k14ScaleV').textContent=this.value+'%'" onchange="applyGfx({scale:+this.value/100})">`; }
+        const sh = rowOf('Qualidade de Sombras');
+        if (sh) sh.innerHTML = `<span>Sombras</span><div class="gfx-seg"><button type="button" class="${GFX.shadows > 0 ? 'on' : ''}" onclick="applyGfx({shadows:${GFX.preset === 'max' ? 2 : 1}})">Ligadas</button><button type="button" class="${GFX.shadows === 0 ? 'on' : ''}" onclick="applyGfx({shadows:0})">Desligadas</button></div>`;
+        const vf = rowOf('Vida Ambiente');
+        if (vf) vf.innerHTML = `<span>Fauna, Fumaça & Partículas</span><div class="gfx-seg"><button type="button" class="${GFX.vfx > 0 ? 'on' : ''}" onclick="applyGfx({vfx:${GFX.preset === 'max' ? 2 : 1}})">Ligadas</button><button type="button" class="${GFX.vfx === 0 ? 'on' : ''}" onclick="applyGfx({vfx:0})">Desligadas</button></div>`;
+        if (!box.querySelector('.k14-game')) {
+          let app = null; try { if (window.NexusAndroid && NexusAndroid.appInfo) app = JSON.parse(NexusAndroid.appInfo()); } catch (e) { }
+          box.insertAdjacentHTML('beforeend', `<div class="k14-game"><div class="k14-h">🎮 JOGO</div>
+            <div class="gfx-row"><span>Introdução de Kármenor<small class="nm-sub">Rever a transmissão de abertura</small></span><div class="gfx-seg"><button type="button" onclick="closeModal('profileModal');openKarmenorIntro(true)">▶ Rever</button></div></div>
+            ${app ? `<div class="gfx-row"><span>App Android<small class="nm-sub">v${pvpEsc(app.versionName)} • conteúdo do jogo ${app.webVersion} • web ${NM_CLIENT_VERSION}</small></span><div class="gfx-seg"><button type="button" onclick="NexusAndroid.checkUpdates()">🔄 Verificar atualizações</button></div></div>` : `<div class="gfx-row"><span>Versão do jogo<small class="nm-sub">${NM_CLIENT_VERSION}</small></span></div>`}
+            <div class="gfx-row k14-danger"><span>Resetar Vila<small class="nm-sub">Apaga a vila deste aparelho (a conta na nuvem não é apagada)</small></span><div class="gfx-seg"><button type="button" class="k14-red" onclick="nmAskReset()">🧹 Resetar…</button></div></div></div>`);
+        }
+        return r;
+      }; }
+    function nmAskReset() {
+      const v = prompt('Isso APAGA a vila deste aparelho (construções, tropas, recursos e Nanites).\n\nPara confirmar, digite RESETAR:');
+      if (v === null) return;
+      if (String(v).trim().toUpperCase() !== 'RESETAR') { showToast('Reset cancelado: a palavra não confere.', '#a8a29e'); return; }
+      closeModal('profileModal'); resetSaveData(); showToast('🧹 Vila resetada. Bem-vindo de volta a Kármenor.', '#f97316');
+    }
+    // HUD limpo: configurações, áudio e reset só dentro do Perfil
+    ['drawerGfx', 'drawerAudio', 'drawerReset'].forEach(id => { const el = document.getElementById(id); if (el) el.remove(); });
+    // HUD antigo (barras laterais/topo da v6) fora do DOM de vez
+    ['leftDock', 'resDock'].forEach(id => { const el = document.getElementById(id); if (el) el.remove(); });
+
+    // ---------- Android: checagem de atualização sempre que houver versão nova publicada ----------
+    setTimeout(async () => {
+      try {
+        if (!window.NexusAndroid || !NexusAndroid.checkUpdates) return;
+        const r = await fetch(NM_OTA_URL + '?t=' + Date.now(), { cache: 'no-store' }); const v = await r.json();
+        if (v && v.version && nmCmpVer(v.version, NM_CLIENT_VERSION) > 0) { showToast(`📲 Versão ${v.version} disponível: baixando…`, '#00E5FF'); NexusAndroid.checkUpdates(); }
+      } catch (e) { }
+    }, 6000);
+
+    // =========================================================================
+    // k14 • ☁️ CONTA DA RESISTÊNCIA + SALVAMENTO NA NUVEM
+    // Supabase: auth (anônima → e-mail/senha), tabela saves, Código de Sincronização (nx_recovery_*)
+    // Offline: localStorage (jogo) + cópia em IndexedDB a cada salvamento importante
+    // =========================================================================
+    const CL = { status: 'local', at: 0, err: '', busy: false, dirty: false, t: 0, lastPush: 0, rev: 0, code: '' };
+    try { const c = JSON.parse(localStorage.getItem('nm_cloud') || '{}'); CL.at = c.at || 0; CL.rev = c.rev || 0; } catch (e) { }
+    const clSaveMeta = () => { try { localStorage.setItem('nm_cloud', JSON.stringify({ at: CL.at, rev: CL.rev })); } catch (e) { } };
+    // ---------- cópia offline em IndexedDB ----------
+    function idbOpen() { return new Promise((ok, no) => { try { const r = indexedDB.open('necromaquina', 1); r.onupgradeneeded = () => r.result.createObjectStore('saves'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); } catch (e) { no(e); } }); }
+    async function idbPut(key, val) { try { const db = await idbOpen(); await new Promise((ok, no) => { const tx = db.transaction('saves', 'readwrite'); tx.objectStore('saves').put(val, key); tx.oncomplete = ok; tx.onerror = () => no(tx.error); }); db.close(); } catch (e) { } }
+    async function idbGet(key) { try { const db = await idbOpen(); const v = await new Promise((ok, no) => { const r = db.transaction('saves').objectStore('saves').get(key); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); db.close(); return v; } catch (e) { return null; } }
+    // ---------- resumo da vila (para comparar local x nuvem) ----------
+    function clSummary(s) {
+      try {
+        const st = typeof s === 'string' ? JSON.parse(s) : s, core = (st.buildings || []).find(b => b.id === 'nexus' || b.category === 'CORE');
+        return { core: core ? core.level : 1, trophies: st.trophies || 0, nanites: (st.resources && st.resources.nanites) || 0, buildings: (st.buildings || []).filter(b => b.category !== 'DEBRIS').length, xp: st.xp || 0, name: (st.profile && st.profile.callsign) || 'Comandante' };
+      } catch (e) { return null; }
+    }
+    const clScore = m => m ? m.core * 1e6 + m.buildings * 1e3 + Math.min(999, m.xp / 10) : 0;
+    // ---------- envio ----------
+    async function cloudPush(reason) {
+      const raw = localStorage.getItem(SAVE_KEY); if (!raw) return;
+      idbPut('village', { at: Date.now(), raw });
+      if (!pvpCfg()) { CL.status = 'local'; cloudRenderStatus(); return; }
+      if (CL.busy) { CL.dirty = true; return; }
+      CL.busy = true; CL.status = 'syncing'; cloudRenderStatus();
+      try {
+        const s = await pvpSession(), m = clSummary(raw);
+        CL.rev++;
+        await pvpFetch('/rest/v1/saves?on_conflict=owner', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+          body: JSON.stringify({ owner: s.uid, data: JSON.parse(raw), core_level: m ? m.core : 1, trophies: state.trophies || 0, rev: CL.rev, device: NM_MOBILE ? 'android' : 'pc', updated_at: new Date().toISOString() }) });
+        CL.at = Date.now(); CL.lastPush = Date.now(); CL.status = 'ok'; CL.err = ''; clSaveMeta();
+      } catch (e) { CL.status = navigator.onLine === false ? 'offline' : 'error'; CL.err = e.message; }
+      CL.busy = false; cloudRenderStatus();
+      if (CL.dirty) { CL.dirty = false; setTimeout(() => cloudPush('dirty'), 1500); }
+    }
+    // salvamentos comuns: no máximo 1 envio a cada 45 s; ações importantes enviam na hora
+    function cloudSoon(major) {
+      clearTimeout(CL.t);
+      const wait = major ? 800 : Math.max(4000, 45000 - (Date.now() - CL.lastPush));
+      CL.t = setTimeout(() => cloudPush(major ? 'major' : 'auto'), wait);
+    }
+    { const _ss = saveState; saveState = function () { const r = _ss.apply(this, arguments); if (!(typeof LE !== 'undefined' && LE.active)) cloudSoon(false); return r; }; }
+    for (const fn of ['completeBuildingUpgrade', 'finishTacticalRaid', 'lhUse', 'buyNanitePack', 'claimAchievement']) {
+      if (typeof window[fn] !== 'function') continue;
+      const _f = window[fn]; window[fn] = function () { const r = _f.apply(this, arguments); cloudSoon(true); return r; };
+    }
+    { const _le = leExit; leExit = function (mode) { const r = _le.apply(this, arguments); if (mode === 'save') cloudSoon(true); return r; }; }
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { try { saveState(); } catch (e) { } cloudPush('hide'); } });
+    // ---------- carregar uma vila (nuvem ou código) ----------
+    function clApplyRaw(raw, why) {
+      try {
+        const obj = typeof raw === 'string' ? JSON.parse(raw) : raw;
+        if (!obj || !Array.isArray(obj.buildings)) throw new Error('save inválido');
+        saveState = function () { };                      // nada mais sobrescreve o save até recarregar
+        localStorage.setItem(SAVE_KEY, JSON.stringify(obj));
+        idbPut('village', { at: Date.now(), raw: JSON.stringify(obj) });
+        showToast(`☁️ ${why}: recarregando a colônia…`, '#00E5FF');
+        setTimeout(() => location.reload(), 900);
+      } catch (e) { showToast('⚠️ Não foi possível carregar essa vila: ' + e.message, '#f43f5e'); }
+    }
+    async function cloudPull(ask) {
+      const s = await pvpSession();
+      const rows = await pvpFetch(`/rest/v1/saves?owner=eq.${encodeURIComponent(s.uid)}&select=data,updated_at,rev`);
+      const row = rows && rows[0]; if (!row) return false;
+      const cloud = clSummary(row.data), local = clSummary(localStorage.getItem(SAVE_KEY));
+      if (!ask || !local || clScore(cloud) > clScore(local)) { CL.rev = row.rev || 0; clSaveMeta(); clApplyRaw(row.data, 'Vila da nuvem restaurada'); return true; }
+      clChoose(cloud, local, row);
+      return true;
+    }
+    function clChoose(cloud, local, row) {
+      const card = (t, m, btn) => `<div class="cl-pick"><b>${t}</b><small>${pvpEsc(m.name)} • Núcleo Nv.${m.core} • ${m.buildings} estruturas • 🏆 ${m.trophies} • ${m.nanites} 💎</small>${btn}</div>`;
+      const box = document.getElementById('k14Acc'); if (!box) return;
+      box.insertAdjacentHTML('afterbegin', `<div class="cl-choose"><div class="k14-h">⚖️ DUAS VILAS ENCONTRADAS — QUAL MANTER?</div>
+        ${card('☁️ Vila da conta (nuvem)', cloud, '<button type="button" class="nx-go bh-go" id="clUseCloud">Usar a da nuvem</button>')}
+        ${card('📱 Vila deste aparelho', local, '<button type="button" class="nx-go" id="clUseLocal">Manter esta e enviar</button>')}</div>`);
+      document.getElementById('clUseCloud').onclick = () => { CL.rev = row.rev || 0; clSaveMeta(); clApplyRaw(row.data, 'Vila da nuvem restaurada'); };
+      document.getElementById('clUseLocal').onclick = () => { box.querySelector('.cl-choose').remove(); cloudPush('keep-local'); };
+    }
+    // ---------- conta: criar (converte a sessão anônima) • entrar • sair ----------
+    async function cloudCreateAccount() {
+      const name = (document.getElementById('clName').value || '').trim(), email = (document.getElementById('clMail').value || '').trim(), pass = document.getElementById('clPass').value || '';
+      if (name.length < 3 || name.length > 16) return clMsg('O codinome precisa ter de 3 a 16 caracteres.');
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return clMsg('E-mail inválido.');
+      if (pass.length < 8) return clMsg('A senha precisa ter pelo menos 8 caracteres.');
+      try {
+        clMsg('Criando a conta…', true);
+        state.profile = Object.assign(state.profile || {}, { callsign: name }); saveState();
+        await pvpSession();
+        const u = await pvpFetch('/auth/v1/user', { method: 'PUT', body: JSON.stringify({ email, password: pass, data: { callsign: name } }) });
+        pvpStore.account = { email, at: Date.now(), confirmed: !!(u && u.email_confirmed_at) }; pvpSave();
+        await cloudPush('account'); await pvpPublish(true).catch(() => { });
+        clMsg(pvpStore.account.confirmed ? '✓ Conta criada e vila salva na nuvem!' : '✓ Conta criada! Confirme pelo link enviado ao seu e-mail para poder entrar em outros aparelhos.', true);
+        cloudRenderAccount();
+      } catch (e) { clMsg('⚠️ ' + e.message); }
+    }
+    async function cloudLogin() {
+      const email = (document.getElementById('clMail').value || '').trim(), pass = document.getElementById('clPass').value || '';
+      if (!email || !pass) return clMsg('Preencha e-mail e senha.');
+      try {
+        clMsg('Entrando…', true);
+        const d = await pvpFetch('/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email, password: pass }) }, false);
+        const now = Date.now() / 1000;
+        pvpStore.session = { access_token: d.access_token, refresh_token: d.refresh_token, expires_at: d.expires_at || (now + (d.expires_in || 3600)), uid: d.user && d.user.id };
+        pvpStore.account = { email, at: Date.now(), confirmed: true }; pvpStore.pubAt = 0; pvpSave();
+        const had = await cloudPull(true);
+        if (!had) { await cloudPush('first'); clMsg('✓ Conectado. Esta vila agora está salva na sua conta.', true); }
+        cloudRenderAccount();
+      } catch (e) { clMsg('⚠️ ' + (/invalid/i.test(e.message) ? 'E-mail ou senha incorretos.' : e.message)); }
+    }
+    function cloudLogout() {
+      if (!confirm('Sair da conta neste aparelho? A vila continua salva na nuvem e neste aparelho.')) return;
+      delete pvpStore.account; delete pvpStore.session; pvpStore.pubAt = 0; pvpSave(); cloudRenderAccount();
+      showToast('Você saiu da conta. Para voltar, entre com e-mail e senha.', '#a8a29e');
+    }
+    // ---------- 🔑 Código de Sincronização de Kármenor ----------
+    async function cloudMakeCode() {
+      try { clMsg('Gerando código…', true); await cloudPush('code'); const c = await pvpFetch('/rest/v1/rpc/nx_recovery_create', { method: 'POST', body: '{}' }); CL.code = String(c || ''); cloudRenderAccount(); clMsg('Guarde este código: ele recupera a sua conta inteira em qualquer aparelho.', true); }
+      catch (e) { clMsg('⚠️ ' + e.message); }
+    }
+    async function cloudUseCode() {
+      const code = (document.getElementById('clCode').value || '').trim().toUpperCase();
+      if (!/^KRM(-[A-Z0-9]{4}){4}$/.test(code)) return clMsg('Código no formato KRM-XXXX-XXXX-XXXX-XXXX.');
+      if (!confirm('Restaurar a conta deste código neste aparelho? A vila atual deste aparelho será substituída.')) return;
+      try {
+        clMsg('Recuperando a conta…', true);
+        const r = await pvpFetch('/rest/v1/rpc/nx_recovery_claim', { method: 'POST', body: JSON.stringify({ p_code: code }) });
+        if (!r || !r.data) throw new Error('Esse código não tem vila salva.');
+        CL.rev = r.rev || 0; clSaveMeta(); pvpStore.pubAt = 0; pvpSave();
+        clApplyRaw(r.data, 'Conta recuperada pelo código');
+      } catch (e) { clMsg('⚠️ ' + e.message); }
+    }
+    function clCopyCode() { try { navigator.clipboard.writeText(CL.code); showToast('Código copiado!', '#00F5A0'); } catch (e) { } }
+    // ---------- UI (Perfil & Conta) ----------
+    function clMsg(t, ok) { const el = document.getElementById('clMsg'); if (el) { el.textContent = t; el.className = 'cl-msg ' + (ok ? 'ok' : 'err'); } return false; }
+    function clAgo(t) { if (!t) return 'nunca'; const s = Math.round((Date.now() - t) / 1000); return s < 60 ? `há ${s}s` : s < 3600 ? `há ${Math.round(s / 60)} min` : `há ${Math.round(s / 3600)} h`; }
+    function cloudStatusText() {
+      if (!pvpCfg()) return ['💾', 'Salvo neste aparelho (servidor da nuvem ainda não ligado)', 'local'];
+      return { syncing: ['🔄', 'Sincronizando…', 'sync'], ok: ['☁️', `Sincronizado ${clAgo(CL.at)}`, 'ok'], error: ['⚠️', 'Falha ao sincronizar: ' + CL.err, 'err'], offline: ['📴', 'Sem internet: salvo no aparelho, envia quando voltar', 'err'] }[CL.status] || ['☁️', CL.at ? `Sincronizado ${clAgo(CL.at)}` : 'Aguardando o primeiro envio', 'ok'];
+    }
+    function cloudRenderStatus() { const el = document.getElementById('clStatus'); if (!el) return; const [i, t, k] = cloudStatusText(); el.className = 'cl-status ' + k; el.innerHTML = `${i} ${pvpEsc(t)}`; }
+    function cloudRenderAccount() {
+      const box = document.getElementById('k14Acc'); if (!box) return;
+      const on = !!pvpCfg(), acc = pvpStore.account;
+      box.innerHTML = `<div class="k14-h">☁️ CONTA DA RESISTÊNCIA</div>
+        <div class="cl-row"><span id="clStatus" class="cl-status"></span>${on ? '<button type="button" class="nx-go" onclick="cloudPush(\'manual\')">☁️ Sincronizar agora</button>' : ''}</div>
+        ${!on ? '<p class="cl-note">Assim que o servidor do jogo for ligado, você poderá criar a conta e guardar a vila na nuvem. Enquanto isso, o progresso fica salvo neste aparelho (com cópia de segurança interna).</p>'
+        : acc ? `<div class="cl-acc">✅ Conectado como <b>${pvpEsc(acc.email)}</b>${acc.confirmed ? '' : ' <small>(confirme o e-mail para entrar em outros aparelhos)</small>'}<button type="button" class="nx-go ghost" onclick="cloudLogout()">Sair</button></div>`
+        : `<div class="cl-form"><input id="clName" maxlength="16" placeholder="Codinome" value="${pvpEsc((state.profile && state.profile.callsign) || '')}"><input id="clMail" type="email" placeholder="E-mail" autocomplete="email"><input id="clPass" type="password" placeholder="Senha (mín. 8)" autocomplete="current-password">
+            <div class="cl-btns"><button type="button" class="nx-go bh-go" onclick="cloudCreateAccount()">Criar Conta</button><button type="button" class="nx-go" onclick="cloudLogin()">Entrar</button></div></div>`}
+        ${on ? `<div class="cl-code"><div class="k14-h">🔑 CÓDIGO DE SINCRONIZAÇÃO DE KÁRMENOR</div>
+          ${CL.code ? `<div class="cl-codebox"><code>${pvpEsc(CL.code)}</code><button type="button" class="nx-go" onclick="clCopyCode()">Copiar</button></div>` : '<button type="button" class="nx-go" onclick="cloudMakeCode()">Gerar código de backup</button>'}
+          <div class="cl-btns"><input id="clCode" placeholder="KRM-XXXX-XXXX-XXXX-XXXX" maxlength="23"><button type="button" class="nx-go" onclick="cloudUseCode()">Usar código</button></div>
+          <small class="cl-note">Google Play Games: disponível quando o jogo estiver publicado na Play Store.</small></div>` : ''}
+        <div id="clMsg" class="cl-msg"></div>`;
+      cloudRenderStatus();
+    }
+    setInterval(() => { if (document.getElementById('clStatus')) cloudRenderStatus(); }, 15000);
+    // ---------- inicialização: aparelho novo com vila zerada + cópia interna = oferece restaurar ----------
+    setTimeout(async () => {
+      try {
+        const local = clSummary(localStorage.getItem(SAVE_KEY)), bk = await idbGet('village'), b = bk && clSummary(bk.raw);
+        if (b && local && clScore(b) > clScore(local) + 1e5) {
+          if (confirm(`Encontrei uma cópia de segurança da sua vila (Núcleo Nv.${b.core}, ${b.buildings} estruturas). Restaurar agora?`)) clApplyRaw(bk.raw, 'Cópia de segurança restaurada');
+        } else if (!bk) idbPut('village', { at: Date.now(), raw: localStorage.getItem(SAVE_KEY) });
+        if (pvpCfg() && pvpStore.account) cloudPull(true).catch(() => { });
+      } catch (e) { }
+    }, 7000);
+
     function loop(now) {
       requestAnimationFrame(loop);
       // limitador de quadros (30/60 FPS) por ritmo de delta-time
@@ -12278,7 +12625,7 @@ inherits: false;
         const panel = $('inspectorPanel'), open = !panel.classList.contains('hidden') && gameMode === 'BASE';
         document.body.classList.toggle('has-selection', open);
         $('selBar').classList.toggle('hidden', !open);
-        if (!open) { $('infoPop').classList.add('hidden'); lastKey = ''; return; }
+        if (!open) { if (!$('infoPop').classList.contains('hidden')) $('infoPop').classList.add('hidden'); lastKey = ''; return; }
         setText($('selName'), $('inspName').textContent);
         const tag = $('inspLevelTag').textContent; setText($('selLvl'), /^NV/i.test(tag) ? '• Nv. ' + tag.replace(/[^\d/]/g, '').split('/')[0] : '• ' + tag);
         const { sq, wall, progress } = buildSquares();
@@ -12323,7 +12670,7 @@ inherits: false;
           const r = state.resources, caps = getStorageCaps();
           [['crypto', 'cryptoShort', 'cryptoHud', caps.cryptoMax, 'Hash Credits'], ['nutrients', 'nutrientShort', 'nutrientHud', caps.nutrientMax, 'Nutrientes Básicos'], ['quantum', 'quantumShort', 'quantumHud', caps.quantumMax, 'Quantum Core'], ['nanites', 'naniteShort', 'naniteHud', 0, 'Nanites']].forEach(([k, el, hud, cap, name]) => {
             const v = Math.floor(r[k] || 0); setText($(el), cap ? `${hudNum(v)} / ${hudNum(cap)}` : v.toLocaleString('pt-BR'));
-            const h = $(hud); h.title = cap ? `${name}: ${v.toLocaleString('pt-BR')} / ${cap.toLocaleString('pt-BR')}` : `${name}: ${v.toLocaleString('pt-BR')}`;
+            const h = $(hud); nmSetTitle(h, cap ? `${name}: ${v.toLocaleString('pt-BR')} / ${cap.toLocaleString('pt-BR')}` : `${name}: ${v.toLocaleString('pt-BR')}`);
             h.classList.toggle('is-full', !!cap && v >= cap);
             if (last[k] !== undefined && v > last[k]) { h.classList.add('bump'); clearTimeout(h._b); h._b = setTimeout(() => h.classList.remove('bump'), 160); }
             last[k] = v;
@@ -12334,12 +12681,12 @@ inherits: false;
           setText($('cmdName'), state.profile.callsign || 'Comandante'); setText($('cmdLevel'), String(commanderLevel()));
           $('cmdXpBar').style.width = (commanderXpProgress() * 100).toFixed(1) + '%';
           const ready = readyProducers().length; setText($('collectCount'), ready ? String(ready) : ''); $('btnCollectAll').classList.toggle('is-idle', !ready);
-          const L = currentLeague(); setText($('leagueTrophies'), String(state.trophies || 0)); $('btnLeague').title = `${L.name} • ${state.trophies || 0} troféus`;
+          const L = currentLeague(); setText($('leagueTrophies'), String(state.trophies || 0)); nmSetTitle($('btnLeague'), `${L.name} • ${state.trophies || 0} troféus`);
           const unread = Math.max(0, state.log.length - (state.commsSeen || 0)); setText($('commsPip'), String(unread)); $('commsPip').classList.toggle('is-zero', !unread);
           setText($('eventPip'), String(state.event.left)); $('eventPip').classList.toggle('is-zero', !state.event.left); setText($('eventTimer'), fmtHM(msToMidnight()));
           // inferior esquerdo
           setHTML($('dailyStars'), state.daily.claimed ? '<span class="done">✓ BÔNUS DIÁRIO</span>' : Array.from({ length: 5 }, (_, i) => `<span class="${i < state.daily.stars ? 'on' : 'off'}">★</span>`).join(''));
-          const { usedSpace, maxSpace } = getArmyHousing(); setText($('armyPip'), String(usedSpace)); $('armyPip').title = `${usedSpace}/${maxSpace}`;
+          const { usedSpace, maxSpace } = getArmyHousing(); setText($('armyPip'), String(usedSpace)); nmSetTitle($('armyPip'), `${usedSpace}/${maxSpace}`);
           const ach = achClaimable(); setText($('achPip'), String(ach)); $('achPip').classList.toggle('is-zero', !ach);
           $('archPip').classList.toggle('is-zero', !((state.chaptersSeen || 0) < unlockedChapters()));
           setText($('drawerAudio').querySelector('.sq-ico'), audioEnabled ? '🔊' : '🔇');

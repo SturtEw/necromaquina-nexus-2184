@@ -53,7 +53,8 @@ final class Updater {
 
     private static final String TAG = "NecromaquinaUpdate";
     private static final String PREFS = "nm_update";
-    private static final long AUTO_INTERVAL_MS = 3L * 60 * 60 * 1000;
+    // 1.6.0: confere a cada abertura do app e ao voltar para ele depois de 20 min (antes: no máximo a cada 3 h)
+    private static final long AUTO_INTERVAL_MS = 20L * 60 * 1000;
 
     private final Host host;
     private final WebBundle bundle;
@@ -69,11 +70,15 @@ final class Updater {
         return BuildConfig.UPDATE_BASE != null && BuildConfig.UPDATE_BASE.startsWith("https://");
     }
 
+    /** Ao abrir o app: sempre confere. */
     void checkAuto() {
-        SharedPreferences p = prefs();
-        long last = p.getLong("lastCheck", 0);
-        if (System.currentTimeMillis() - last < AUTO_INTERVAL_MS) return;
         check(false);
+    }
+
+    /** Ao voltar para o app: confere se a última checagem bem-sucedida tem mais de 20 min. */
+    void checkOnResume() {
+        long last = prefs().getLong("lastCheck", 0);
+        if (System.currentTimeMillis() - last >= AUTO_INTERVAL_MS) check(false);
     }
 
     void check(final boolean manual) {
@@ -90,8 +95,7 @@ final class Updater {
         new Thread(() -> {
             boolean found = false;
             try {
-                JSONObject m = new JSONObject(httpText(BuildConfig.UPDATE_BASE + "update.json"));
-                prefs().edit().putLong("lastCheck", System.currentTimeMillis()).apply();
+                JSONObject m = new JSONObject(httpText(BuildConfig.UPDATE_BASE + "update.json?t=" + System.currentTimeMillis()));
                 JSONObject apk = m.optJSONObject("apk");
                 if (apk != null && apk.optInt("versionCode", 0) > BuildConfig.VERSION_CODE) {
                     found = true;
@@ -106,10 +110,12 @@ final class Updater {
                         installWeb(web, v);
                     }
                 }
-                if (manual && !found) toast("Você já está na versão mais recente.");
+                prefs().edit().putLong("lastCheck", System.currentTimeMillis()).remove("lastError").apply();
+                if (manual && !found) toast("Você já está na versão mais recente (conteúdo " + bundle.currentVersion() + ").");
             } catch (Exception e) {
                 Log.w(TAG, "check", e);
-                if (manual) toast("Não foi possível verificar agora. Confira a internet e tente de novo.");
+                prefs().edit().putString("lastError", String.valueOf(e.getMessage())).apply();
+                if (manual) toast("Não foi possível atualizar agora (" + e.getMessage() + "). Confira a internet e tente de novo.");
             } finally {
                 busy = false;
             }
@@ -118,6 +124,7 @@ final class Updater {
 
     // ---------------------------------------------------------------- conteúdo do jogo
     private void installWeb(JSONObject web, int version) throws Exception {
+        toast("Baixando a atualização do jogo…");
         File zip = new File(host.activity().getCacheDir(), "www-bundle.zip");
         download(web.getString("url"), zip, web.optString("sha256", ""));
         bundle.install(zip, version);
@@ -204,7 +211,7 @@ final class Updater {
     private static HttpURLConnection open(String url) throws IOException {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         c.setConnectTimeout(15000);
-        c.setReadTimeout(30000);
+        c.setReadTimeout(60000);
         c.setInstanceFollowRedirects(true);
         c.setUseCaches(false);
         c.setRequestProperty("User-Agent", "Necromaquina/" + BuildConfig.VERSION_NAME);

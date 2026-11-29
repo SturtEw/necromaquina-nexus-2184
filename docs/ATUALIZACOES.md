@@ -52,3 +52,10 @@ Quando muda algo do Android (código Java, permissões, ícone), o app oferece *
 - Presets: **Desempenho** (50%, 30 FPS, 40 partículas), **Equilibrado** (80%, 60 FPS, 120 partículas), **Qualidade Máxima** (100%, 60 FPS, 250 partículas) e **Turbo Leve** (60%, 30 FPS, sem fauna e sem fumaça).
 - O Turbo Leve entra sozinho quando o jogo fica abaixo de 24 FPS por 3 segundos. Aparece um aviso com **Reverter**; em Perfil › ⚙️ Configurações há a opção *Turbo automático (térmico)*.
 - Diagnóstico no console do navegador: `nmPerfStats()`.
+
+## App Android 1.6.0 — cache e atualizações
+- O updater confere `update.json` a cada abertura do app (e ao voltar depois de 20 min). Uma falha não bloqueia a próxima tentativa.
+- `webView.clearCache(true)` quando `VERSION_CODE` ou a versão do conteúdo mudam. `LOAD_NO_CACHE`, `Cache-Control: no-store` nos arquivos do jogo e URL com `?v=código.conteúdo`.
+- O backup do Google exclui `nm_update.xml`, `nm_app.xml` e o pacote baixado (`files/www_live`), para que uma reinstalação não traga de volta um jogo antigo.
+- Build local: a tarefa `syncWebAssets` copia `web/` para `app/build/generated/nmWebAssets/www` antes de cada compilação. Não é preciso copiar `index.html` à mão.
+- Em Perfil › ⚙️ Configurações › JOGO: **🔄 Verificar atualizações** mostra o resultado (inclusive o motivo de uma falha).

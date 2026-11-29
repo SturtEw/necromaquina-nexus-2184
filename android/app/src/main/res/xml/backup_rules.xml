@@ -1,7 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Backup do Google: guarda o progresso (localStorage/IndexedDB da WebView).
+     NÃO guarda o pacote de conteúdo baixado nem o estado do atualizador: ao reinstalar,
+     o app sempre confere a versão mais nova em vez de restaurar um jogo antigo. -->
 <full-backup-content>
     <include domain="sharedpref" path="." />
+    <exclude domain="sharedpref" path="nm_update.xml" />
+    <exclude domain="sharedpref" path="nm_app.xml" />
     <include domain="database" path="." />
-    <include domain="file" path="." />
     <include domain="root" path="app_webview/" />
+    <exclude domain="root" path="app_webview/Default/GPUCache/" />
+    <exclude domain="root" path="app_webview/Default/Service Worker/" />
 </full-backup-content>

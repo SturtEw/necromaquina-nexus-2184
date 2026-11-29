@@ -88,7 +88,8 @@ public class MainActivity extends ComponentActivity implements Updater.Host {
         s.setBuiltInZoomControls(false);
         s.setDisplayZoomControls(false);
         s.setTextZoom(100);
-        s.setCacheMode(WebSettings.LOAD_DEFAULT);
+        // o jogo vem de arquivos locais (assets / pacote baixado): nada de cache HTTP da WebView
+        s.setCacheMode(WebSettings.LOAD_NO_CACHE);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             s.setSafeBrowsingEnabled(false);
         }
@@ -127,7 +128,8 @@ public class MainActivity extends ComponentActivity implements Updater.Host {
         setContentView(root);
         enterImmersiveMode();
 
-        webView.loadUrl(GAME_URL);
+        purgeCacheOnNewVersion();
+        webView.loadUrl(gameUrl());
         updater.checkAuto();
 
         // Voltar: fecha modais / painéis do jogo; nunca sai sem confirmação
@@ -192,7 +194,25 @@ public class MainActivity extends ComponentActivity implements Updater.Host {
             webView.onResume();
             webView.evaluateJavascript("window.nexusOnResume&&window.nexusOnResume()", null);
         }
-        if (updater != null) updater.onResume();
+        if (updater != null) {
+            updater.onResume();
+            updater.checkOnResume();
+        }
+    }
+
+    /** URL com a versão (?v=código.conteúdo): impede que a WebView reaproveite um HTML antigo. */
+    private String gameUrl() {
+        return GAME_URL + "?v=" + BuildConfig.VERSION_CODE + "." + (bundle != null ? bundle.currentVersion() : BuildConfig.WEB_VERSION);
+    }
+
+    /** APK novo ou conteúdo novo: limpa o cache da WebView (o progresso em localStorage/IndexedDB fica). */
+    private void purgeCacheOnNewVersion() {
+        android.content.SharedPreferences p = getSharedPreferences("nm_app", MODE_PRIVATE);
+        String now = BuildConfig.VERSION_CODE + "." + bundle.currentVersion();
+        if (!now.equals(p.getString("lastBuild", ""))) {
+            webView.clearCache(true);
+            p.edit().putString("lastBuild", now).apply();
+        }
     }
 
     // ---------------------------------------------------------------- Updater.Host
@@ -207,8 +227,8 @@ public class MainActivity extends ComponentActivity implements Updater.Host {
         if (webView == null) return;
         webView.evaluateJavascript("(function(){try{saveState()}catch(e){}return true})()", v -> {
             bundle.selectActive();
-            webView.clearCache(false);
-            webView.loadUrl(GAME_URL);
+            webView.clearCache(true);
+            webView.loadUrl(gameUrl());
         });
     }
 
