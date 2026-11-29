@@ -71,7 +71,13 @@ jobs:
             echo "::error::O Secret ANDROID_KEYSTORE_BASE64 não corresponde ao arquivo oficial (decodificou $SIZE bytes, esperado 2692). Cole nele TODO o conteúdo do arquivo ANDROID_KEYSTORE_BASE64.txt (uma linha só, começando com MIIK), sem nome de arquivo nem aspas."; exit 1
           fi
           # Remove espaços/quebras de linha acidentais no início e no fim da senha.
-          PW=$(printf '%s' "$ANDROID_KEYSTORE_PASSWORD" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')
+          PW="$ANDROID_KEYSTORE_PASSWORD"
+          # Aceita também a linha "storePassword=..." ou o conteúdo inteiro do keystore.properties colado no Secret.
+          if printf '%s' "$PW" | grep -q 'storePassword='; then
+            PW=$(printf '%s\n' "$PW" | tr -d '\r' | grep 'storePassword=' | head -1 | sed 's/.*storePassword=//')
+            echo "::warning::O Secret ANDROID_KEYSTORE_PASSWORD continha 'storePassword=' — usando só o valor depois do '='."
+          fi
+          PW=$(printf '%s' "$PW" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')
           [ "$PW" != "$ANDROID_KEYSTORE_PASSWORD" ] && echo "::warning::A senha do Secret tinha espaços ou quebras de linha nas bordas; foram removidos."
           if ! ERR=$(keytool -list -keystore necromaquina-release.jks -storepass "$PW" -alias necromaquina 2>&1 >/dev/null); then
             echo "::error::O arquivo da chave está correto, mas ANDROID_KEYSTORE_PASSWORD não o abre (senha diferente da que foi gerada com a chave). keytool: $(echo "$ERR" | grep -v '^Picked up' | head -1)"; exit 1
