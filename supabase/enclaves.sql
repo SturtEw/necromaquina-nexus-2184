@@ -143,7 +143,7 @@ end $$;
 -- mensagens: texto, pedido de tropas (req) e desafio de layout (challenge)
 create or replace function public.nx_enclave_post(p_kind text, p_text text, p_body jsonb default '{}'::jsonb)
 returns bigint language plpgsql security definer set search_path = public as $$
-declare me uuid := auth.uid(); m public.enclave_members; b public.bases; body jsonb := '{}'::jsonb; mid bigint; cap int;
+declare me uuid := auth.uid(); m public.enclave_members; b public.bases; nb jsonb := '{}'::jsonb; mid bigint; cap int;
 begin
   if me is null then raise exception 'login'; end if;
   select * into m from public.enclave_members where owner = me;
@@ -154,14 +154,14 @@ begin
   if p_kind = 'text' and char_length(trim(coalesce(p_text, ''))) = 0 then raise exception 'Mensagem vazia.'; end if;
   if p_kind = 'req' then
     if exists (select 1 from public.enclave_msgs where owner = me and kind = 'req' and created_at > now() - interval '30 seconds') then raise exception 'Aguarde 30 s entre pedidos de reforço.'; end if;
-    update public.enclave_msgs set body = body || '{"closed": true}'::jsonb where owner = me and kind = 'req' and not coalesce((body->>'closed')::boolean, false);
+    update public.enclave_msgs m2 set body = m2.body || '{"closed": true}'::jsonb where owner = me and kind = 'req' and not coalesce((body->>'closed')::boolean, false);
     cap := greatest(10, least(30, coalesce((p_body->>'cap')::int, 10)));
-    body := jsonb_build_object('cap', cap, 'filled', 0, 'units', '{}'::jsonb, 'pending', '{}'::jsonb, 'donors', '{}'::jsonb, 'closed', false);
+    nb := jsonb_build_object('cap', cap, 'filled', 0, 'units', '{}'::jsonb, 'pending', '{}'::jsonb, 'donors', '{}'::jsonb, 'closed', false);
   elsif p_kind = 'challenge' then
-    body := jsonb_build_object('layout', p_body->'layout');
+    nb := jsonb_build_object('layout', p_body->'layout');
   end if;
   insert into public.enclave_msgs (enclave_id, owner, callsign, trophies, kind, text, body)
-  values (m.enclave_id, me, coalesce(b.callsign, '?'), coalesce(b.trophies, 0), p_kind, left(trim(coalesce(p_text, '')), 160), body) returning id into mid;
+  values (m.enclave_id, me, coalesce(b.callsign, '?'), coalesce(b.trophies, 0), p_kind, left(trim(coalesce(p_text, '')), 160), nb) returning id into mid;
   delete from public.enclave_msgs where enclave_id = m.enclave_id and id < mid - 400;
   return mid;
 end $$;
