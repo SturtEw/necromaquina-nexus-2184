@@ -42,8 +42,13 @@ Quando muda algo do Android (código Java, permissões, ícone), o app oferece *
 2. Em `android/gradle.properties`, aumente `NM_WEB_VERSION`. Se mudou o app, aumente também `NM_VERSION_CODE` e `NM_VERSION_NAME`. No `web/index.html`, `NM_CLIENT_VERSION` deve acompanhar o `version` do `version.json`.
 3. Faça commit e envie, depois crie a tag:
    ```
-   git tag v1.2.0
+   git tag v1.3.0
    git push origin main --tags
    ```
 4. O GitHub Actions compila e cria a Release com `Necromaquina-x.y.z.apk`, `.aab`, `update.json`, `www-bundle.zip` e `Necromaquina.apk`.
 5. Atualize `version.json` (`version` e `patchNotesPT`) na `main`. Os jogadores são avisados na próxima abertura.
+
+## Desempenho e Modo Turbo Leve (1.3.0)
+- Presets: **Desempenho** (50%, 30 FPS, 40 partículas), **Equilibrado** (80%, 60 FPS, 120 partículas), **Qualidade Máxima** (100%, 60 FPS, 250 partículas) e **Turbo Leve** (60%, 30 FPS, sem fauna e sem fumaça).
+- O Turbo Leve entra sozinho quando o jogo fica abaixo de 24 FPS por 3 segundos. Aparece um aviso com **Reverter**; em Perfil › ⚙️ Configurações há a opção *Turbo automático (térmico)*.
+- Diagnóstico no console do navegador: `nmPerfStats()`.

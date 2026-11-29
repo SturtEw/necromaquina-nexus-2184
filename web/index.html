@@ -2350,6 +2350,75 @@ inherits: false;
 <body class="relative w-screen h-screen overflow-hidden">
   <!-- ===================== k9 • TELA DE CARREGAMENTO (Kármenor) ===================== -->
   <style>
+    /* ===== k11 • presets (4 botões) e Turbo Leve ===== */
+    .gfx-presets { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) !important; }
+    .nm-sub { display: block; font-size: 11px; color: #a8a29e; font-weight: 500; }
+    .nm-turbo-toast { position: fixed; left: 50%; top: max(14px, env(safe-area-inset-top)); transform: translateX(-50%); z-index: 95; width: min(560px, calc(100vw - 24px)); display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px;
+      background: linear-gradient(180deg, rgba(60,22,10,.97), rgba(24,12,8,.97)); border: 1px solid #fb923c; box-shadow: 0 10px 30px rgba(0,0,0,.55), 0 0 22px rgba(251,146,60,.25); color: #fde68a; animation: nttIn .35s ease-out; }
+    @keyframes nttIn { from { opacity: 0; transform: translate(-50%, -12px); } to { opacity: 1; transform: translate(-50%, 0); } }
+    .ntt-ico { font-size: 28px; } .ntt-txt { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .ntt-txt b { font: 800 12px 'Orbitron', sans-serif; letter-spacing: .06em; color: #fdba74; } .ntt-txt small { font-size: 12px; color: #e7e5e4; line-height: 1.35; }
+    .ntt-btns { display: flex; flex-direction: column; gap: 6px; }
+    .ntt-btns button { min-height: 34px; padding: 0 12px; border-radius: 9px; border: 1px solid #fb923c; background: rgba(0,0,0,.35); color: #fed7aa; font: 700 12px 'Rajdhani', sans-serif; cursor: pointer; }
+    .ntt-btns button.ok { background: linear-gradient(180deg, #f97316, #c2410c); color: #fff; }
+
+    /* ===== k11 • Campanha: O Abismo de Kármenor ===== */
+    #bhTabs .tab-btn.cp-tab { border-color: #fbbf24; color: #fde68a; }
+    #bhTabs .tab-btn.cp-tab.is-on { background: linear-gradient(180deg, rgba(251,191,36,.28), rgba(120,53,15,.35)); }
+    .cp-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; padding: 10px 12px; border-radius: 12px; background: linear-gradient(90deg, rgba(120,53,15,.35), rgba(12,10,9,.4)); border: 1px solid rgba(251,191,36,.4); }
+    .cp-head > div:first-child { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+    .cp-head b { font: 800 13px 'Orbitron', sans-serif; color: #fde68a; letter-spacing: .06em; } .cp-head small { color: #d6d3d1; font-size: 12px; line-height: 1.35; }
+    .cp-tot { font: 800 15px 'Orbitron', sans-serif; color: #fbbf24; white-space: nowrap; }
+    .cp-map { position: relative; display: flex; flex-direction: column; gap: 14px; padding-left: 4px;
+      background: linear-gradient(180deg, rgba(245,158,11,.06), rgba(56,189,248,.05) 30%, rgba(167,139,250,.06) 60%, rgba(244,63,94,.10)); border-radius: 14px; }
+    .cp-act { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 10px 10px 12px 26px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--ac) 45%, transparent); background: rgba(12,10,9,.55); }
+    .cp-act::before { content: ''; position: absolute; left: 13px; top: 46px; bottom: 18px; width: 3px; border-radius: 3px; background: linear-gradient(180deg, var(--ac), transparent); opacity: .7; }
+    .cp-act.locked { opacity: .62; filter: saturate(.55); }
+    .cp-act-h { display: flex; align-items: center; gap: 10px; margin-left: -16px; }
+    .cp-act-h > div { display: flex; flex-direction: column; } .cp-act-h b { font: 800 13px 'Orbitron', sans-serif; color: var(--ac); letter-spacing: .04em; } .cp-act-h small { color: #a8a29e; font-size: 11px; }
+    .cp-act-n { font: 900 11px 'Orbitron', sans-serif; padding: 4px 8px; border-radius: 8px; color: #0c0a09; background: var(--ac); white-space: nowrap; }
+    .cp-node { position: relative; display: flex; align-items: flex-start; gap: 10px; width: 100%; text-align: left; padding: 10px; border-radius: 12px; cursor: pointer; color: #e7e5e4; font-family: 'Rajdhani', sans-serif;
+      background: linear-gradient(180deg, rgba(36,28,23,.96), rgba(16,19,25,.97)); border: 1px solid rgba(148,107,84,.5); transition: transform .12s, border-color .12s; }
+    .cp-node::before { content: ''; position: absolute; left: -17px; top: 20px; width: 11px; height: 11px; border-radius: 50%; background: #1c1917; border: 2px solid var(--ac); }
+    .cp-node.cleared::before { background: var(--ac); box-shadow: 0 0 10px var(--ac); }
+    .cp-node:not(.locked):hover, .cp-node.sel { border-color: var(--ac); transform: translateX(2px); }
+    .cp-node.sel { box-shadow: 0 0 0 1px var(--ac), 0 0 18px color-mix(in srgb, var(--ac) 35%, transparent); }
+    .cp-node.locked { cursor: not-allowed; opacity: .55; }
+    .cp-node.boss { border-color: #f43f5e; background: linear-gradient(180deg, rgba(76,5,25,.9), rgba(20,8,12,.97)); }
+    .cp-num { flex: 0 0 auto; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 10px; font: 900 14px 'Orbitron', sans-serif; color: var(--ac); background: rgba(0,0,0,.4); border: 1px solid color-mix(in srgb, var(--ac) 55%, transparent); }
+    .cp-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+    .cp-info > b { font: 800 13px 'Orbitron', sans-serif; color: #fde68a; letter-spacing: .02em; } .cp-info > small { color: #a8a29e; font-size: 12px; line-height: 1.35; }
+    .cp-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 12px; }
+    .cp-rec { color: #a7f3d0; } .cp-rec.warn { color: #fda4af; }
+    .cp-stars { color: #fbbf24; letter-spacing: 2px; font-size: 14px; } .cp-stars i { font-style: normal; color: #57534e; }
+    .cp-kit { color: #7df3ff; }
+    .cp-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px; } .cp-chips.done .cp-chip:not(.ok) { opacity: .45; text-decoration: line-through; }
+    .cp-chip { font: 700 11px 'Rajdhani', sans-serif; padding: 2px 7px; border-radius: 999px; background: rgba(0,0,0,.45); border: 1px solid #44403c; color: #e7e5e4; }
+    .cp-chip.first { border-color: #fbbf24; color: #fde68a; } .cp-chip.ok { border-color: #34d399; color: #a7f3d0; }
+    .cp-perk { font-size: 12px; color: #fdba74; } .cp-perk.done { color: #a7f3d0; }
+    .cp-go { flex: 0 0 auto; font-size: 20px; align-self: center; }
+    .cp-sum { margin: 8px 0; padding: 8px 10px; border-radius: 10px; background: rgba(120,53,15,.28); border: 1px solid rgba(251,191,36,.45); font-size: 12px; color: #fde68a; text-align: left; display: flex; flex-direction: column; gap: 4px; }
+    .cp-sum-h { font: 800 11px 'Orbitron', sans-serif; color: #fbbf24; letter-spacing: .06em; }
+    /* rádio */
+    #campRadioModal { z-index: 62; }
+    #campRadioModal .k-panel { max-width: 620px; }
+    .cr-cast { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .cr-who { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 64px; opacity: .45; transition: opacity .2s; }
+    .cr-who.on { opacity: 1; } .cr-who small { font-size: 10px; color: var(--wc); text-align: center; line-height: 1.1; }
+    .cr-who .cp-face, .cr-who .cp-emblem { width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--wc); background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--wc) 35%, #111) , #0c0a09); }
+    .cp-face { object-fit: cover; object-position: 50% 20%; display: block; }
+    .cp-emblem { display: grid; place-items: center; font-size: 24px; }
+    .cr-line { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border-radius: 14px; background: linear-gradient(180deg, rgba(12,16,20,.92), rgba(8,8,10,.95)); border: 1px solid color-mix(in srgb, var(--wc) 60%, transparent); box-shadow: inset 0 0 24px color-mix(in srgb, var(--wc) 12%, transparent); position: relative; overflow: hidden; }
+    .cr-line::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(255,255,255,.03) 0 1px, transparent 1px 3px); pointer-events: none; }
+    .cr-face .cp-face, .cr-face .cp-emblem { width: 84px; height: 84px; border-radius: 12px; border: 2px solid var(--wc); background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--wc) 40%, #111), #0c0a09); font-size: 38px; }
+    .cr-msg { flex: 1; min-width: 0; } .cr-msg b { font: 800 13px 'Orbitron', sans-serif; color: var(--wc); } .cr-msg b i { font: 600 12px 'Rajdhani', sans-serif; color: #a8a29e; }
+    .cr-msg p { margin: 6px 0 0; font-size: 15px; line-height: 1.45; color: #f5f5f4; min-height: 66px; cursor: pointer; }
+    .cr-prog { display: flex; gap: 5px; justify-content: center; margin: 10px 0; } .cr-prog i { width: 22px; height: 4px; border-radius: 3px; background: #44403c; } .cr-prog i.on { background: #fbbf24; }
+    .cr-brief { display: flex; flex-direction: column; gap: 5px; padding: 10px 12px; border-radius: 12px; background: rgba(28,25,23,.85); border: 1px solid #57534e; font-size: 13px; color: #d6d3d1; }
+    .cr-brief .warn { color: #fda4af; }
+    .cr-btns { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .cr-btns .nx-go { min-height: 44px; padding: 0 16px; }
+    @media (max-width: 560px) { .cr-face .cp-face, .cr-face .cp-emblem { width: 64px; height: 64px; font-size: 30px; } .cr-msg p { font-size: 14px; } .cp-act { padding-left: 22px; } }
     /* ===== k10: HUD rente às bordas (sem recuo duplo de área segura) ===== */
     :root { --safe-l: 10px; --safe-r: 10px; }
     .hud-tl, .hud-bl, .hud-tr, .hud-br { margin-left: 0 !important; margin-right: 0 !important; }
@@ -2891,6 +2960,13 @@ inherits: false;
       <div class="k-head"><div><span class="k-kicker">PROTOCOLO DE INVASÃO</span><h2 class="k-title">⚔️ CENTRAL DE BATALHA</h2></div><button type="button" class="k-close" onclick="closeModal('battleHubModal')" aria-label="Fechar">✕</button></div>
       <div id="bhTabs" class="k-tabs"></div>
       <div id="bhBody" class="k-body"></div>
+    </div>
+  </div>
+  <!-- MODAL: TRANSMISSÃO DE RÁDIO (Campanha O Abismo de Kármenor) -->
+  <div id="campRadioModal" class="hidden k-modal" role="dialog" aria-label="Transmissão de Rádio">
+    <div class="k-panel">
+      <div class="k-head"><div id="crHead"></div><button type="button" class="k-close" onclick="campRadioClose()" aria-label="Fechar">✕</button></div>
+      <div id="crBody" class="k-body"></div>
     </div>
   </div>
   <div id="profileModal" class="hidden k-modal" role="dialog" aria-label="Perfil do Comandante">
@@ -4239,7 +4315,7 @@ inherits: false;
       setTimeout(() => { camHome = camHomeFor(CAMERA.defaultZoom); }, 250);
       for (let k = 0; k < 140; k++) {
         const p = gridToScreen(Math.random() * GRID_SIZE, Math.random() * GRID_SIZE);
-        particles.push({ x: p.x, y: p.y, vx: (Math.random() - 0.5) * 0.8, vy: -0.4 - Math.random() * 1.2, color: ['rgba(140,110,80,.55)', 'rgba(90,70,55,.6)', 'rgba(234,88,12,.45)'][k % 3], size: 2 + Math.random() * 3, life: 1.2 + Math.random() * 1.4 });
+        nmPP({ x: p.x, y: p.y, vx: (Math.random() - 0.5) * 0.8, vy: -0.4 - Math.random() * 1.2, color: ['rgba(140,110,80,.55)', 'rgba(90,70,55,.6)', 'rgba(234,88,12,.45)'][k % 3], size: 2 + Math.random() * 3, life: 1.2 + Math.random() * 1.4 });
       }
       setTimeout(() => showToast('Kael: "Toque no Rig de Mineração e colete a primeira Voltagem."', '#FFB800'), 1400);
     }
@@ -5343,7 +5419,7 @@ inherits: false;
       if (u.research === undefined) u.research = null;
       return u;
     }
-    const isUapUnlocked = id => hangarLevel() > 0;
+    const isUapUnlocked = id => hangarLevel() > 0 || nmCampKitHas(id);
     const uapUsed = () => ensureUapState().loadout.length;
     const uapCount = id => ensureUapState().loadout.filter(k => k === id).length;
 
@@ -5534,7 +5610,7 @@ inherits: false;
     // ---------- implantação ----------
     function deployUapAt(id, cx, cy, g) {
       if ((raidUaps[id] || 0) <= 0) {
-        const p = gridToScreen(cx, cy); floatingTexts.push({ x: p.x, y: p.y - 12, text: 'SEM UAP NO HANGAR', color: '#f43f5e', alpha: 1, vy: -0.9 }); return;
+        const p = gridToScreen(cx, cy); nmFT({ x: p.x, y: p.y - 12, text: 'SEM UAP NO HANGAR', color: '#f43f5e', alpha: 1, vy: -0.9 }); return;
       }
       if (id === 'LADDER') { deployLadder(g); return; }
       consumeUap(id);
@@ -5549,8 +5625,8 @@ inherits: false;
     function impactAirstrike(a) {
       const lvl = ensureUapState().lv[a.id], s = uapStats(a.id, lvl), c = UAP_CATALOG[a.id];
       shockwaves.push({ x: a.px, y: a.py, t: 0, color: c.color, r: s.radius });
-      for (let k = 0; k < 26; k++) { const an = Math.random() * 6.28, v = 1.5 + Math.random() * 3; particles.push({ x: a.px, y: a.py - 4, vx: Math.cos(an) * v, vy: Math.sin(an) * v * 0.5 - 1.2, color: k % 3 ? c.color : '#ffffff', size: 2.4, life: 0.7 }); }
-      for (let k = 0; k < 10; k++) particles.push({ x: a.px + (Math.random() - 0.5) * 20, y: a.py - 6, vx: (Math.random() - 0.5) * 1.2, vy: -0.6 - Math.random() * 0.8, color: 'rgba(90,80,72,.55)', size: 5, life: 1.1 });
+      for (let k = 0; k < 26; k++) { const an = Math.random() * 6.28, v = 1.5 + Math.random() * 3; nmPP({ x: a.px, y: a.py - 4, vx: Math.cos(an) * v, vy: Math.sin(an) * v * 0.5 - 1.2, color: k % 3 ? c.color : '#ffffff', size: 2.4, life: 0.7 }); }
+      for (let k = 0; k < 10; k++) nmPP({ x: a.px + (Math.random() - 0.5) * 20, y: a.py - 6, vx: (Math.random() - 0.5) * 1.2, vy: -0.6 - Math.random() * 0.8, color: 'rgba(90,80,72,.55)', size: 5, life: 1.1 });
       playImpactBoom(a.id);
       if (a.id === 'PEM') {
         activeZones.push({ type: 'PEM', gx: a.tx, gy: a.ty, radius: s.radius, duration: s.duration, max: s.duration, color: c.color });
@@ -5567,7 +5643,7 @@ inherits: false;
       const near = state.buildings.filter(w => w.category === 'WALL' && w.hp > 0 && !ladderOn(w) && Math.hypot(w.gx - g.x, w.gy - g.y) < 0.75)
         .sort((a, b) => Math.hypot(a.gx - g.x, a.gy - g.y) - Math.hypot(b.gx - g.x, b.gy - g.y));
       const p0 = gridToScreen(g.x, g.y);
-      if (!near.length) { floatingTexts.push({ x: p0.x, y: p0.y - 12, text: 'POSICIONE SOBRE UMA MURALHA!', color: '#FFB800', alpha: 1, vy: -0.9 }); playSFX('EMP'); return; }
+      if (!near.length) { nmFT({ x: p0.x, y: p0.y - 12, text: 'POSICIONE SOBRE UMA MURALHA!', color: '#FFB800', alpha: 1, vy: -0.9 }); playSFX('EMP'); return; }
       const w1 = near[0];
       const nbrs = state.buildings.filter(o => o !== w1 && o.category === 'WALL' && o.hp > 0 && !ladderOn(o) && Math.abs(Math.hypot(o.gx - w1.gx, o.gy - w1.gy) - 1) < 0.15)
         .sort((a, b) => Math.hypot(a.gx - g.x, a.gy - g.y) - Math.hypot(b.gx - g.x, b.gy - g.y));
@@ -5589,7 +5665,7 @@ inherits: false;
       L.dead = true; L.hp = 0;
       L.walls.forEach(w => { if (w.ladderRef === L) w.ladderRef = null; });
       const p = gridToScreen(L.gx, L.gy);
-      for (let k = 0; k < 30; k++) { const an = Math.random() * 6.28, v = 1 + Math.random() * 3.4; particles.push({ x: p.x + (Math.random() - 0.5) * 18, y: p.y - 18 - Math.random() * 14, vx: Math.cos(an) * v, vy: -1.5 - Math.random() * 2, color: k % 3 === 0 ? '#FF9500' : k % 3 === 1 ? '#8a7a66' : '#5b4a3a', size: k % 3 === 0 ? 2 : 3.2, life: 0.9, grav: 0.22 }); }
+      for (let k = 0; k < 30; k++) { const an = Math.random() * 6.28, v = 1 + Math.random() * 3.4; nmPP({ x: p.x + (Math.random() - 0.5) * 18, y: p.y - 18 - Math.random() * 14, vx: Math.cos(an) * v, vy: -1.5 - Math.random() * 2, color: k % 3 === 0 ? '#FF9500' : k % 3 === 1 ? '#8a7a66' : '#5b4a3a', size: k % 3 === 0 ? 2 : 3.2, life: 0.9, grav: 0.22 }); }
       triggerBurst(p.x, p.y - 16, '#fb923c', 'ESCADA DESTRUÍDA!');
       playImpactBoom('LADDER');
       activeUnits.forEach(u => { u.repathTimer = 0; u.routeLockT = 0; });
@@ -5604,7 +5680,7 @@ inherits: false;
         a.trail.push({ x: jp.x, y: jp.y }); if (a.trail.length > 9) a.trail.shift();
         if (!a.dropped && a.t >= 0.45) { a.dropped = true; a.dropX = a.px; }
         if (a.dropped && !a.impacted && a.t >= 0.6) { a.impacted = true; impactAirstrike(a); }
-        if (a.dropped && !a.impacted && Math.random() < 0.9) { const k = Math.min(1, (a.t - 0.45) / 0.15); particles.push({ x: a.px + (Math.random() - 0.5) * 3, y: a.py - a.alt * (1 - k * k), vx: (Math.random() - 0.5) * 0.4, vy: -0.4, color: 'rgba(150,140,130,.6)', size: 3.2, life: 0.6 }); }
+        if (a.dropped && !a.impacted && Math.random() < 0.9) { const k = Math.min(1, (a.t - 0.45) / 0.15); nmPP({ x: a.px + (Math.random() - 0.5) * 3, y: a.py - a.alt * (1 - k * k), vx: (Math.random() - 0.5) * 0.4, vy: -0.4, color: 'rgba(150,140,130,.6)', size: 3.2, life: 0.6 }); }
         if (a.t >= 1.05) airstrikes.splice(i, 1);
       }
       for (let i = shockwaves.length - 1; i >= 0; i--) { shockwaves[i].t += dt; if (shockwaves[i].t > 0.65) shockwaves.splice(i, 1); }
@@ -5639,13 +5715,13 @@ inherits: false;
             const before = u.hp; u.hp = Math.min(u.maxHp, u.hp + u.maxHp * z.heal * dt);
             if (u.hp > before && Math.random() < dt * 5) {
               const p = gridToScreen(u.gx, u.gy); u.healFlash = 0.25;
-              particles.push({ x: p.x + (Math.random() - 0.5) * 14, y: p.y - 10 - (u.domain === 'AIR' ? 26 : 0), vx: 0, vy: -0.7, color: '#00F5A0', size: 3.2, life: 0.9, plus: true });
+              nmPP({ x: p.x + (Math.random() - 0.5) * 14, y: p.y - 10 - (u.domain === 'AIR' ? 26 : 0), vx: 0, vy: -0.7, color: '#00F5A0', size: 3.2, life: 0.9, plus: true });
             }
           }
         });
         if (z.tick > 0.06) {
           z.tick = 0; const p = gridToScreen(z.gx, z.gy), an = Math.random() * 6.28, r = Math.sqrt(Math.random()) * z.radius;
-          particles.push({ x: p.x + Math.cos(an) * r * TILE_W / 2, y: p.y + Math.sin(an) * r * TILE_H / 2, vx: 0, vy: -0.45, color: 'rgba(0,245,160,.85)', size: 2.6, life: 1.1, plus: true });
+          nmPP({ x: p.x + Math.cos(an) * r * TILE_W / 2, y: p.y + Math.sin(an) * r * TILE_H / 2, vx: 0, vy: -0.45, color: 'rgba(0,245,160,.85)', size: 2.6, life: 1.1, plus: true });
         }
         return true;
       }
@@ -6596,7 +6672,7 @@ inherits: false;
     // 12. CANVAS INTERACTION & HUD UPDATERS
     // =========================================================================
     const canvas = document.getElementById('gameCanvas');
-    const ctx = canvas.getContext('2d');
+    let ctx = canvas.getContext('2d');
     let width, height;
 
     let RENDER_DPR = 1;
@@ -6791,7 +6867,7 @@ inherits: false;
       const isBorder = cx <= 2.2 || cy <= 2.2 || cx >= GRID_SIZE - 2.2 || cy >= GRID_SIZE - 2.2;
       if (!isBorder) {
         const pos = gridToScreen(cx, cy);
-        floatingTexts.push({ x: pos.x, y: pos.y - 12, text: 'IMPLANTE NA BORDA VERMELHA!', color: '#f43f5e', alpha: 1, vy: -0.9 });
+        nmFT({ x: pos.x, y: pos.y - 12, text: 'IMPLANTE NA BORDA VERMELHA!', color: '#f43f5e', alpha: 1, vy: -0.9 });
         return;
       }
 
@@ -6837,7 +6913,7 @@ inherits: false;
     }
 
     function showToast(msg, color) {
-      floatingTexts.push({
+      nmFT({
         x: width / 2,
         y: height * 0.24,
         text: msg,
@@ -6849,11 +6925,11 @@ inherits: false;
     }
 
     function triggerBurst(x, y, color, text) {
-      floatingTexts.push({ x, y, text, color, alpha: 1.2, vy: -1.0 });
+      nmFT({ x, y, text, color, alpha: 1.2, vy: -1.0 });
       for (let i = 0; i < 16; i++) {
         const ang = (Math.PI * 2 * i) / 16;
         const spd = 1.5 + Math.random() * 2.2;
-        particles.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 0.7, color, size: 3, life: 1.0 });
+        nmSpark(x, y, Math.cos(ang) * spd, Math.sin(ang) * spd - 0.7, color, 3, 1.0);
       }
     }
 
@@ -6929,7 +7005,7 @@ inherits: false;
             if (d.lastWeldId !== assigned.id) {
               d.lastWeldId = assigned.id;
               const wp = gridToScreen(assigned.gx, assigned.gy);
-              for (let k = 0; k < 10; k++) particles.push({ x: wp.x, y: wp.y - 14, vx: (Math.random() - 0.5) * 4.2, vy: -1.2 + Math.random() * 2.6, color: k % 2 ? '#E0F7FF' : '#FF9500', size: 2.2, life: 0.55 });
+              for (let k = 0; k < 10; k++) nmPP({ x: wp.x, y: wp.y - 14, vx: (Math.random() - 0.5) * 4.2, vy: -1.2 + Math.random() * 2.6, color: k % 2 ? '#E0F7FF' : '#FF9500', size: 2.2, life: 0.55 });
             }
           }
           d.targetBuildingId = assigned ? assigned.id : null;
@@ -6957,7 +7033,7 @@ inherits: false;
           // Sputtering dark smoke from rusted rotor
           if (d.smokeTimer <= 0) {
             d.smokeTimer = 0.22;
-            particles.push({
+            nmPP({
               x: pos.x + (Math.random() - 0.5) * 6,
               y: pos.y - 24,
               vx: (Math.random() - 0.5) * 0.6,
@@ -6972,7 +7048,7 @@ inherits: false;
           if (assigned && d.sparkTimer <= 0) {
             d.sparkTimer = 0.08;
             for (let s = 0; s < (GFX.vfx >= 2 ? 3 : GFX.vfx === 1 ? 2 : 1); s++) {
-              particles.push({
+              nmPP({
                 x: pos.x,
                 y: pos.y - 16,
                 vx: (Math.random() - 0.5) * 3.8,
@@ -6990,7 +7066,7 @@ inherits: false;
       ambientSparkTimer -= dt;
       if (ambientSparkTimer <= 0 && GFX.vfx > 0) {
         ambientSparkTimer = 0.35;
-        particles.push({
+        nmPP({
           x: Math.random() * width,
           y: height + 10,
           vx: 0.4 + Math.random() * 0.6,
@@ -7060,7 +7136,7 @@ inherits: false;
                 if (Math.random() < 0.25) {
                   const p1 = gridToScreen(u.gx, u.gy);
                   const p2 = gridToScreen(pat.gx, pat.gy);
-                  projectiles.push({ x1: p1.x, y1: p1.y - 26, x2: p2.x, y2: p2.y - 8, color: '#00F5A0', life: 0.12 });
+                  nmProj(p1.x, p1.y - 26, p2.x, p2.y - 8, '#00F5A0', 0.12);
                 }
               }
             }
@@ -7074,8 +7150,8 @@ inherits: false;
           // Histerese de rota: um desvio/brecha com vários pontos é mantido até o ponto ser alcançado (máx. 8s)
           if (u.routeLockT > 0) u.routeLockT -= dt;
           const routeLocked = u.routeLockT > 0 && u.waypoints.length > 1;
-          if (!u.currentTarget || u.currentTarget.hp <= 0 || (u.repathTimer <= 0 && !wallLocked && !routeLocked)) {
-            u.repathTimer = 0.6;
+          if ((!u.currentTarget || u.currentTarget.hp <= 0 || (u.repathTimer <= 0 && !wallLocked && !routeLocked)) && nmAiSlot(u)) {
+            u.repathTimer = 0.55 + Math.random() * 0.15;
             const alive = state.buildings.filter(b => b.hp > 0);
             if (alive.length === 0) continue;
 
@@ -7148,7 +7224,7 @@ inherits: false;
                 const tPos = gridToScreen(u.currentTarget.gx, u.currentTarget.gy);
                 if (u.range > 1.5) {
                   const uPos = gridToScreen(u.gx, u.gy);
-                  projectiles.push({ x1: uPos.x, y1: uPos.y - (u.domain === 'AIR' ? 26 : 10), x2: tPos.x, y2: tPos.y - 12, color: u.color, life: 0.14 });
+                  nmProj(uPos.x, uPos.y - (u.domain === 'AIR' ? 26 : 10), tPos.x, tPos.y - 12, u.color, 0.14);
                 }
 
                 if (u.type === 'BREACHER') {
@@ -7213,25 +7289,21 @@ inherits: false;
             if (lad) {
               b.cooldown = b.fireRate;
               const p1 = gridToScreen(b.gx, b.gy), p2 = gridToScreen(lad.gx, lad.gy);
-              projectiles.push({ x1: p1.x, y1: p1.y - b.height, x2: p2.x, y2: p2.y - 22, color: b.color, life: 0.16 });
+              nmProj(p1.x, p1.y - b.height, p2.x, p2.y - 22, b.color, 0.16);
               lad.hp -= 55;
               if (lad.hp <= 0) collapseLadder(lad);
             } else if (nearest) {
               b.cooldown = b.fireRate;
               const p1 = gridToScreen(b.gx, b.gy);
               const p2 = gridToScreen(nearest.gx, nearest.gy);
-              projectiles.push({ x1: p1.x, y1: p1.y - b.height, x2: p2.x, y2: p2.y - (nearest.domain === 'AIR' ? 26 : 8), color: b.color, life: 0.16 });
+              nmProj(p1.x, p1.y - b.height, p2.x, p2.y - (nearest.domain === 'AIR' ? 26 : 8), b.color, 0.16);
               nearest.hp -= 55;
             }
           }
         });
       }
 
-      projectiles = projectiles.filter(p => (p.life -= dt) > 0);
-      particles.forEach(pt => { pt.x += pt.vx; pt.y += pt.vy; if (pt.grav) pt.vy += pt.grav; pt.life -= dt * 1.3; });
-      particles = particles.filter(pt => pt.life > 0);
-      floatingTexts.forEach(ft => { ft.y += ft.vy; ft.alpha -= dt * 0.8; });
-      floatingTexts = floatingTexts.filter(ft => ft.alpha > 0);
+      nmTickFx(dt);
     }
 
     // =========================================================================
@@ -8445,7 +8517,7 @@ inherits: false;
       ctx.restore();
       if (k < 1 && Math.random() < 0.9) for (let i = 0; i < 4; i++) {
         const u = Math.random(), side = Math.floor(Math.random() * 4), q = side === 0 ? [lo + (hi - lo) * u, lo] : side === 1 ? [hi, lo + (hi - lo) * u] : side === 2 ? [lo + (hi - lo) * u, hi] : [lo, lo + (hi - lo) * u];
-        const p = gp(q[0], q[1]); particles.push({ x: p[0], y: p[1] - 4, vx: (Math.random() - 0.5) * 1.4, vy: -1 - Math.random() * 1.6, color: i % 2 ? '#FFB800' : '#E0F7FF', size: 2.2, life: 0.8 });
+        const p = gp(q[0], q[1]); nmPP({ x: p[0], y: p[1] - 4, vx: (Math.random() - 0.5) * 1.4, vy: -1 - Math.random() * 1.6, color: i % 2 ? '#FFB800' : '#E0F7FF', size: 2.2, life: 0.8 });
       }
       if (e.t < 2.6) {
         const c = gp(e.to / 2, e.to / 2, 70 + 10 * ease);
@@ -8681,7 +8753,7 @@ inherits: false;
       const seg = (key, opts) => `<div class="gfx-seg">${opts.map(([v, l]) => `<button type="button" class="${GFX[key] === v ? 'on' : ''}" onclick="applyGfx({${key}:${JSON.stringify(v)}})">${l}</button>`).join('')}</div>`;
       box.innerHTML = `
         <div class="gfx-presets">${Object.entries(GFX_PRESETS).map(([id, p]) => `<button type="button" class="gfx-pre ${GFX.preset === id ? 'on' : ''}" onclick="applyGfxPreset('${id}')">
-          <b>${id === 'perf' ? '🔋' : id === 'bal' ? '⚖️' : '💎'} ${p.label}</b><small>${p.sub}</small><em>${Math.round(p.scale * 100)}% • ${p.fps} FPS • sombras ${['off', 'simples', 'completas'][p.shadows]}</em></button>`).join('')}</div>
+          <b>${id === 'perf' ? '🔋' : id === 'bal' ? '⚖️' : id === 'turbo' ? '🔥' : '💎'} ${p.label}</b><small>${p.sub}</small><em>${Math.round(p.scale * 100)}% • ${p.fps} FPS • sombras ${['off', 'simples', 'completas'][p.shadows]}</em></button>`).join('')}</div>
         <div class="gfx-row"><span>Escala de Resolução</span>${seg('scale', [[0.5, '50%'], [0.75, '75%'], [0.8, '80%'], [1, '100%']])}</div>
         <div class="gfx-row"><span>Taxa de Quadros</span>${seg('fps', [[30, '30 FPS'], [60, '60 FPS']])}</div>
         <div class="gfx-row"><span>Qualidade de Sombras</span>${seg('shadows', [[0, 'Desativadas'], [1, 'Simples'], [2, 'Completas']])}</div>
@@ -8771,15 +8843,7 @@ inherits: false;
       }
 
       // Lista ordenada por profundidade: cenário, estruturas, tropas estacionadas e unidades em combate
-      const renderList = [
-        ...SCENE_PROPS.map(p => ({ type: 'PROP', depth: p.k, data: p })),
-        ...wildRenderItems(),
-        ...heroPatrolItems(),
-        ...state.buildings.map(b => ({ type: 'BUILDING', depth: b.gx + b.gy, data: b })),
-        ...padTroops.map(p => ({ type: 'PADTROOP', depth: p.gx + p.gy + 0.6, data: p })),
-        ...activeUnits.map(u => ({ type: 'UNIT', depth: u.gx + u.gy + (u.domain === 'AIR' ? 0.5 : 0), data: u })),
-        ...ladders.filter(L => L.hp > 0).map(L => ({ type: 'LADDER', depth: L.gx + L.gy + 0.7, data: L }))
-      ].sort((a, b) => a.depth - b.depth);
+      const renderList = nmRenderList(padTroops);
 
       renderList.forEach(item => {
         if (item.type === 'PROP') { drawSceneProp(item.data); return; }
@@ -8919,7 +8983,7 @@ inherits: false;
         _rawDrawSceneProp(pr);
         if (pr.spark && GFX.vfx > 0) {
           const top = gp(pr.x, pr.y, 80);
-          if (Math.random() < 0.06 * GFX.vfx) { for (let k = 0; k < 3; k++) particles.push({ x: top[0] + pr.lean * 92 + (Math.random() - 0.5) * 30, y: top[1] + 8, vx: (Math.random() - 0.5) * 2, vy: Math.random() * 1.5, color: k % 2 ? '#E0F7FF' : '#FFB800', size: 1.8, life: 0.4 }); }
+          if (Math.random() < 0.06 * GFX.vfx) { for (let k = 0; k < 3; k++) nmPP({ x: top[0] + pr.lean * 92 + (Math.random() - 0.5) * 30, y: top[1] + 8, vx: (Math.random() - 0.5) * 2, vy: Math.random() * 1.5, color: k % 2 ? '#E0F7FF' : '#FFB800', size: 1.8, life: 0.4 }); }
           if (Math.random() < 0.01 * GFX.vfx) puffSmoke(pr.x, pr.y, 70, true, false);
         }
         return;
@@ -9857,7 +9921,7 @@ inherits: false;
     // k9 • PRÉ-CARREGADOR PROGRESSIVO (estilo Clash of Clans) + OTA via GitHub
     // 5 etapas sequenciais com pausas de quadro: nada pesado é criado ao mesmo tempo.
     // =========================================================================
-    const NM_CLIENT_VERSION = '1.2.0';
+    const NM_CLIENT_VERSION = '1.3.0';
     const NM_REPO = 'SturtEw/necromaquina-nexus-2184';
     const NM_OTA_URL = `https://raw.githubusercontent.com/${NM_REPO}/main/version.json`;
     const NM_RELEASES_URL = `https://github.com/${NM_REPO}/releases/latest`;
@@ -10330,6 +10394,740 @@ inherits: false;
     // BATALHA abre a Central de Batalha
     document.querySelectorAll('button.cta-btn[onclick="startTacticalRaid()"]').forEach(b => b.setAttribute('onclick', 'openBattleHub()'));
     setTimeout(() => { const wait = setInterval(() => { if (!(window.NMBOOT && NMBOOT.active)) { clearInterval(wait); pvpSync(); } }, 500); }, 0);
+
+    // =========================================================================
+    // k11 • OTIMIZAÇÃO PROFUNDA PARA APARELHOS DE ENTRADA (2–3 GB de RAM)
+    // pools sem alocação, IA escalonada a 10 Hz, cache tipado de muralhas,
+    // corte por tela, cache estático do chão + cenário e Modo Turbo Leve térmico
+    // =========================================================================
+    const NMF = { pp: [], jp: [] };                  // pools de objetos reciclados (partículas / projéteis)
+    function nmPartCap() { return GFX.vfx === 0 ? 40 : GFX.vfx === 1 ? 120 : 250; }
+    const NM_FT_CAP = 32;
+    // emissor genérico: respeita o teto do preset (descarta o excedente em vez de crescer a lista)
+    function nmPP() {
+      const cap = nmPartCap();
+      for (let i = 0; i < arguments.length; i++) { if (particles.length >= cap) break; particles.push(arguments[i]); }
+      return particles.length;
+    }
+    // emissor sem alocação: reaproveita partículas mortas do pool
+    function nmSpark(x, y, vx, vy, color, size, life) {
+      if (particles.length >= nmPartCap()) return;
+      const o = NMF.pp.pop() || {};
+      o.x = x; o.y = y; o.vx = vx; o.vy = vy; o.color = color; o.size = size; o.life = life; o.grav = 0; o.screen = false; o.plus = false;
+      particles.push(o);
+    }
+    function nmPJ() { for (let i = 0; i < arguments.length; i++) { if (projectiles.length >= 96) break; projectiles.push(arguments[i]); } return projectiles.length; }
+    function nmProj(x1, y1, x2, y2, color, life) {
+      if (projectiles.length >= 96) return;
+      const o = NMF.jp.pop() || {};
+      o.x1 = x1; o.y1 = y1; o.x2 = x2; o.y2 = y2; o.color = color; o.life = life;
+      projectiles.push(o);
+    }
+    function nmFT() { for (let i = 0; i < arguments.length; i++) { if (floatingTexts.length >= NM_FT_CAP) floatingTexts.shift(); floatingTexts.push(arguments[i]); } return floatingTexts.length; }
+    // compactação in-place (sem .filter → nenhum array novo por quadro)
+    function nmTickFx(dt) {
+      let w = 0;
+      for (let i = 0; i < projectiles.length; i++) { const p = projectiles[i]; if ((p.life -= dt) > 0) projectiles[w++] = p; else if (NMF.jp.length < 96) NMF.jp.push(p); }
+      projectiles.length = w;
+      w = 0;
+      for (let i = 0; i < particles.length; i++) {
+        const pt = particles[i]; pt.x += pt.vx; pt.y += pt.vy; if (pt.grav) pt.vy += pt.grav; pt.life -= dt * 1.3;
+        if (pt.life > 0) particles[w++] = pt; else if (NMF.pp.length < 256) NMF.pp.push(pt);
+      }
+      particles.length = w;
+      const cap = nmPartCap();
+      if (w > cap) { for (let i = 0; i < w - cap; i++) if (NMF.pp.length < 256) NMF.pp.push(particles[i]); particles.copyWithin(0, w - cap); particles.length = cap; }
+      w = 0;
+      for (let i = 0; i < floatingTexts.length; i++) { const ft = floatingTexts[i]; ft.y += ft.vy; ft.alpha -= dt * 0.8; if (ft.alpha > 0) floatingTexts[w++] = ft; }
+      floatingTexts.length = w;
+    }
+
+    // ---------- IA escalonada: replanejamento em lotes de 10 Hz ----------
+    const NM_AI = { n: 0, acc: 0, frame: 0 };
+    function nmAiBatch() { return GFX.preset === 'perf' || GFX.preset === 'turbo' ? 6 : GFX.preset === 'max' ? 18 : 10; }
+    function nmAiSlot(u) {
+      if (NM_AI.n < nmAiBatch()) { NM_AI.n++; return true; }
+      if (u.repathTimer <= 0) u.repathTimer = 0.02;          // fica na fila para o próximo lote
+      return false;
+    }
+    // cache tipado das muralhas (refeito 1x por quadro de combate, não por consulta de rota)
+    const NMW = { frame: -1, n: 0, x: new Float32Array(1024), y: new Float32Array(1024), ref: new Array(1024), gn: 0, gx: new Float32Array(1024), gy: new Float32Array(1024), gl: new Uint8Array(1024), gref: new Array(1024), occ: new Uint8Array(64 * 64) };
+    const NMW_O = 8;                                          // deslocamento: cobre coordenadas negativas
+    function nmWalls() {
+      if (NMW.frame === NM_AI.frame) return NMW;
+      NMW.frame = NM_AI.frame; NMW.n = 0; NMW.gn = 0; NMW.occ.fill(0);
+      const B = state.buildings;
+      for (let i = 0; i < B.length; i++) {
+        const b = B[i]; if (b.category !== 'WALL') continue;
+        const lad = ladderOn(b);
+        if (b.hp > 0 && !lad) {
+          if (NMW.n >= 1024) continue;
+          NMW.x[NMW.n] = b.gx; NMW.y[NMW.n] = b.gy; NMW.ref[NMW.n++] = b;
+          const cx = Math.floor(b.gx) + NMW_O, cy = Math.floor(b.gy) + NMW_O;
+          if (cx >= 0 && cy >= 0 && cx < 64 && cy < 64) NMW.occ[cy * 64 + cx] = 1;
+        } else if (NMW.gn < 1024) { NMW.gx[NMW.gn] = b.gx; NMW.gy[NMW.gn] = b.gy; NMW.gl[NMW.gn] = b.hp > 0 ? 1 : 0; NMW.gref[NMW.gn++] = b; }
+      }
+      return NMW;
+    }
+    // descarte rápido: nenhuma muralha na caixa do segmento (+1 casa) => segmento livre
+    function nmSegMaybe(W, x1, y1, x2, y2) {
+      const a = Math.max(0, Math.floor(Math.min(x1, x2) - 1) + NMW_O), b = Math.min(63, Math.floor(Math.max(x1, x2) + 1) + NMW_O);
+      const c = Math.max(0, Math.floor(Math.min(y1, y2) - 1) + NMW_O), d = Math.min(63, Math.floor(Math.max(y1, y2) + 1) + NMW_O);
+      for (let y = c; y <= d; y++) { const r = y * 64; for (let x = a; x <= b; x++) if (W.occ[r + x]) return true; }
+      return false;
+    }
+    function nmSegBlocked(W, x1, y1, x2, y2) {
+      if (!nmSegMaybe(W, x1, y1, x2, y2)) return false;
+      for (let i = 0; i < W.n; i++) if (pointToSegmentDistance(W.x[i], W.y[i], x1, y1, x2, y2) < WALL_CLEARANCE) return true;
+      return false;
+    }
+    const NM_CORNERS = [{ x: 3.4, y: 3.4 }, { x: 13.6, y: 3.4 }, { x: 3.4, y: 13.6 }, { x: 13.6, y: 13.6 }];
+    // mesma lógica do A* ponderado original, agora sobre o cache tipado
+    findWeightedPath = function (startGx, startGy, targetBuilding, wallAggression, isAir) {
+      const endGx = targetBuilding.gx, endGy = targetBuilding.gy, directDist = Math.hypot(endGx - startGx, endGy - startGy);
+      if (isAir) return { waypoints: [{ x: endGx, y: endGy }], firstBlockingWall: null, totalCost: directDist };
+      const W = nmWalls();
+      let blockingWall = null, minWallDist = Infinity;
+      if (nmSegMaybe(W, startGx, startGy, endGx, endGy)) {
+        for (let i = 0; i < W.n; i++) {
+          if (pointToSegmentDistance(W.x[i], W.y[i], startGx, startGy, endGx, endGy) < WALL_CLEARANCE) {
+            const dU = Math.hypot(W.x[i] - startGx, W.y[i] - startGy);
+            if (dU < minWallDist) { minWallDist = dU; blockingWall = W.ref[i]; }
+          }
+        }
+      }
+      if (!blockingWall) return { waypoints: [{ x: endGx, y: endGy }], firstBlockingWall: null, totalCost: directDist };
+      const breachTotalCost = directDist + (blockingWall.hp / 60) * 2.4 * wallAggression;
+      let bestCorner = null, bestDetourCost = Infinity;
+      for (const c of NM_CORNERS) {
+        const total = Math.hypot(c.x - startGx, c.y - startGy) + Math.hypot(endGx - c.x, endGy - c.y) + (nmSegBlocked(W, c.x, c.y, endGx, endGy) ? 20 : 0);
+        if (total < bestDetourCost) { bestDetourCost = total; bestCorner = c; }
+      }
+      let bestGap = null, bestGapCost = Infinity;
+      for (let i = 0; i < W.gn; i++) {
+        const gx = W.gx[i], gy = W.gy[i];
+        const c = Math.hypot(gx - startGx, gy - startGy) + Math.hypot(endGx - gx, endGy - gy) + (W.gl[i] ? 1.2 : 0);
+        if (c < bestGapCost && !nmSegBlocked(W, startGx, startGy, gx, gy) && !nmSegBlocked(W, gx, gy, endGx, endGy)) { bestGapCost = c; bestGap = W.gref[i]; }
+      }
+      if (bestGap && bestGapCost < breachTotalCost && bestGapCost <= bestDetourCost) return { waypoints: [{ x: bestGap.gx, y: bestGap.gy }, { x: endGx, y: endGy }], firstBlockingWall: null, totalCost: bestGapCost };
+      if (bestCorner && bestDetourCost < breachTotalCost) return { waypoints: [bestCorner, { x: endGx, y: endGy }], firstBlockingWall: null, totalCost: bestDetourCost };
+      return { waypoints: [{ x: blockingWall.gx, y: blockingWall.gy }], firstBlockingWall: blockingWall, totalCost: breachTotalCost };
+    };
+    { const _k11U = update; update = function (dt) {
+        NM_AI.frame++;
+        NM_AI.acc += dt; if (NM_AI.acc >= 0.1) { NM_AI.acc = Math.min(0.1, NM_AI.acc - 0.1); NM_AI.n = 0; }
+        return _k11U.apply(this, arguments);
+      }; }
+
+    // ---------- corte por tela + lista de desenho reaproveitada ----------
+    const NMR = { list: [], pool: [], n: 0, culled: 0 };
+    function nmRItem(type, depth, data) {
+      let o = NMR.pool[NMR.n]; if (!o) o = NMR.pool[NMR.n] = { type: '', depth: 0, data: null };
+      NMR.n++; o.type = type; o.depth = depth; o.data = data; NMR.list.push(o);
+    }
+    function nmOnScreen(gx, gy, m) {
+      const w = gridToScreen(gx, gy), sx = w.x * camZoom + camX, sy = w.y * camZoom + camY;
+      return sx > -m && sy > -m && sx < width + m && sy < height + m;
+    }
+    const nmDepthSort = (a, b) => a.depth - b.depth;
+    function nmRenderList(padTroops) {
+      NMR.list.length = 0; NMR.n = 0; NMR.culled = 0;
+      const baked = NMB.propsBaked, mp = 420 * camZoom + 60, mb = 190 * camZoom + 50, mu = 90 * camZoom + 30;
+      for (let i = 0; i < SCENE_PROPS.length; i++) {
+        const p = SCENE_PROPS[i];
+        if (baked && p.__nb) continue;
+        if (p.x != null && !Array.isArray(p.a) && !nmOnScreen(p.x, p.y, mp)) { NMR.culled++; continue; }
+        nmRItem('PROP', p.k, p);
+      }
+      for (const w of wildRenderItems()) { if (nmOnScreen(w.data.x, w.data.y, mu)) NMR.list.push(w); else NMR.culled++; }
+      for (const h of heroPatrolItems()) NMR.list.push(h);
+      for (const b of state.buildings) { if (nmOnScreen(b.gx, b.gy, mb + (b.size || 1) * 30 * camZoom)) nmRItem('BUILDING', b.gx + b.gy, b); else NMR.culled++; }
+      for (const p of padTroops) if (nmOnScreen(p.gx, p.gy, mu)) nmRItem('PADTROOP', p.gx + p.gy + 0.6, p);
+      for (const u of activeUnits) { if (nmOnScreen(u.gx, u.gy, mu)) nmRItem('UNIT', u.gx + u.gy + (u.domain === 'AIR' ? 0.5 : 0), u); else NMR.culled++; }
+      for (const L of ladders) if (L.hp > 0 && nmOnScreen(L.gx, L.gy, mu)) nmRItem('LADDER', L.gx + L.gy + 0.7, L);
+      NMR.list.sort(nmDepthSort);
+      return NMR.list;
+    }
+
+    // ---------- cache estático: chão + cenário distante numa única textura com margem ----------
+    // A câmera pode deslizar até a margem sem refazer nada (só um drawImage por quadro).
+    const NMB = { c: null, bx: 0, by: 0, zoom: 0, key: '', pad: 0, propsBaked: false, zoomAt: 0, sig: '', statics: [], bakes: 0 };
+    const NM_STATIC_T = { cliff: 1, mesa: 1, geo: 1, gun: 1, hand: 1, pipe: 1, ribs: 1, scrap: 1, scrub: 1, sign: 1, tree: 1, block: 1, pylon: 1 };
+    function nmStaticProps() {
+      const sig = SCENE_PROPS.length + '|' + GRID_SIZE + '|' + (typeof worldGrid !== 'undefined' ? worldGrid : '');
+      if (sig === NMB.sig) return NMB.statics;
+      NMB.sig = sig; NMB.statics = []; const G = GRID_SIZE, M = 2.5;
+      for (const p of SCENE_PROPS) {
+        p.__nb = !!(p.x != null && !Array.isArray(p.a) && NM_STATIC_T[p.t] && !p.spark && (p.x < -M || p.y < -M || p.x > G + M || p.y > G + M));
+        if (p.__nb) NMB.statics.push(p);
+      }
+      NMB.statics.sort((a, b) => a.k - b.k);
+      NMB.key = '';
+      return NMB.statics;
+    }
+    function nmInvalidateBake() { NMB.key = ''; NMB.propsBaked = false; }
+    drawTerrainLayer = function () {
+      if (!terrainTex) buildTerrainTexture();
+      if (!desertTile) buildDesertTile();
+      const d = RENDER_DPR, pad = Math.round(110 * d), now = performance.now();
+      const W = canvas.width + pad * 2, H = canvas.height + pad * 2;
+      if (!NMB.c) { NMB.c = document.createElement('canvas'); groundCache = null; }
+      if (NMB.c.width !== W || NMB.c.height !== H) { NMB.c.width = W; NMB.c.height = H; NMB.key = ''; }
+      if (groundKey === '') { NMB.key = ''; groundKey = 'k11'; }
+      if (NMB.zoom !== camZoom) { NMB.zoom = camZoom; NMB.zoomAt = now; NMB.key = ''; }
+      const statics = nmStaticProps();
+      const zoomStill = now - NMB.zoomAt > 260;
+      const key = camZoom.toFixed(4) + '|' + width + '|' + height + '|' + d + '|' + GRID_SIZE;
+      const offX = d * (camX - NMB.bx), offY = d * (camY - NMB.by);
+      let need = key !== NMB.key || Math.abs(offX) > pad - 2 || Math.abs(offY) > pad - 2;
+      if (!need && zoomStill && !NMB.propsBaked && statics.length) need = true;   // câmera parou: assa o cenário
+      if (need) {
+        NMB.key = key; NMB.bx = camX; NMB.by = camY; NMB.pad = pad; NMB.bakes++;
+        const g = NMB.c.getContext('2d'), Z = d * camZoom, k = 1 / TEX_PX, o = gridToScreen(0, 0);
+        const M = [Z * TILE_W / 2 * k, Z * TILE_H / 2 * k, -Z * TILE_W / 2 * k, Z * TILE_H / 2 * k, d * (camZoom * o.x + camX) + pad, d * (camZoom * o.y + camY) + pad];
+        g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H);
+        let gx0 = Infinity, gx1 = -Infinity, gy0 = Infinity, gy1 = -Infinity; const e = pad / d;
+        for (const [sx, sy] of [[-e, -e], [width + e, -e], [-e, height + e], [width + e, height + e]]) { const q = screenToGrid(sx, sy); gx0 = Math.min(gx0, q.x); gx1 = Math.max(gx1, q.x); gy0 = Math.min(gy0, q.y); gy1 = Math.max(gy1, q.y); }
+        g.setTransform(...M);
+        if (!desertPattern) desertPattern = g.createPattern(desertTile, 'repeat');
+        const sc = DESERT_UNITS * TEX_PX / DESERT_TILE;
+        g.save(); g.scale(sc, sc); g.fillStyle = desertPattern;
+        g.fillRect((gx0 - 1) * TEX_PX / sc, (gy0 - 1) * TEX_PX / sc, (gx1 - gx0 + 2) * TEX_PX / sc, (gy1 - gy0 + 2) * TEX_PX / sc); g.restore();
+        if (reliefTex) g.drawImage(reliefTex, RELIEF_MIN * TEX_PX, RELIEF_MIN * TEX_PX, (RELIEF_MAX - RELIEF_MIN) * TEX_PX, (RELIEF_MAX - RELIEF_MIN) * TEX_PX);
+        g.drawImage(terrainTex, TEX_O * TEX_PX, TEX_O * TEX_PX);
+        NMB.propsBaked = false;
+        if (zoomStill && statics.length) {
+          const real = ctx;
+          try {
+            ctx = g; g.setTransform(Z, 0, 0, Z, d * camX + pad, d * camY + pad);
+            const ex = 520 * camZoom + 60 + e;
+            for (const p of statics) { const w = gridToScreen(p.x, p.y), sx = w.x * camZoom + camX, sy = w.y * camZoom + camY; if (sx < -ex || sy < -ex || sx > width + ex || sy > height + ex) continue; drawSceneProp(p); }
+            NMB.propsBaked = true;
+          } catch (err) { NMB.propsBaked = false; }
+          finally { ctx = real; g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
+        }
+      }
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(NMB.c, Math.round(d * (camX - NMB.bx)) - NMB.pad, Math.round(d * (camY - NMB.by)) - NMB.pad);
+      ctx.restore();
+      if (GFX.preset !== 'turbo') for (const p of PUDDLES) { if (gflick(p.x * 5 + p.y) < 0.5) continue; const c = gp(p.x, p.y); ctx.save(); ctx.translate(c[0], c[1]); ctx.scale(1, 0.5); gglow(0, 0, Math.max(p.rx, p.ry) * 30, p.c, 0.28); ctx.restore(); }
+    };
+
+    // ---------- shadowBlur desligado nos presets Desempenho/Equilibrado/Turbo ----------
+    // (os halos continuam via sprites radiais pré-assados do glowCache: gglow)
+    const NMQ = { blur: true };
+    function nmQualitySync() { NMQ.blur = GFX.preset === 'max' || (GFX.preset === 'custom' && GFX.shadows >= 2 && GFX.vfx >= 2); }
+    (function () {
+      const dsc = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'shadowBlur');
+      if (!dsc || !dsc.set) return;
+      try { Object.defineProperty(ctx, 'shadowBlur', { configurable: true, get() { return dsc.get.call(this); }, set(v) { dsc.set.call(this, NMQ.blur ? v : 0); } }); } catch (e) { }
+    })();
+    nmQualitySync();
+
+    // ---------- Modo Turbo Leve (térmico automático) ----------
+    GFX_PRESETS.turbo = { label: 'Turbo Leve', sub: 'Automático • aparelho quente', scale: 0.6, fps: 30, shadows: 0, vfx: 0, flat: true };
+    const NMT = { low: 0, grace: performance.now() + 8000, auto: true, prev: null, toastT: null };
+    try { NMT.auto = localStorage.getItem('nm_turbo_auto') !== 'off'; NMT.prev = JSON.parse(localStorage.getItem('nm_turbo_prev') || 'null'); } catch (e) { }
+    function nmHeavierThanTurbo() { return GFX.scale > 0.6 || GFX.fps > 30 || GFX.vfx > 0 || GFX.shadows > 0 || !GFX.flat; }
+    function nmEnterTurbo(auto) {
+      if (GFX.preset === 'turbo') return;
+      NMT.prev = { preset: GFX.preset, scale: GFX.scale, fps: GFX.fps, shadows: GFX.shadows, vfx: GFX.vfx, flat: GFX.flat };
+      try { localStorage.setItem('nm_turbo_prev', JSON.stringify(NMT.prev)); } catch (e) { }
+      const p = GFX_PRESETS.turbo;
+      applyGfx({ preset: 'turbo', scale: p.scale, fps: p.fps, shadows: p.shadows, vfx: p.vfx, flat: p.flat }, true);
+      particles.length = Math.min(particles.length, 40);
+      NMT.low = 0;
+      if (auto) nmTurboToast();
+    }
+    function nmTurboRevert(disableAuto) {
+      const p = NMT.prev || Object.assign({ preset: 'bal' }, GFX_PRESETS.bal);
+      applyGfx({ preset: p.preset || 'bal', scale: p.scale, fps: p.fps, shadows: p.shadows, vfx: p.vfx, flat: p.flat }, true);
+      if (disableAuto) { NMT.auto = false; try { localStorage.setItem('nm_turbo_auto', 'off'); } catch (e) { } }
+      NMT.grace = performance.now() + 15000;
+      const t = document.getElementById('nmTurboToast'); if (t) t.remove();
+    }
+    function nmSetTurboAuto(on) { NMT.auto = !!on; NMT.low = 0; NMT.grace = performance.now() + 5000; try { localStorage.setItem('nm_turbo_auto', on ? 'on' : 'off'); } catch (e) { } renderGfxModal(); }
+    function nmTurboToast() {
+      let t = document.getElementById('nmTurboToast'); if (t) t.remove();
+      t = document.createElement('div'); t.id = 'nmTurboToast'; t.className = 'nm-turbo-toast';
+      t.innerHTML = `<div class="ntt-ico">🔥</div><div class="ntt-txt"><b>MODO TURBO LEVE ATIVADO</b><small>O aparelho ficou abaixo de 24 FPS por 3s. Resolução 60%, 30 FPS, sem fauna e sem fumaça para esfriar o processador.</small></div>
+        <div class="ntt-btns"><button type="button" onclick="nmTurboRevert(true)">↩ Reverter</button><button type="button" class="ok" onclick="this.closest('.nm-turbo-toast').remove()">OK</button></div>`;
+      document.body.appendChild(t);
+      clearTimeout(NMT.toastT); NMT.toastT = setTimeout(() => { const x = document.getElementById('nmTurboToast'); if (x) x.remove(); }, 12000);
+    }
+    setInterval(() => {
+      const now = performance.now();
+      if (document.hidden || (window.NMBOOT && NMBOOT.active)) { NMT.low = 0; NMT.grace = Math.max(NMT.grace, now + 6000); return; }
+      if (now < NMT.grace || !NMT.auto || GFX.preset === 'turbo' || !nmHeavierThanTurbo()) { NMT.low = 0; return; }
+      const stalled = now - gfxLastFrame > 400;                 // quadro travado também conta como lento
+      if (gfxFpsEma < 24 || stalled) NMT.low += 0.5; else NMT.low = Math.max(0, NMT.low - 0.5);
+      if (NMT.low >= 3) nmEnterTurbo(true);
+    }, 500);
+    // fauna (vfx 0) e fumaça desligadas no Turbo
+    { const _ds = drawSceneSmoke; drawSceneSmoke = function () { if (GFX.preset === 'turbo') { sceneSmoke.length = 0; return; } return _ds.apply(this, arguments); }; }
+    { const _ag = applyGfx; applyGfx = function () { const r = _ag.apply(this, arguments); nmQualitySync(); nmInvalidateBake(); if (GFX.preset !== 'turbo') { const t = document.getElementById('nmTurboToast'); if (t && arguments[0] && arguments[0].preset !== 'turbo') t.remove(); } return r; }; }
+    { const _rg = renderGfxModal; renderGfxModal = function () {
+        const r = _rg.apply(this, arguments);
+        const box = document.getElementById('gfxBody');
+        if (box && !box.querySelector('.nm-turbo-row')) {
+          const row = document.createElement('div'); row.className = 'gfx-row nm-turbo-row';
+          row.innerHTML = `<span>Turbo automático (térmico)<small class="nm-sub">Abaixo de 24 FPS por 3s → Turbo Leve</small></span><div class="gfx-seg"><button type="button" class="${NMT.auto ? 'on' : ''}" onclick="nmSetTurboAuto(true)">Ligado</button><button type="button" class="${!NMT.auto ? 'on' : ''}" onclick="nmSetTurboAuto(false)">Desligado</button></div>`;
+          const note = box.querySelector('.gfx-note'); box.insertBefore(row, note || null);
+          if (GFX.preset === 'turbo' && NMT.prev) {
+            const rv = document.createElement('div'); rv.className = 'gfx-row nm-turbo-row';
+            rv.innerHTML = `<span>🔥 Turbo Leve ativo</span><div class="gfx-seg"><button type="button" onclick="nmTurboRevert(false)">↩ Voltar ao preset anterior</button></div>`;
+            box.insertBefore(rv, note || null);
+          }
+        }
+        return r;
+      }; }
+    // painel de diagnóstico (Configurações › Gráficos)
+    window.nmPerfStats = () => ({ fps: Math.round(gfxFpsEma), particles: particles.length, cap: nmPartCap(), pool: NMF.pp.length, proj: projectiles.length, drawn: NMR.list.length, culled: NMR.culled, bakes: NMB.bakes, propsBaked: NMB.propsBaked, statics: NMB.statics.length, blur: NMQ.blur, turbo: GFX.preset === 'turbo', aiBatch: nmAiBatch() });
+
+    // =========================================================================
+    // k11 • CAMPANHA: O ABISMO DE KÁRMENOR — 4 atos, 12 fases PvE artesanais
+    // Sem custo de busca, sem troféus, sem quebrar o escudo. Recompensa única no 1º clear.
+    // =========================================================================
+    const CAMP_CAST = {
+      KAEL:    { name: 'Kael Vane', role: 'O Catalisador', icon: '⚡', color: '#38bdf8', unit: 'VALKYRIE' },
+      VALERIA: { name: 'Valeria', role: 'Braço-de-Forja', icon: '⚔️', color: '#f59e0b', unit: 'COMMANDER' },
+      BRIX:    { name: 'Brix', role: 'Rato-Arcano', icon: '🔧', color: '#fb923c', unit: null },
+      LYR:     { name: 'Lyr', role: 'Cria da Masmorra', icon: '💎', color: '#00F5A0', unit: 'AEGIS' },
+      PONT:    { name: 'Tecno-Pontífice', role: 'Interceptação inimiga', icon: '☩', color: '#f43f5e', unit: null }
+    };
+    const CAMP_ACTS = [
+      { n: 'I',   title: 'Os Dutos do Gueto',        lv: '1–2',  color: '#f59e0b', sub: 'A primeira centelha da resistência' },
+      { n: 'II',  title: 'A Oficina e as Gárgulas',  lv: '3–4',  color: '#38bdf8', sub: 'Engenhocas, muralhas e um resgate' },
+      { n: 'III', title: 'A Forja da Luz-Líquida',   lv: '5–7',  color: '#a78bfa', sub: 'O sangue luminoso de Kármenor' },
+      { n: 'IV',  title: 'A Ignição',                lv: '8–10', color: '#f43f5e', sub: 'O Deus-Máquina desperta' }
+    ];
+    // Construtor de layouts: grid 18×18 (centro 8.5), muralhas em meias-casas
+    function campLayout(L, fn) {
+      const list = []; let n = 0;
+      const add = (tpl, gx, gy, o = {}) => {
+        const lvl = Math.max(1, Math.min(10, o.lvl || L));
+        let base;
+        if (tpl === 'CORE') base = { id: 'e_nexus', tpl: 'CORE', name: o.name || 'Núcleo dos Tecno-Pontífices', category: 'CORE', size: 2.0, hp: 1600, color: '#f43f5e', height: 48, range: 6.2, fireRate: 0.7 };
+        else {
+          const t = BUILD_TEMPLATES[tpl];
+          base = { id: 'cp_' + (n++), tpl, name: o.name || t.name, category: t.category, size: t.size, hp: t.hp, color: o.color || t.color, height: t.height };
+          for (const f of ['range', 'fireRate', 'defenseType']) if (t[f] != null) base[f] = t[f];
+          if (tpl === 'WALL') { base.name = o.name || 'Muralha Inquisitorial'; base.color = '#f43f5e'; }
+        }
+        const hp = Math.round(base.hp * (tpl === 'CORE' ? 1 + (lvl - 1) * 0.3 : 1 + (lvl - 1) * 0.35) * (o.hp || 1));
+        list.push(Object.assign(base, { level: lvl, gx, gy, hp, maxHp: hp, cooldown: 0, stunnedTimer: 0 }));
+      };
+      const wall = (gx, gy, o) => add('WALL', gx, gy, o);
+      const hline = (x0, x1, y, skip = [], o) => { for (let x = x0; x <= x1 + 1e-6; x += 1) if (!skip.some(s => Math.abs(s - x) < 0.01)) wall(x, y, o); };
+      const vline = (y0, y1, x, skip = [], o) => { for (let y = y0; y <= y1 + 1e-6; y += 1) if (!skip.some(s => Math.abs(s - y) < 0.01)) wall(x, y, o); };
+      const ring = (x0, y0, x1, y1, gaps = [], o) => {
+        const g = (x, y) => gaps.some(([a, b]) => Math.abs(a - x) < 0.01 && Math.abs(b - y) < 0.01);
+        for (let x = x0; x <= x1 + 1e-6; x += 1) { if (!g(x, y0)) wall(x, y0, o); if (!g(x, y1)) wall(x, y1, o); }
+        for (let y = y0 + 1; y <= y1 - 1 + 1e-6; y += 1) { if (!g(x0, y)) wall(x0, y, o); if (!g(x1, y)) wall(x1, y, o); }
+      };
+      fn({ add, wall, hline, vline, ring, core: (gx, gy, o) => add('CORE', gx, gy, o) });
+      return list;
+    }
+    const CAMP_STAGES = [
+      // ------------------------------ ATO I ------------------------------
+      { id: 1, act: 0, lvl: 1, name: 'Gueto dos Limpadores de Dutos', desc: 'Um posto de coleta mal guardado nos dutos de ventilação. A primeira faísca.',
+        reward: { crypto: 1500, nutrients: 1500, quantum: 60, nanites: 15 },
+        radio: [['VALERIA', 'Kael, está ouvindo? O posto dos Coletores no Gueto ficou com uma única torre de vigia. É a nossa chance.'],
+                ['KAEL', 'Uma torre e um Tanque de Extração de Almas… Eles drenam os nossos para encher aquilo. Vou adorar apagar essa luz.'],
+                ['VALERIA', 'Implante na borda vermelha. Derrube o Núcleo e as estrelas vêm sozinhas. Sem heroísmo burro.'],
+                ['KAEL', 'Heroísmo burro é o meu segundo nome. O primeiro é Kael.']],
+        build: B => {
+          B.core(8.5, 9.0);
+          B.add('TURRET', 6.5, 7.0, { name: 'Torre de Vigia dos Coletores' });
+          B.add('RIG', 11.0, 6.5, { name: 'Extrator de Duto' }); B.add('RIG', 5.5, 11.0, { name: 'Extrator de Duto' });
+          B.add('TANK', 11.5, 11.0, { name: 'Tanque de Extração de Almas' });
+          B.hline(6.5, 10.5, 5.5);
+        } },
+      { id: 2, act: 0, lvl: 1, name: 'Posto de Triagem dos Coletores', desc: 'Onde os Coletores separam sucata de gente. Duas torres cruzam o pátio.',
+        reward: { crypto: 2500, nutrients: 2500, quantum: 90, nanites: 20 },
+        radio: [['BRIX', 'Aqui é o Brix, falando de dentro de um cano de esgoto. Sim, de novo. O posto de triagem tem duas torres em fogo cruzado.'],
+                ['VALERIA', 'Então não entramos pelo meio. Flanqueie pelo lado dos coletores de biomassa.'],
+                ['BRIX', 'E se sobrar algum circuito inteiro no Servidor deles, eu quero. Para a ciência. E para revender.'],
+                ['KAEL', 'Anotado, rato. Primeiro a gente quebra, depois você garimpa.']],
+        build: B => {
+          B.core(8.5, 8.5);
+          B.add('TURRET', 6.0, 6.0, { name: 'Torre de Triagem' }); B.add('TURRET', 11.0, 11.0, { name: 'Torre de Triagem' });
+          B.add('SERVER', 11.5, 6.0, { name: 'Servidor de Triagem' });
+          B.add('RECYCLER', 5.5, 11.5, { name: 'Coletor de Biomassa' }); B.add('RECYCLER', 3.5, 8.5, { name: 'Coletor de Biomassa' });
+          B.add('RIG', 13.5, 8.5, { name: 'Extrator de Duto' });
+          B.hline(6.5, 10.5, 12.5); B.vline(6.5, 10.5, 12.5, [8.5]);
+        } },
+      { id: 3, act: 0, lvl: 2, name: 'Barricada dos Inquisidores', desc: 'A primeira muralha de verdade: um anel em volta do Núcleo, com brechas estreitas.',
+        reward: { crypto: 4000, nutrients: 4000, quantum: 150, nanites: 30 },
+        radio: [['PONT', '— interceptação — Herege de Kármenor. A Barricada é santa. Cada pedra foi ungida com óleo de fiéis.'],
+                ['KAEL', 'Ótimo. Óleo queima.'],
+                ['VALERIA', 'O anel tem brechas a norte e a sul. Mande os Arrombadores na muralha e o resto pela brecha.'],
+                ['VALERIA', 'Vença aqui e o Ato I é nosso. Os Dutos vão cantar o seu nome, Kael.']],
+        build: B => {
+          B.core(8.5, 8.5, { name: 'Núcleo da Barricada' });
+          B.ring(5.5, 5.5, 11.5, 11.5, [[8.5, 5.5], [8.5, 11.5]]);
+          B.add('TURRET', 7.0, 7.0, { name: 'Torre Inquisitorial' }); B.add('TURRET', 10.0, 10.0, { name: 'Torre Inquisitorial' }); B.add('TURRET', 10.0, 7.0, { name: 'Torre Inquisitorial' });
+          B.add('RIG', 3.5, 4.0); B.add('RECYCLER', 13.5, 4.0); B.add('TANK', 3.5, 13.0, { name: 'Tanque de Extração de Almas' }); B.add('SERVER', 13.5, 13.0);
+        } },
+      // ------------------------------ ATO II -----------------------------
+      { id: 4, act: 1, lvl: 3, name: 'Oficina Clandestina do Brix', desc: 'Os Inquisidores tomaram a oficina do Brix. Retome-a e ele passa a garimpar UAPs para você.',
+        reward: { crypto: 6000, nutrients: 6000, quantum: 260, nanites: 40 }, perk: 'salvage', perkText: 'Desmanche de UAP: +1 carga grátis de UAP em toda invasão',
+        radio: [['BRIX', 'ELES ESTÃO MEXENDO NAS MINHAS FERRAMENTAS! Com luvas! Luvas sujas!'],
+                ['VALERIA', 'Calma, Brix. Onde ficam as defesas?'],
+                ['BRIX', 'Três compartimentos. Um Morteiro Thor no meio, que EU calibrei. Ele erra para a esquerda. Use isso.'],
+                ['KAEL', 'Se recuperarmos a oficina, você monta UAPs com a sucata dos postos?'],
+                ['BRIX', 'Monto um por invasão, com o que sobrar dos inimigos. Desmanche de UAP, patente pendente.']],
+        build: B => {
+          B.core(8.5, 11.5, { name: 'Núcleo Usurpado' });
+          B.add('UAP_HANGAR', 8.5, 5.0, { name: 'Oficina do Brix (ocupada)', hp: 1.3 });
+          B.vline(3.5, 13.5, 5.5, [8.5]); B.vline(3.5, 13.5, 11.5, [10.5]); B.hline(6.5, 10.5, 8.5, [8.5]);
+          B.add('MORTAR', 8.5, 14.5, { name: 'Morteiro Thor (calibrado pelo Brix)' });
+          B.add('TURRET', 3.5, 6.0); B.add('TURRET', 13.5, 6.0); B.add('TURRET', 13.5, 12.0);
+          B.add('SERVER', 3.0, 11.5, { name: 'Caixa de Peças do Brix' }); B.add('RIG', 14.0, 9.0);
+        } },
+      { id: 5, act: 1, lvl: 4, name: 'Pátio das Gárgulas de Ferro', desc: 'Muralha dupla e Gárgulas-Trilho de longo alcance. Missão com Escadas de Escalada e P.E.M. emprestados.',
+        reward: { crypto: 8000, nutrients: 8000, quantum: 350, nanites: 45 }, kit: { LADDER: 2, PEM: 1 },
+        radio: [['VALERIA', 'O Pátio tem duas camadas de muralha. Arrombar tudo vai custar a vida de metade da tropa.'],
+                ['BRIX', 'Por isso eu soldei duas Escadas de Escalada e um P.E.M. Estão no seu painel. De graça. Só desta vez.'],
+                ['KAEL', 'As Gárgulas veem longe. Use o P.E.M. nelas e suba pelas escadas enquanto estão cegas.'],
+                ['PONT', '— interceptação — As Gárgulas de Ferro guardam o pátio desde a Ruptura. Elas não dormem.'],
+                ['KAEL', 'Não precisam dormir. Só precisam desligar.']],
+        build: B => {
+          B.core(8.5, 8.5, { name: 'Núcleo do Pátio' });
+          B.ring(6.5, 6.5, 10.5, 10.5);
+          B.ring(4.5, 4.5, 12.5, 12.5, [[4.5, 8.5], [12.5, 8.5]]);
+          B.add('RAIL', 8.5, 5.5, { name: 'Gárgula de Ferro' }); B.add('RAIL', 8.5, 11.5, { name: 'Gárgula de Ferro' });
+          B.add('TURRET', 5.5, 8.5); B.add('TURRET', 11.5, 8.5);
+          B.add('RIG', 2.5, 3.0); B.add('RECYCLER', 14.5, 3.0); B.add('TANK', 2.5, 14.0, { name: 'Tanque de Extração de Almas' }); B.add('SERVER', 14.5, 14.0);
+        } },
+      { id: 6, act: 1, lvl: 4, name: 'Santuário de Quartzo — Andar 89', desc: 'Lyr está presa numa Cela de Quartzo. Defesas antiaéreas cobrem o santuário. Resgate-a.',
+        reward: { crypto: 9000, nutrients: 9000, quantum: 1500, nanites: 50 }, perkText: 'Lyr resgatada: Quantum para erguer a Doca III',
+        radio: [['LYR', '…alguém… ouve… a pedra canta errado aqui embaixo…'],
+                ['KAEL', 'É ela. A Cria da Masmorra. Lyr, aguente firme, estamos descendo.'],
+                ['VALERIA', 'Baterias SAM cobrem o santuário. Unidades aéreas vão sofrer; vá por terra.'],
+                ['LYR', 'O quartzo… é o coração deles. Quebrem a cela e eu canto para vocês.'],
+                ['BRIX', 'Um cristal falante. Isso eu não consigo revender. Tudo bem, vamos salvar.']],
+        build: B => {
+          B.core(8.5, 9.0, { name: 'Coração de Quartzo' });
+          B.add('DOCK_LYR', 8.5, 5.5, { name: 'Cela de Quartzo de Lyr', hp: 1.4, color: '#00F5A0' });
+          B.ring(5.5, 3.5, 11.5, 12.5, [[5.5, 8.5], [11.5, 8.5], [8.5, 12.5]]);
+          B.add('SAM', 6.5, 10.5, { name: 'Bateria Litúrgica SAM' }); B.add('SAM', 10.5, 10.5, { name: 'Bateria Litúrgica SAM' });
+          B.add('TURRET', 7.0, 7.0); B.add('TURRET', 10.0, 7.0); B.add('MORTAR', 8.5, 14.5);
+          B.add('LAB', 3.0, 6.0, { name: 'Escriba de Quartzo' }); B.add('SERVER', 14.0, 6.0); B.add('RECYCLER', 3.0, 12.0); B.add('RIG', 14.0, 12.0);
+        } },
+      // ------------------------------ ATO III ----------------------------
+      { id: 7, act: 2, lvl: 5, name: 'Refinaria de Luz-Líquida', desc: 'O sangue luminoso de Kármenor é destilado aqui. Morteiros protegem os tanques.',
+        reward: { crypto: 15000, nutrients: 15000, quantum: 600, nanites: 60 },
+        radio: [['LYR', 'A Luz-Líquida… é feita de nós. Das lágrimas dos que caíram no abismo.'],
+                ['KAEL', 'Então hoje a refinaria devolve o que roubou.'],
+                ['VALERIA', 'Três Morteiros Thor espalhados. Divida a tropa, ou eles vão arar a sua formação.'],
+                ['BRIX', 'E não atire nos tanques perto de mim. Luz-Líquida explode bonito, mas explode.']],
+        build: B => {
+          B.core(8.5, 8.5, { name: 'Núcleo da Refinaria' });
+          B.ring(6.5, 6.5, 10.5, 10.5, [[8.5, 6.5]]);
+          B.add('RECYCLER', 4.0, 4.0, { name: 'Destilador de Luz-Líquida' }); B.add('RECYCLER', 13.0, 4.0, { name: 'Destilador de Luz-Líquida' });
+          B.add('TANK', 4.0, 13.0, { name: 'Tanque de Luz-Líquida' }); B.add('TANK', 13.0, 13.0, { name: 'Tanque de Luz-Líquida' });
+          B.add('MORTAR', 8.5, 4.0); B.add('MORTAR', 4.0, 8.5); B.add('MORTAR', 13.0, 8.5);
+          B.add('TURRET', 8.5, 12.5); B.add('TURRET', 5.5, 6.0); B.add('TURRET', 11.5, 11.0); B.add('SAM', 11.5, 6.0);
+          B.hline(2.5, 4.5, 6.5); B.hline(12.5, 14.5, 10.5);
+        } },
+      { id: 8, act: 2, lvl: 6, name: 'Arquivos da Ruptura', desc: 'Os registros do dia em que o céu rachou, guardados em compartimentos blindados.',
+        reward: { crypto: 20000, nutrients: 20000, quantum: 800, nanites: 70 },
+        radio: [['VALERIA', 'Os Arquivos contam o que aconteceu na Ruptura. Os Pontífices mentem há duzentos anos.'],
+                ['PONT', '— interceptação — A verdade é um peso que vocês não aguentam carregar, ratos de duto.'],
+                ['KAEL', 'Eu carrego. Brix carrega o resto.'],
+                ['BRIX', 'Eu carrego SUCATA. Verdades pesam mais. Mas tá, quatro compartimentos, Torres-Trilho nos cantos.']],
+        build: B => {
+          B.core(8.5, 8.5, { name: 'Núcleo dos Arquivos' });
+          B.hline(4.5, 5.5, 8.5); B.hline(11.5, 12.5, 8.5); B.vline(4.5, 5.5, 8.5); B.vline(11.5, 12.5, 8.5);
+          B.ring(7.0, 7.0, 10.0, 10.0, [[8.0, 7.0], [9.0, 10.0]]);
+          B.ring(3.5, 3.5, 13.5, 13.5, [[8.5, 3.5], [8.5, 13.5], [3.5, 9.5], [13.5, 7.5]]);
+          B.add('SERVER', 6.0, 6.0, { name: 'Arquivo da Ruptura' }); B.add('SERVER', 11.0, 6.0, { name: 'Arquivo da Ruptura' }); B.add('SERVER', 6.0, 11.0, { name: 'Arquivo da Ruptura' }); B.add('SERVER', 11.0, 11.0, { name: 'Arquivo da Ruptura' });
+          B.add('RAIL', 5.0, 4.8); B.add('RAIL', 12.0, 12.2); B.add('TURRET', 12.0, 5.0); B.add('TURRET', 5.0, 12.0);
+          B.add('MORTAR', 12.2, 10.2); B.add('SAM', 4.8, 6.6);
+          B.add('LAB', 1.8, 15.0, { name: 'Escriba da Ruptura' }); B.add('RIG', 15.2, 1.8);
+        } },
+      { id: 9, act: 2, lvl: 7, name: 'Cidadela de Forja', desc: 'O lar de Valeria, agora uma fortaleza. Missão com Gás Fortificante e Gás de Adrenalina.',
+        reward: { crypto: 26000, nutrients: 26000, quantum: 1000, nanites: 80 }, kit: { FURY: 2, ADREN: 1 },
+        radio: [['VALERIA', 'Eu nasci entre essas bigornas. Hoje elas forjam correntes.'],
+                ['BRIX', 'Destilei dois cilindros de Gás Fortificante e um de Adrenalina. Painel de UAP, como sempre.'],
+                ['LYR', 'A forja respira devagar… bata quando ela inspirar. Junte a tropa dentro da névoa.'],
+                ['KAEL', 'Valeria, quer dar o primeiro golpe?'],
+                ['VALERIA', 'Eu quero dar o último.']],
+        build: B => {
+          B.core(8.5, 8.5, { name: 'Bigorna-Núcleo da Cidadela' });
+          B.ring(6.5, 6.5, 10.5, 10.5);
+          B.ring(4.5, 4.5, 12.5, 12.5, [[8.5, 4.5], [8.5, 12.5]]);
+          B.add('MORTAR', 5.5, 8.5); B.add('MORTAR', 11.5, 8.5);
+          B.add('RAIL', 8.5, 5.5); B.add('TURRET', 8.5, 11.5); B.add('TURRET', 3.0, 3.0); B.add('TURRET', 14.0, 14.0);
+          B.add('SAM', 3.0, 14.0); B.add('SAM', 14.0, 3.0);
+          B.add('TANK', 2.0, 8.5, { name: 'Tanque de Extração de Almas' }); B.add('SERVER', 15.0, 8.5); B.add('RIG', 8.5, 2.0); B.add('RECYCLER', 8.5, 15.0);
+        } },
+      // ------------------------------ ATO IV -----------------------------
+      { id: 10, act: 3, lvl: 8, name: 'Muralha dos Tecno-Pontífices', desc: 'Três anéis concêntricos. A última linha antes da Masmorra.',
+        reward: { crypto: 34000, nutrients: 34000, quantum: 1400, nanites: 100 },
+        radio: [['PONT', '— interceptação — Três muralhas. Três orações. Três vezes vocês vão morrer.'],
+                ['KAEL', 'Ele conta bem. Pena que não sabe somar perdas.'],
+                ['VALERIA', 'Arrombadores na frente, Escadas se tiver. Não deixe a tropa se espalhar entre os anéis.'],
+                ['LYR', 'Atrás da muralha… o chão está quente. Algo grande está acordando.']],
+        build: B => {
+          B.core(8.5, 8.5, { name: 'Núcleo Pontifício' });
+          B.ring(7.0, 7.0, 10.0, 10.0);
+          B.ring(5.0, 5.0, 12.0, 12.0, [[5.0, 8.0]]);
+          B.ring(3.0, 3.0, 14.0, 14.0, [[14.0, 9.0]]);
+          B.add('RAIL', 6.0, 6.0); B.add('RAIL', 11.0, 11.0); B.add('MORTAR', 11.0, 6.0); B.add('MORTAR', 6.0, 11.0);
+          B.add('TURRET', 4.0, 8.5); B.add('TURRET', 13.0, 8.5); B.add('TURRET', 8.5, 4.0); B.add('TURRET', 8.5, 13.0);
+          B.add('SAM', 4.0, 4.0); B.add('SAM', 13.0, 13.0);
+          B.add('RIG', 1.6, 1.6); B.add('RECYCLER', 15.4, 1.6); B.add('SERVER', 1.6, 15.4); B.add('TANK', 15.4, 15.4, { name: 'Tanque de Extração de Almas' });
+        } },
+      { id: 11, act: 3, lvl: 9, name: 'Núcleo Incandescente da Masmorra', desc: 'O calor da Masmorra derrete aço. Morteiros e SAMs em volta do coração incandescente.',
+        reward: { crypto: 42000, nutrients: 42000, quantum: 1800, nanites: 120 },
+        radio: [['LYR', 'É aqui que eu nasci. A Masmorra… me lembra.'],
+                ['BRIX', 'Termômetro do traje: "sim". Só "sim". Ele desistiu de mostrar números.'],
+                ['VALERIA', 'Quatro morteiros, duas baterias SAM. Ataque em ondas, não tudo de uma vez.'],
+                ['PONT', '— interceptação — O Deus-Máquina sente vocês. Ele está com fome de hereges.'],
+                ['KAEL', 'Então vamos servir o prato principal.']],
+        build: B => {
+          B.core(8.5, 8.5, { name: 'Coração Incandescente', hp: 1.6 });
+          B.ring(6.5, 6.5, 10.5, 10.5, [[6.5, 8.5]]);
+          B.ring(4.5, 4.5, 12.5, 12.5, [[12.5, 8.5], [8.5, 4.5]]);
+          B.add('MORTAR', 5.5, 5.5); B.add('MORTAR', 11.5, 11.5); B.add('MORTAR', 11.5, 5.5); B.add('MORTAR', 5.5, 11.5);
+          B.add('SAM', 8.5, 5.5); B.add('SAM', 8.5, 11.5); B.add('RAIL', 5.5, 8.5); B.add('RAIL', 11.5, 8.5);
+          B.add('TURRET', 2.5, 8.5); B.add('TURRET', 14.5, 8.5); B.add('TURRET', 8.5, 2.5); B.add('TURRET', 8.5, 14.5);
+          B.add('TANK', 2.5, 2.5, { name: 'Tanque de Extração de Almas' }); B.add('TANK', 14.5, 14.5, { name: 'Tanque de Extração de Almas' }); B.add('SERVER', 2.5, 14.5); B.add('RIG', 14.5, 2.5);
+        } },
+      { id: 12, act: 3, lvl: 10, name: 'Ignição do Deus-Máquina', desc: 'O CHEFE FINAL: o Reator do Deus-Máquina com Defesa Integrada. Apague a ignição antes que Kármenor queime.',
+        reward: { crypto: 60000, nutrients: 60000, quantum: 3000, nanites: 250 }, boss: true, time: 240, perkText: 'Título: Apagador da Ignição',
+        radio: [['PONT', '— transmissão aberta — Contemplem a IGNIÇÃO. O Deus-Máquina vai purificar Kármenor no fogo.'],
+                ['VALERIA', 'O Reator tem Defesa Integrada: ele atira de volta. E aguenta cinco vezes mais que qualquer Núcleo.'],
+                ['BRIX', 'Trouxe tudo. TUDO. Até o parafuso da sorte. Não, você não pode ver o parafuso.'],
+                ['LYR', 'Eu canto para a pedra… vocês quebram o metal. Juntos.'],
+                ['KAEL', 'Kármenor sobreviveu à Ruptura. Vai sobreviver a um deus de lata. Por todos que caíram no abismo — AGORA!']],
+        build: B => {
+          B.core(8.5, 8.5, { name: 'Reator do Deus-Máquina', hp: 5 });
+          B.ring(6.5, 6.5, 10.5, 10.5, [], { hp: 1.3 });
+          B.ring(4.5, 4.5, 12.5, 12.5, [[4.5, 8.5], [12.5, 8.5]], { hp: 1.2 });
+          B.ring(2.5, 2.5, 14.5, 14.5, [[8.5, 2.5], [8.5, 14.5]]);
+          B.add('MORTAR', 5.5, 5.5, { hp: 1.3 }); B.add('MORTAR', 11.5, 11.5, { hp: 1.3 }); B.add('MORTAR', 11.5, 5.5, { hp: 1.3 }); B.add('MORTAR', 5.5, 11.5, { hp: 1.3 });
+          B.add('RAIL', 8.5, 5.5, { hp: 1.3 }); B.add('RAIL', 8.5, 11.5, { hp: 1.3 }); B.add('SAM', 5.5, 8.5); B.add('SAM', 11.5, 8.5);
+          B.add('TURRET', 3.5, 3.5); B.add('TURRET', 13.5, 13.5); B.add('TURRET', 13.5, 3.5); B.add('TURRET', 3.5, 13.5);
+          B.add('TANK', 1.3, 8.5, { name: 'Tanque de Extração de Almas' }); B.add('TANK', 15.7, 8.5, { name: 'Tanque de Extração de Almas' });
+          B.add('SERVER', 1.4, 1.4, { name: 'Arquivo de Ignição' }); B.add('RIG', 15.6, 15.6); B.add('RECYCLER', 15.6, 1.4); B.add('LAB', 1.4, 15.6, { name: 'Coro de Engrenagens' });
+        } }
+    ];
+    const CAMP = { pending: null, active: null, kit: null, sel: 0, radio: null, ri: 0, typeT: null, portraits: {} };
+    function campState() {
+      if (!state.campaign || typeof state.campaign !== 'object') state.campaign = {};
+      const c = state.campaign; c.stars = c.stars || {}; c.claimed = c.claimed || {}; c.perks = c.perks || {}; c.runs = c.runs || 0;
+      return c;
+    }
+    const campStage = id => CAMP_STAGES.find(s => s.id === id);
+    const campUnlocked = id => id === 1 || (campState().stars[id - 1] || 0) > 0;
+    const campTotalStars = () => CAMP_STAGES.reduce((s, st) => s + (campState().stars[st.id] || 0), 0);
+    function nmCampKitHas(id) { return !!(CAMP.kit && CAMP.kit[id] > 0); }
+    const campFmt = v => v >= 1000 ? (v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + 'K' : String(v);
+    function campRewardChips(r, done) {
+      const it = [['🪙', r.crypto, 'Hash'], ['🧪', r.nutrients, 'Bio'], ['⚛️', r.quantum, 'Quantum'], ['💎', r.nanites, 'Nanites']].filter(x => x[1] > 0);
+      return `<div class="cp-chips ${done ? 'done' : ''}">${it.map(([i, v, l]) => `<span class="cp-chip" title="${l}">${i} ${campFmt(v)}</span>`).join('')}${done ? '<span class="cp-chip ok">✓ coletado</span>' : '<span class="cp-chip first">1º clear</span>'}</div>`;
+    }
+    // retrato: quadro do sprite 2.5D do herói (cai para o emblema se o atlas não estiver pronto)
+    function campPortrait(who) {
+      const c = CAMP_CAST[who]; if (!c) return '';
+      if (CAMP.portraits[who]) return `<img class="cp-face" src="${CAMP.portraits[who]}" alt="">`;
+      if (c.unit && typeof nmsOK === 'function' && nmsOK()) {
+        try {
+          const S = 288, cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d');
+          const real = ctx;
+          try { ctx = g; g.setTransform(1, 0, 0, 1, 0, 0); drawUnitSprite({ type: c.unit, domain: 'GROUND', gx: 0, gy: 0, level: 5 }, S / 2, S * 0.86, 6.2, 1, null); } finally { ctx = real; }
+          const px = g.getImageData(0, 0, S, S).data; let x0 = S, y0 = S, x1 = -1, y1 = -1;
+          for (let y = 0; y < S; y += 2) for (let x = 0; x < S; x += 2) if (px[(y * S + x) * 4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+          if (x1 > x0 + 8 && y1 > y0 + 8) {
+            const bh = (y1 - y0) * 0.72, side = Math.max(x1 - x0, bh) * 1.08, cx = (x0 + x1) / 2;
+            const out = document.createElement('canvas'); out.width = out.height = 128;
+            out.getContext('2d').drawImage(cv, cx - side / 2, y0 - side * 0.06, side, side, 0, 0, 128, 128);
+            CAMP.portraits[who] = out.toDataURL('image/png'); return `<img class="cp-face" src="${CAMP.portraits[who]}" alt="">`;
+          }
+        } catch (e) { }
+      }
+      return `<span class="cp-emblem">${c.icon}</span>`;
+    }
+    // ---------- mapa vertical de descida ----------
+    function campRenderMap() {
+      const body = document.getElementById('bhBody'); if (!body) return;
+      const cs = campState(), nL = getNexusLevel(), tot = campTotalStars();
+      const frontier = (CAMP_STAGES.find(st => campUnlocked(st.id) && !(cs.stars[st.id] > 0)) || CAMP_STAGES[CAMP_STAGES.length - 1]).id, selId = CAMP.sel || frontier;
+      let html = `<div class="cp-head"><div><b>📖 O ABISMO DE KÁRMENOR</b><small>Desça os 4 atos do abismo com a trupe. Sem custo de busca, sem troféus e o seu escudo fica intacto.</small></div><div class="cp-tot">⭐ ${tot}/36</div></div>
+        <div class="cp-map">`;
+      CAMP_ACTS.forEach((a, ai) => {
+        const sts = CAMP_STAGES.filter(s => s.act === ai), open = campUnlocked(sts[0].id);
+        html += `<div class="cp-act ${open ? '' : 'locked'}" style="--ac:${a.color}"><div class="cp-act-h"><span class="cp-act-n">ATO ${a.n}</span><div><b>${a.title}</b><small>${a.sub} • Núcleo ${a.lv}</small></div></div>`;
+        sts.forEach(st => {
+          const un = campUnlocked(st.id), stars = cs.stars[st.id] || 0, done = !!cs.claimed[st.id], under = nL < st.lvl;
+          html += `<button type="button" class="cp-node ${un ? '' : 'locked'} ${stars ? 'cleared' : ''} ${st.boss ? 'boss' : ''} ${selId === st.id ? 'sel' : ''}" ${un ? `onclick="campOpenRadio(${st.id})"` : 'disabled'}>
+            <span class="cp-num">${st.boss ? '☠' : String(st.id).padStart(2, '0')}</span>
+            <span class="cp-info"><b>${un ? st.name : '??? — selado'}</b>
+              <small>${un ? st.desc : `Conclua a Fase ${String(st.id - 1).padStart(2, '0')} para descer.`}</small>
+              <span class="cp-meta"><span class="cp-rec ${under ? 'warn' : ''}">🏛️ Núcleo rec. Nv.${st.lvl}</span><span class="cp-stars">${'★'.repeat(stars)}<i>${'☆'.repeat(3 - stars)}</i></span>${st.kit ? `<span class="cp-kit">🎒 ${Object.entries(st.kit).map(([k, n]) => `${UAP_CATALOG[k].icon}×${n}`).join(' ')}</span>` : ''}</span>
+              ${un ? campRewardChips(st.reward, done) : ''}${un && st.perkText ? `<span class="cp-perk ${done ? 'done' : ''}">🎁 ${st.perkText}</span>` : ''}
+            </span>
+            <span class="cp-go">${un ? '📡' : '🔒'}</span></button>`;
+        });
+        html += `</div>`;
+      });
+      html += `</div>`;
+      if (cs.perks.salvage) html += `<div class="bh-hist"><b>🔧 DESMANCHE DE UAP ATIVO</b><div>O Brix monta +1 UAP grátis com a sucata de cada invasão (qualquer modo).</div></div>`;
+      body.innerHTML = html;
+      const sel = body.querySelector('.cp-node.sel') || [...body.querySelectorAll('.cp-node:not(.locked)')].pop();
+      if (sel && sel.scrollIntoView) setTimeout(() => { try { sel.scrollIntoView({ block: 'center' }); } catch (e) { } }, 30);
+    }
+    // ---------- transmissão de rádio pré-batalha ----------
+    function campOpenRadio(id) {
+      const st = campStage(id); if (!st || !campUnlocked(id)) return;
+      CAMP.sel = id; CAMP.radio = st; CAMP.ri = 0;
+      const m = document.getElementById('campRadioModal'); m.classList.remove('hidden');
+      try { nmSfx('modalOpen'); } catch (e) { }
+      campRadioStep();
+    }
+    function campRadioStep() {
+      const st = CAMP.radio; if (!st) return;
+      const line = st.radio[CAMP.ri], who = CAMP_CAST[line[0]], last = CAMP.ri >= st.radio.length - 1;
+      const nL = getNexusLevel(), army = Object.values(state.armyRoster || {}).reduce((a, b) => a + b, 0);
+      document.getElementById('crHead').innerHTML = `<span class="k-kicker">TRANSMISSÃO DE RÁDIO • FASE ${String(st.id).padStart(2, '0')} • ATO ${CAMP_ACTS[st.act].n}</span><h2 class="k-title">📡 ${st.name}</h2>`;
+      document.getElementById('crBody').innerHTML = `
+        <div class="cr-cast">${st.radio.map(l => l[0]).filter((v, i, a) => a.indexOf(v) === i).map(k => `<div class="cr-who ${k === line[0] ? 'on' : ''}" style="--wc:${CAMP_CAST[k].color}">${campPortrait(k)}<small>${CAMP_CAST[k].name}</small></div>`).join('')}</div>
+        <div class="cr-line" style="--wc:${who.color}"><div class="cr-face">${campPortrait(line[0])}</div><div class="cr-msg"><b>${who.name} <i>• ${who.role}</i></b><p id="crText"></p></div></div>
+        <div class="cr-prog">${st.radio.map((_, i) => `<i class="${i <= CAMP.ri ? 'on' : ''}"></i>`).join('')}</div>
+        ${last ? `<div class="cr-brief"><div>🎯 <b>Objetivo:</b> ${st.boss ? 'destrua o Reator do Deus-Máquina (Defesa Integrada ativa).' : 'derrube o Núcleo e passe de 50% de destruição.'}</div>
+          <div>🏛️ Núcleo recomendado <b>Nv.${st.lvl}</b>${nL < st.lvl ? ` <span class="warn">— o seu está no Nv.${nL}, vai ser duro!</span>` : ' ✓'}</div>
+          ${st.kit ? `<div>🎒 Kit de missão: ${Object.entries(st.kit).map(([k, n]) => `${UAP_CATALOG[k].icon} ${UAP_CATALOG[k].name} ×${n}`).join(' • ')}</div>` : ''}
+          <div>🛡️ Sem troféus em jogo e o escudo não é afetado. ${army ? `Tropas prontas: ${army}.` : '<span class="warn">Treine tropas antes de descer!</span>'}</div>
+          ${campState().claimed[st.id] ? '<div>♻️ Replay: saque normal reduzido pela metade (recompensa de 1º clear já coletada).</div>' : ''}</div>` : ''}
+        <div class="cr-btns">
+          <button type="button" class="nx-go ghost" onclick="campRadioClose()">✕ Encerrar</button>
+          ${last ? '' : '<button type="button" class="nx-go ghost" onclick="campRadioSkip()">⏭ Pular</button>'}
+          ${last ? `<button type="button" class="nx-go bh-go" onclick="campLaunch(${st.id})">⚔️ INICIAR MISSÃO</button>` : '<button type="button" class="nx-go" onclick="campRadioNext()">▶ Próximo</button>'}
+        </div>`;
+      // efeito de máquina de escrever
+      const el = document.getElementById('crText'), txt = line[1]; let i = 0; clearInterval(CAMP.typeT);
+      try { nmSfx('radio', 60); } catch (e) { }
+      const step = () => { i = Math.min(txt.length, i + 2); if (el) el.textContent = txt.slice(0, i); if (i >= txt.length) clearInterval(CAMP.typeT); };
+      CAMP.typeT = setInterval(step, 18); step();
+      el && el.parentElement.addEventListener('click', () => { clearInterval(CAMP.typeT); el.textContent = txt; });
+    }
+    function campRadioNext() { if (!CAMP.radio) return; CAMP.ri = Math.min(CAMP.radio.radio.length - 1, CAMP.ri + 1); try { nmSfx('click'); } catch (e) { } campRadioStep(); }
+    function campRadioSkip() { if (!CAMP.radio) return; CAMP.ri = CAMP.radio.radio.length - 1; campRadioStep(); }
+    function campRadioClose() { clearInterval(CAMP.typeT); CAMP.radio = null; document.getElementById('campRadioModal').classList.add('hidden'); }
+    function campLaunch(id) {
+      const st = campStage(id); if (!st || !campUnlocked(id)) return;
+      const army = Object.values(state.armyRoster || {}).reduce((a, b) => a + b, 0);
+      if (!army) { showToast('Treine tropas nas Plataformas de Mobilização antes de descer ao abismo!', '#f97316'); campRadioClose(); closeModal('battleHubModal'); openArmyModal(); return; }
+      campRadioClose(); closeModal('battleHubModal');
+      if (typeof PVP !== 'undefined') PVP.pending = null;
+      CAMP.pending = st;
+      startTacticalRaid();
+      if (CAMP.pending) CAMP.pending = null;
+    }
+    // ---------- integração com a invasão ----------
+    { const _s = startTacticalRaid; startTacticalRaid = function () {
+        const st = CAMP.pending; CAMP.pending = null; CAMP.active = null; CAMP.kit = null;
+        const r = _s.apply(this, arguments);
+        if (gameMode !== 'RAID') return r;
+        const cs = campState();
+        if (st) {
+          CAMP.active = st;
+          state.buildings = campLayout(st.lvl, st.build);
+          GRID_SIZE = RAID_GRID;
+          try { ensureWorldForGrid(true); } catch (e) { }
+          initialEnemyHP = state.buildings.filter(b => b.category !== 'WALL').reduce((s, b) => s + b.maxHp, 0);
+          raidTimeRemaining = st.time || 180;
+          try { if (typeof buildWallIndex === 'function') buildWallIndex(); } catch (e) { }
+          try { camHome = null; camAnchor = null; } catch (e) { }
+          centerCamera();
+          CAMP.kit = Object.assign({}, st.kit || {});
+          const hb = document.getElementById('helperBanner');
+          if (hb) hb.innerHTML = `<span class="text-amber-300 font-bold">📖 CAMPANHA • FASE ${String(st.id).padStart(2, '0')}</span> • ${st.name} • ${st.boss ? '<span class="text-rose-400 font-bold">CHEFE FINAL</span>' : 'sem troféus em jogo'}${st.kit ? ' • 🎒 kit de UAP no painel' : ''}`;
+          showToast(`📖 Fase ${String(st.id).padStart(2, '0')}: ${st.name}`, '#fbbf24');
+        }
+        // Desmanche de UAP (perk da Fase 04): +1 carga grátis em toda invasão
+        if (cs.perks.salvage) {
+          const k = UAP_ORDER[(cs.runs || 0) % UAP_ORDER.length];
+          CAMP.kit = CAMP.kit || {}; CAMP.kit[k] = (CAMP.kit[k] || 0) + 1; cs.runs = (cs.runs || 0) + 1;
+          setTimeout(() => showToast(`🔧 Desmanche do Brix: +1 ${UAP_CATALOG[k].icon} ${UAP_CATALOG[k].name} grátis nesta invasão`, '#fb923c'), st ? 1600 : 400);
+        }
+        if (CAMP.kit) { for (const [k, n] of Object.entries(CAMP.kit)) raidUaps[k] = (raidUaps[k] || 0) + n; }
+        try { renderRaidDock(); updateRaidStats(); } catch (e) { }
+        return r;
+      }; }
+    { const _c = consumeUap; consumeUap = function (id) {
+        if (CAMP.kit && CAMP.kit[id] > 0 && (raidUaps[id] || 0) > 0) { CAMP.kit[id]--; raidUaps[id]--; renderRaidDock(); return; }
+        return _c.apply(this, arguments);
+      }; }
+    { const _o = onRaidFinished; onRaidFinished = function (pct, stars) {
+        const st = CAMP.active; if (!st) return _o.apply(this, arguments);
+        // campanha: estatísticas e bônus diário contam; troféus, escudo e evento ficam intactos
+        ensureMetaState();
+        state.stats.raids++; if (stars > 0) state.stats.wins++; if (stars === 3) state.stats.threeStars++;
+        if (state.daily && !state.daily.claimed) {
+          state.daily.stars = Math.min(5, state.daily.stars + stars);
+          if (state.daily.stars >= 5) {
+            state.daily.claimed = true; const caps = getStorageCaps();
+            state.resources.crypto = Math.min(caps.cryptoMax, state.resources.crypto + 500); state.resources.nutrients = Math.min(caps.nutrientMax, state.resources.nutrients + 500);
+            state.resources.nanites += 25; grantXP(30);
+            setTimeout(() => showToast('Bônus diário ★★★★★: +500 Hash, +500 Bio, +25 💎', '#fbbf24'), 2400);
+          }
+        }
+        pushLog(stars ? 'Kael' : 'Brix', stars ? `Campanha • Fase ${String(st.id).padStart(2, '0')} (${st.name}): ${stars}★ (${pct}%).` : `Recuamos da Fase ${String(st.id).padStart(2, '0')} com ${pct}%. O abismo espera.`);
+      }; }
+    { const _f = finishTacticalRaid; finishTacticalRaid = function (pct, stars) {
+        const st = CAMP.active, ended = raidEnded;
+        const ex = document.getElementById('campSummaryExtra'); if (ex && !ended) ex.innerHTML = '';
+        if (!st || ended) { const r0 = _f.apply(this, arguments); if (!ended) { CAMP.kit = null; } return r0; }
+        const cs = campState(), replay = !!cs.claimed[st.id], before = Object.assign({}, state.resources);
+        const r = _f.apply(this, arguments);
+        CAMP.active = null; CAMP.kit = null;
+        const R = state.resources, keys = [['crypto', 'summaryLootCrypto', 'Hash Credits'], ['nutrients', 'summaryLootNutrient', 'Nutrientes Básicos'], ['quantum', 'summaryLootQuantum', 'Quantum Core'], ['nanites', 'summaryLootNanites', 'Nanites']];
+        if (replay) {                                             // replay: metade do saque normal e sem Nanites
+          for (const [k] of keys) { const d = (R[k] || 0) - (before[k] || 0); if (d > 0) R[k] -= k === 'nanites' ? d : Math.round(d * 0.5); }
+        }
+        for (const [k, id, l] of keys) { const el = document.getElementById(id); if (el) el.innerText = `+${Math.max(0, Math.round((R[k] || 0) - (before[k] || 0))).toLocaleString('pt-BR')} ${l}`; }
+        const prev = cs.stars[st.id] || 0; cs.stars[st.id] = Math.max(prev, stars);
+        const lines = [];
+        if (stars > 0 && !cs.claimed[st.id]) {
+          cs.claimed[st.id] = Date.now();
+          const caps = getStorageCaps(), w = st.reward;
+          R.crypto = Math.min(caps.cryptoMax, R.crypto + w.crypto); R.nutrients = Math.min(caps.nutrientMax, R.nutrients + w.nutrients);
+          R.quantum = Math.min(caps.quantumMax, R.quantum + w.quantum); R.nanites += w.nanites; grantXP(20 + st.id * 6);
+          lines.push(`🎁 <b>Recompensa de 1º clear:</b> +${w.crypto.toLocaleString('pt-BR')} Hash • +${w.nutrients.toLocaleString('pt-BR')} Bio • +${w.quantum.toLocaleString('pt-BR')} Quantum • +${w.nanites} 💎`);
+          if (st.perk) { cs.perks[st.perk] = true; }
+          if (st.perkText) lines.push(`✨ ${st.perkText}`);
+          const nx = campStage(st.id + 1);
+          if (nx) lines.push(`🔓 Fase ${String(nx.id).padStart(2, '0')} liberada: ${nx.name}`);
+          else lines.push('👑 <b>CAMPANHA CONCLUÍDA!</b> A Ignição foi apagada. Kármenor respira.');
+        } else if (stars > prev) lines.push(`⭐ Novo recorde na fase: ${stars}★`);
+        if (stars === 0) lines.push('📡 Valeria: "Recue, reagrupe e volte. A fase continua aberta."');
+        const title = document.getElementById('summaryTitle');
+        if (title) title.innerText = stars > 0 ? `FASE ${String(st.id).padStart(2, '0')} CONCLUÍDA!` : `FASE ${String(st.id).padStart(2, '0')} — RECUADA`;
+        let box = document.getElementById('campSummaryExtra');
+        if (!box) { const anchor = document.getElementById('summaryDestruction'); if (anchor) { box = document.createElement('div'); box.id = 'campSummaryExtra'; box.className = 'cp-sum'; anchor.insertAdjacentElement('afterend', box); } }
+        if (box) box.innerHTML = `<div class="cp-sum-h">📖 ${st.name}</div>${lines.map(l => `<div>${l}</div>`).join('')}`;
+        CAMP.sel = stars > 0 && campStage(st.id + 1) ? st.id + 1 : st.id;
+        saveState(); try { updateAllHUD(); } catch (e) { }
+        return r;
+      }; }
+    { const _sb = switchToBaseMode; switchToBaseMode = function () { CAMP.active = null; CAMP.kit = null; CAMP.pending = null; return _sb.apply(this, arguments); }; }
+    // ---------- Central de Batalha: aba da campanha + Postos da IA ----------
+    bhTab = 'campaign';
+    { const _rbh = renderBattleHub; renderBattleHub = function () {
+        const tab = bhTab;
+        if (tab === 'campaign') { campRenderMap(); }
+        else if (tab === 'ai') { bhTab = 'campaign'; try { _rbh.apply(this, arguments); } finally { bhTab = 'ai'; } }
+        else _rbh.apply(this, arguments);
+        const tabs = document.getElementById('bhTabs');
+        if (tabs) tabs.innerHTML = [['campaign', '📖 CAMPANHA: O ABISMO DE KÁRMENOR'], ['arena', '🌐 Arena Online'], ['friend', '🤝 Desafio de Amigo'], ['ai', '🤖 Postos da IA']]
+          .map(([t, l]) => `<button type="button" class="tab-btn ${t === 'campaign' ? 'cp-tab' : ''} ${bhTab === t ? 'is-on' : ''}" onclick="bhTab='${t}';renderBattleHub()">${l}</button>`).join('');
+      }; }
+    // som de rádio (estática + bipe)
+    try { if (typeof SFX !== 'undefined' && !SFX.radio) SFX.radio = () => { noise({ dur: 0.16, v: 0.035, filter: 'bandpass', ff: 1800, ff2: 900, q: 2 }); tone({ duty: 0.125, f: 1320, dur: 0.05, v: 0.03 }); }; } catch (e) { }
 
     function loop(now) {
       requestAnimationFrame(loop);
