@@ -12,6 +12,10 @@ on:
 permissions:
   contents: write
 
+env:
+  # impressão digital pública da chave oficial (é ela que os apps já instalados reconhecem)
+  EXPECTED_SHA256: 80:3F:47:7A:2C:E3:A8:A2:11:8A:D4:69:54:90:61:4E:E1:8C:EB:24:48:F4:6C:3F:AF:CE:F6:07:3B:AE:6D:6C
+
 concurrency:
   group: android-${{ github.ref }}
   cancel-in-progress: true
@@ -41,38 +45,55 @@ jobs:
       - name: Cache do Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      # A chave de assinatura NUNCA vai para o repositório: ela vem dos Secrets do GitHub.
-      # Sem os secrets, a Release leva só o conteúdo do jogo (que atualiza os apps 1.1.0+ normalmente).
+      # A chave de assinatura NUNCA vai para o repositório: o arquivo .jks vem do Secret ANDROID_KEYSTORE_BASE64
+      # e a senha do Secret ANDROID_KEYSTORE_PASSWORD (a mesma senha vale para o arquivo e para a chave "necromaquina").
+      # Sem a chave, a Release leva só o conteúdo do jogo (que atualiza os apps 1.1.0+ normalmente).
       - name: Chave de assinatura (Secrets)
+        id: key
         env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > necromaquina-release.jks
-            {
-              echo "storeFile=necromaquina-release.jks"
-              echo "storePassword=$KEYSTORE_PASSWORD"
-              echo "keyAlias=${KEY_ALIAS:-necromaquina}"
-              echo "keyPassword=${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
-            } > keystore.properties
-            echo "::notice::APK assinado com a chave oficial do Necromáquina."
-          else
-            echo "::warning::Secrets da chave não configurados — publicando só o conteúdo do jogo (sem APK)."
+          B64="${ANDROID_KEYSTORE_BASE64:-$KEYSTORE_BASE64}"
+          if [ -z "$ANDROID_KEYSTORE_PASSWORD" ]; then
+            echo "::warning::Secret ANDROID_KEYSTORE_PASSWORD ausente — publicando só o conteúdo do jogo (sem APK)."; echo "signed=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
+          if [ -z "$B64" ]; then
+            echo "::warning::Secret ANDROID_KEYSTORE_BASE64 ausente (o arquivo .jks em base64). A senha está configurada, mas sem o arquivo da chave não há APK assinado."; echo "signed=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          echo "$B64" | tr -d ' \r\n' | base64 -d > necromaquina-release.jks
+          if ! keytool -list -keystore necromaquina-release.jks -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias necromaquina > /dev/null 2>&1; then
+            echo "::error::ANDROID_KEYSTORE_PASSWORD não abre a chave necromaquina-release.jks (senha errada ou arquivo corrompido)."; exit 1
+          fi
+          FP=$(keytool -list -v -keystore necromaquina-release.jks -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias necromaquina | grep 'SHA256:' | head -1 | sed 's/.*SHA256: //')
+          if [ "$FP" != "$EXPECTED_SHA256" ]; then echo "::error::A chave do Secret não é a chave oficial do Necromáquina ($FP). Um APK com outra chave não instala por cima do app dos jogadores."; exit 1; fi
+          echo "::notice::Chave oficial do Necromáquina verificada ($FP)."
+          echo "signed=true" >> "$GITHUB_OUTPUT"
 
       - name: Compilar APK + AAB + pacote de atualização
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEYSTORE_FILE: necromaquina-release.jks
         run: |
           chmod +x gradlew
-          if [ -f keystore.properties ]; then
+          if [ "${{ steps.key.outputs.signed }}" = "true" ]; then
             ./gradlew --no-daemon assembleRelease bundleRelease packageWebUpdate
           else
             # sem a chave oficial: publica só o conteúdo do jogo (www-bundle.zip + update.json).
             # Um APK com outra assinatura não instalaria por cima do app dos jogadores.
             ./gradlew --no-daemon packageWebUpdate
           fi
+
+      - name: Verificar assinatura (APK + AAB)
+        if: steps.key.outputs.signed == 'true'
+        run: |
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --verbose --print-certs app/build/outputs/apk/release/app-release.apk | tee /tmp/sig.txt
+          grep -qi "SHA-256 digest: $(echo "$EXPECTED_SHA256" | tr -d ':' | tr 'A-F' 'a-f')" /tmp/sig.txt || { echo "::error::APK assinado com uma chave inesperada."; exit 1; }
+          jarsigner -verify app/build/outputs/bundle/release/app-release.aab | tail -1
+          echo "::notice::APK e AAB assinados e verificados com a chave oficial."
+          rm -f necromaquina-release.jks
 
       - name: Organizar arquivos
         run: |

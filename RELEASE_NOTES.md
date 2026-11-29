@@ -1,20 +1,29 @@
-## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.3.0
+## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.4.0
 
-### 📖 Campanha: O Abismo de Kármenor
-- Nova aba na Central de Batalha (botão BATALHA), ao lado da Arena e do Desafio de Amigo.
-- Mapa vertical de descida com **4 atos e 12 fases artesanais** (Núcleo recomendado 1–2, 3–4, 5–7 e 8–10).
-- Antes de cada fase, uma **Transmissão de Rádio** com retratos e falas de Kael, Valeria, Brix e Lyr.
-- Cada fase mostra ★★★, o Núcleo recomendado e a **recompensa única do 1º clear** (Hash, Nutrientes, Quantum e Nanites).
-- Sem custo de busca, **sem troféus em jogo** e o escudo da sua base não é afetado.
-- Fase 04: o Brix volta para a oficina e libera o **Desmanche de UAP** (+1 UAP grátis em toda invasão).
-- Fase 05 e Fase 09 vêm com kit de UAPs emprestado (Escadas + P.E.M. / Gás Fortificante + Adrenalina).
-- Fase 06: resgate de Lyr. Fase 12: chefe final, o **Reator do Deus-Máquina** com Defesa Integrada.
+### ⚔️ Batalhar Online (ranqueado)
+- Radar **Procurando Oponente…**: colônias online e offline com ±150 🏆 e **sem Escudo Planetário**. Tem **⏭ Próximo Alvo** (taxa em Hash) e **✕ Cancelar Busca**.
+- **Só o Batalhar Online vale troféus** (Voltagem de Honra). A Campanha e os Postos da IA dão recursos e XP.
+- **🔴 Alerta de Invasão:** quem estiver online quando atacarem a própria base recebe o alerta e pode **👁️ ver o ataque ao vivo** até o relatório final.
+- Troféus e escudos calculados no servidor (rode de novo o `supabase/schema.sql` — veja `docs/MULTIJOGADOR.md`).
 
-### ⚡ Desempenho em celulares de entrada (2–3 GB de RAM)
-- Partículas, projéteis e textos reaproveitados (sem criar listas novas a cada quadro), com teto de 40 / 120 / 250 partículas por preset.
-- IA das tropas replaneja rotas em lotes de 10 Hz, com cache tipado das muralhas.
-- O que está fora da tela não é desenhado; o chão e o cenário distante ficam pré-desenhados numa textura única.
-- `shadowBlur` desligado nos presets Desempenho e Equilibrado (os brilhos usam sprites pré-assados).
-- **🔥 Modo Turbo Leve**: abaixo de 24 FPS por 3 segundos, o jogo passa sozinho para 60% de resolução, 30 FPS, sem fauna e sem fumaça. Aviso com botão Reverter e opção em Perfil › ⚙️ Configurações.
+### 🧱 Muros em sequência
+- Depois de **Evoluir N Muros** (ou finalizar com Nanites), os mesmos muros continuam selecionados e o painel já mostra **Nv. X → Nv. X+1**, o custo e o ganho de HP.
 
-**Quem já tem o app 1.1.0 ou 1.2.0:** a atualização chega sozinha ao abrir o jogo ("Reiniciar agora?"). O progresso continua.
+### ✥ Mover estruturas
+- **Arrastar:** toque numa estrutura já selecionada (ou segure 180 ms em qualquer uma) e arraste. A planta fica ciano quando o lugar é válido e vermelha quando há colisão, e a câmera anda sozinha nas bordas.
+- **Tocar e tocar:** botão **✥ Mover** no painel da estrutura e depois toque no destino.
+
+### 📦 Centro de Edição de Layouts
+- 3 slots (*Colônia Principal*, *Defesa de Rank*, *Cofre de Recursos*) com miniatura e status **Ativo / Salvo / Rascunho Incompleto**.
+- No editor:
+  - inventário lateral com contadores;
+  - **📦 Recolher Tudo** e **⬇️ Recolher** (estrutura ou fileira inteira de muros);
+  - arrastar itens do inventário para o mapa;
+  - pintura de fileiras de muros arrastando no mapa.
+- **⏸️ Continuar Edição Mais Tarde** guarda rascunhos. **💾 Salvar Layout** libera quando o inventário zera. **✓ Colocar em Uso** vale para a colônia e para as defesas online.
+
+### 🔐 APK assinado no GitHub Actions
+- A Release recebe `.apk` e `.aab` assinados com a chave oficial: a senha vem do Secret `ANDROID_KEYSTORE_PASSWORD` e o arquivo da chave do Secret `ANDROID_KEYSTORE_BASE64`.
+- O CI confere a impressão digital da chave antes de publicar.
+
+**Quem já tem o app 1.1.0+:** a atualização do jogo chega sozinha ("Reiniciar agora?"). Com a chave configurada no CI, o app também oferece o APK 1.4.0, que instala por cima sem perder o progresso.

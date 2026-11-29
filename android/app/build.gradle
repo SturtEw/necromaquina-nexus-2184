@@ -23,8 +23,14 @@ def keystoreProps = new Properties()
 if (keystorePropsFile.exists()) {
     keystorePropsFile.withInputStream { keystoreProps.load(it) }
 }
-def hasReleaseKey = keystorePropsFile.exists() && rootProject.file(keystoreProps['storeFile'] ?: 'missing.jks').exists()
-
+// CI (GitHub Actions): a senha vem do Secret ANDROID_KEYSTORE_PASSWORD (mesma senha para o arquivo e para a chave).
+// Local (Android Studio / GERAR-APK.bat): continua lendo keystore.properties.
+def envPass = System.getenv('ANDROID_KEYSTORE_PASSWORD') ?: ''
+def nmStoreFile = rootProject.file(System.getenv('ANDROID_KEYSTORE_FILE') ?: (keystoreProps['storeFile'] ?: 'necromaquina-release.jks'))
+def nmStorePass = envPass ?: (keystoreProps['storePassword'] ?: '')
+def nmKeyPass = envPass ?: (keystoreProps['keyPassword'] ?: nmStorePass)
+def nmKeyAlias = System.getenv('ANDROID_KEY_ALIAS') ?: (keystoreProps['keyAlias'] ?: 'necromaquina')
+def hasReleaseKey = nmStoreFile.exists() && nmStorePass
 android {
     namespace 'com.sturtew.necromaquina'
     compileSdk 34
@@ -45,10 +51,10 @@ android {
     signingConfigs {
         release {
             if (hasReleaseKey) {
-                storeFile rootProject.file(keystoreProps['storeFile'])
-                storePassword keystoreProps['storePassword']
-                keyAlias keystoreProps['keyAlias']
-                keyPassword keystoreProps['keyPassword']
+                storeFile nmStoreFile
+                storePassword nmStorePass
+                keyAlias nmKeyAlias
+                keyPassword nmKeyPass
             }
         }
     }

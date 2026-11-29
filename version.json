@@ -1,12 +1,13 @@
 {
-  "version": "1.3.0",
+  "version": "1.4.0",
   "minClientVersion": "1.0.0",
   "patchNotesPT": [
-    "📖 Nova Campanha: O Abismo de Kármenor — 4 atos e 12 fases com transmissões de rádio de Kael, Valeria, Brix e Lyr.",
-    "Cada fase tem ★★★, Núcleo recomendado e recompensa única no 1º clear. Sem troféus em jogo e o escudo fica intacto.",
-    "Fase 04 libera o Desmanche de UAP do Brix; Fase 06 resgata Lyr; Fase 12 é o chefe final: o Reator do Deus-Máquina.",
-    "Otimização para celulares de entrada: partículas com teto, IA em lotes, cenário pré-desenhado e menos trabalho por quadro.",
-    "🔥 Modo Turbo Leve automático: se o aparelho cair abaixo de 24 FPS por 3s, o jogo alivia os gráficos sozinho (dá para reverter)."
+    "⚔️ Batalhar Online ranqueado: radar de busca (±150 🏆, só bases sem escudo), Próximo Alvo e Cancelar Busca.",
+    "🏆 Agora só o Batalhar Online vale troféus. Campanha e Postos da IA dão recursos e XP.",
+    "🔴 Alerta de Invasão: se atacarem sua base com você online, dá para assistir ao ataque AO VIVO.",
+    "🧱 Muros: a seleção continua depois de evoluir, para encadear vários níveis seguidos.",
+    "✥ Mover estruturas: arraste (segurar 180 ms ou tocar na selecionada) ou use o botão Mover e toque no destino.",
+    "📦 Centro de Edição de Layouts com 3 slots: inventário lateral, Recolher Tudo, fileira de muros, rascunhos e Colocar em Uso."
   ],
   "balanceOverridesUrl": "https://raw.githubusercontent.com/SturtEw/necromaquina-nexus-2184/main/patches/balance_v1.json",
   "maintenanceMode": false,

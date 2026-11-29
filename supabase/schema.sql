@@ -60,3 +60,118 @@ begin
 end $$;
 drop trigger if exists battles_rl on public.battles;
 create trigger battles_rl before insert on public.battles for each row execute function public.battles_rate_limit();
+
+-- =====================================================================
+-- v2 (1.4.0) — BATALHAR ONLINE ranqueado + ALERTA e ESPECTADOR AO VIVO
+-- Pode rodar de novo sem problema (tudo é idempotente).
+-- Troféus, escudo e trava de ataque ficam no servidor (o cliente não altera direto).
+-- =====================================================================
+alter table public.bases   add column if not exists shield_until       timestamptz not null default now();
+alter table public.bases   add column if not exists last_seen          timestamptz not null default now();
+alter table public.bases   add column if not exists under_attack_until timestamptz;
+alter table public.battles add column if not exists status        text not null default 'done' check (status in ('live', 'done'));
+alter table public.battles add column if not exists defender_name text;
+alter table public.battles add column if not exists layout        jsonb;
+alter table public.battles add column if not exists live          jsonb check (live is null or pg_column_size(live) < 16000);
+alter table public.battles add column if not exists live_seq      int not null default 0;
+alter table public.battles add column if not exists updated_at    timestamptz not null default now();
+create index if not exists bases_rank_idx    on public.bases (trophies, shield_until);
+create index if not exists battles_live_idx  on public.battles (defender, status, updated_at desc);
+
+-- o cliente não escreve mais troféus/escudo direto: só pelas funções abaixo
+revoke update (trophies, shield_until, under_attack_until) on public.bases from authenticated;
+-- o atacante só atualiza o quadro ao vivo da própria batalha em andamento
+drop policy if exists "battles_update_live" on public.battles;
+create policy "battles_update_live" on public.battles for update to authenticated using (attacker = auth.uid() and status = 'live') with check (attacker = auth.uid() and status = 'live');
+revoke update on public.battles from authenticated;
+grant update (live, live_seq, updated_at) on public.battles to authenticated;
+
+-- publica a base (layout) preservando troféus; o escudo comprado no jogo sobe até 7 dias
+create or replace function public.nx_publish(p_callsign text, p_core int, p_layout jsonb, p_shield timestamptz, p_trophies int)
+returns json language plpgsql security definer set search_path = public as $$
+declare r public.bases;
+begin
+  if auth.uid() is null then raise exception 'login'; end if;
+  insert into public.bases (owner, callsign, core_level, trophies, layout, shield_until, last_seen)
+  values (auth.uid(), left(p_callsign, 16), greatest(1, least(10, p_core)), greatest(0, least(coalesce(p_trophies, 0), 400)), p_layout,
+          least(coalesce(p_shield, now()), now() + interval '7 days'), now())
+  on conflict (owner) do update set callsign = excluded.callsign, core_level = excluded.core_level, layout = excluded.layout, last_seen = now(),
+          shield_until = greatest(public.bases.shield_until, least(coalesce(p_shield, now()), now() + interval '7 days'))
+  returning * into r;
+  return json_build_object('trophies', r.trophies, 'shield_until', r.shield_until);
+end $$;
+
+-- presença (a cada ~6 s): marca online e devolve um ataque AO VIVO contra a minha base, se houver
+create or replace function public.nx_presence()
+returns json language plpgsql security definer set search_path = public as $$
+declare b record; me public.bases;
+begin
+  update public.bases set last_seen = now() where owner = auth.uid() returning * into me;
+  select id, attacker_name, created_at into b from public.battles
+   where defender = auth.uid() and status = 'live' and updated_at > now() - interval '20 seconds' order by id desc limit 1;
+  return json_build_object('trophies', me.trophies, 'shield_until', me.shield_until,
+    'live', case when b.id is null then null else json_build_object('id', b.id, 'attacker_name', b.attacker_name, 'created_at', b.created_at) end);
+end $$;
+
+-- busca: ±p_range troféus, sem escudo, sem ataque em andamento; p_skip = alvos já pulados
+create or replace function public.nx_find_opponent(p_range int default 150, p_skip uuid[] default '{}')
+returns json language plpgsql security definer set search_path = public as $$
+declare me public.bases; o public.bases;
+begin
+  select * into me from public.bases where owner = auth.uid();
+  if me.owner is null then raise exception 'Publique sua base antes de batalhar.'; end if;
+  select * into o from public.bases
+   where owner <> auth.uid() and not (owner = any(coalesce(p_skip, '{}')))
+     and shield_until <= now() and (under_attack_until is null or under_attack_until < now())
+     and abs(trophies - me.trophies) <= greatest(50, least(p_range, 1000))
+   order by random() limit 1;
+  if o.owner is null then return null; end if;
+  return json_build_object('owner', o.owner, 'callsign', o.callsign, 'core_level', o.core_level, 'trophies', o.trophies, 'layout', o.layout,
+                           'online', o.last_seen > now() - interval '30 seconds');
+end $$;
+
+-- início: trava a base do defensor por 4 min e abre a batalha AO VIVO
+create or replace function public.nx_start_battle(p_defender uuid, p_name text)
+returns json language plpgsql security definer set search_path = public as $$
+declare o public.bases; bid bigint;
+begin
+  if auth.uid() is null or p_defender = auth.uid() then raise exception 'alvo inválido'; end if;
+  if (select count(*) from public.battles where attacker = auth.uid() and created_at > now() - interval '1 hour') >= 30 then raise exception 'Muitos ataques em pouco tempo. Aguarde um pouco.'; end if;
+  select * into o from public.bases where owner = p_defender for update;
+  if o.owner is null or o.shield_until > now() or (o.under_attack_until is not null and o.under_attack_until > now()) then raise exception 'Alvo indisponível (escudo ou já sob ataque).'; end if;
+  update public.bases set under_attack_until = now() + interval '4 minutes' where owner = p_defender;
+  update public.bases set shield_until = least(shield_until, now()) where owner = auth.uid();   -- atacar derruba o próprio escudo
+  insert into public.battles (attacker, attacker_name, defender, defender_name, stars, destruction, trophies_delta, status, layout)
+  values (auth.uid(), left(p_name, 16), p_defender, o.callsign, 0, 0, 0, 'live', o.layout) returning id into bid;
+  return json_build_object('id', bid, 'online', o.last_seen > now() - interval '30 seconds');
+end $$;
+
+-- fim: troféus calculados no servidor + escudo do defensor
+create or replace function public.nx_finish_battle(p_id bigint, p_stars int, p_destruction int)
+returns json language plpgsql security definer set search_path = public as $$
+declare bt public.battles; a public.bases; d public.bases; delta int; dd int;
+begin
+  select * into bt from public.battles where id = p_id and attacker = auth.uid() and status = 'live' for update;
+  if bt.id is null then raise exception 'batalha não encontrada'; end if;
+  select * into a from public.bases where owner = bt.attacker;
+  select * into d from public.bases where owner = bt.defender;
+  p_stars := greatest(0, least(3, p_stars)); p_destruction := greatest(0, least(100, p_destruction));
+  if p_stars > 0 then delta := least(40, greatest(6, 8 * p_stars + (d.trophies - a.trophies) / 15));
+  else delta := -least(20, greatest(6, 10 + (a.trophies - d.trophies) / 20)); end if;
+  dd := case when p_stars > 0 then -least(delta, d.trophies) else least(12, -delta) end;
+  update public.bases set trophies = greatest(0, trophies + delta) where owner = bt.attacker;
+  update public.bases set trophies = greatest(0, trophies + dd), under_attack_until = null,
+         shield_until = case when p_stars = 3 or p_destruction >= 90 then now() + interval '8 hours'
+                             when p_stars >= 1 then now() + interval '4 hours' else shield_until end
+   where owner = bt.defender;
+  update public.battles set status = 'done', stars = p_stars, destruction = p_destruction, trophies_delta = greatest(-50, least(50, delta)), updated_at = now() where id = p_id;
+  return json_build_object('delta', delta, 'trophies', greatest(0, a.trophies + delta), 'defender_delta', dd);
+end $$;
+
+-- batalhas abandonadas (app fechado no meio): fecham sozinhas na próxima busca
+create or replace function public.nx_gc() returns void language sql security definer set search_path = public as $$
+  update public.battles set status = 'done' where status = 'live' and updated_at < now() - interval '2 minutes';
+$$;
+
+grant execute on function public.nx_publish(text, int, jsonb, timestamptz, int), public.nx_presence(), public.nx_find_opponent(int, uuid[]),
+  public.nx_start_battle(uuid, text), public.nx_finish_battle(bigint, int, int), public.nx_gc() to authenticated;

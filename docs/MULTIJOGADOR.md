@@ -1,30 +1,42 @@
-# Multijogador
+# Multijogador — ⚔️ Batalhar Online (1.4.0)
 
-O jogo tem dois modos multijogador. Os dois ficam no botão **⚔️ BATALHA**, na Central de Batalha.
+O botão **⚔️ BATALHA** abre a Central de Batalha com três abas:
 
-## 1. 🤝 Desafio de Amigo (já funciona, sem servidor)
-- Cada jogador abre *Desafio de Amigo* e toca em **Copiar código**. O código (`NXB1-…`, menos de 1 KB) descreve só a base: posições e níveis das estruturas.
-- Envie o código por WhatsApp, Discord etc. Quem recebe cola o código e toca em **Atacar base**. A batalha acontece contra a base real do amigo.
-- Todo código recebido é validado antes de ser usado: estruturas conhecidas, limites de nível, tamanho e posição, e exatamente um Núcleo.
+| Aba | Troféus | O que é |
+|---|---|---|
+| 📖 Campanha: O Abismo de Kármenor | ❌ | 12 fases PvE com história (recursos, XP e recompensa de 1º clear) |
+| ⚔️ **Batalhar Online** | ✅ **único modo ranqueado** | Partida contra a base real de outro jogador |
+| 🤖 Postos da IA • treino | ❌ | Invasão aleatória contra a IA (recursos e XP) |
 
-## 2. 🌐 Arena Online (precisa de um servidor gratuito no Supabase)
-É multijogador assíncrono, como no Clash of Clans:
-- Ao abrir o jogo, cada jogador publica a própria base.
-- A Arena encontra bases de jogadores reais com Núcleo de nível parecido.
-- Depois do ataque, o defensor vê no registro quem atacou, com estrelas e % de destruição, e ganha ou perde troféus na próxima vez que abrir o jogo.
-- Recursos não são roubados de verdade: o saque vem do servidor do próprio atacante, e ninguém perde a vila.
+O antigo código de amigo (`NXB1-…`) saiu da interface; agora o Batalhar Online encontra o oponente sozinho.
 
-### Como ligar (uma vez, cerca de 10 minutos)
-1. Crie uma conta e um projeto gratuito em **supabase.com** (região *South America (São Paulo)*).
-2. Em **Authentication → Sign In / Providers**, ligue **Allow anonymous sign-ins**. Os jogadores entram sem e-mail nem senha.
-3. Em **SQL Editor → New query**, cole o conteúdo de [`supabase/schema.sql`](../supabase/schema.sql) e clique em **Run**.
-4. Em **Project Settings → API**, copie a **Project URL** e a chave **anon / public**. A anon é pública por design: a segurança vem das regras de RLS do `schema.sql`. **Nunca** use a chave `service_role` no jogo.
-5. No GitHub, edite o `version.json` e adicione:
+## Como funciona uma partida ranqueada
+1. **Batalhar Online** abre o radar *Procurando Oponente…*. Ele busca colônias (online ou offline) com **±150 troféus** e **sem Escudo Planetário**. Se não houver ninguém, a faixa dobra automaticamente (até ±1000).
+2. **⏭ Próximo Alvo** troca o oponente por uma taxa pequena de Hash Credits (25 + 25 × nível do Núcleo). **✕ Cancelar Busca** fecha o radar.
+3. Ao **⚔️ Atacar**, o servidor trava a base do defensor por 4 minutos (ninguém mais ataca ao mesmo tempo) e derruba o escudo de quem ataca.
+4. Durante a invasão, o aparelho do atacante envia um quadro ao vivo a cada 0,5 s: vida das estruturas, posição das tropas, UAPs e tempo.
+5. Se o defensor estiver **online**, em até 6 s aparece o alerta vermelho **[ ⚠️ ALERTA DE INVASÃO: SUA BASE ESTÁ SOB ATAQUE! ]** com **[ 👁️ VER ATAQUE AO VIVO ]**. O modo espectador é só leitura: dá para mover a câmera, mas não interferir.
+6. No fim, o **servidor** calcula os troféus:
+   - **Vitória (1–3★):** +8 por estrela, ajustado pela diferença de troféus (mínimo 6, máximo 40). O defensor perde o mesmo valor.
+   - **Derrota (0★):** −6 a −20 para o atacante; o defensor ganha até +12.
+   - **Escudo do defensor:** 8 h (3★ ou ≥ 90%) ou 4 h (1–2★).
+7. Os dois veem o resultado: o atacante no relatório da invasão; o defensor no relatório do espectador ou no registro **🛡️ Defesas da sua base**.
+
+A base que os outros atacam é o **layout Em Uso** (Centro de Edição de Layouts).
+
+## Ligar o servidor (uma vez, cerca de 10 minutos)
+1. Crie um projeto gratuito em **supabase.com** (região *South America (São Paulo)*).
+2. Em **Authentication → Sign In / Providers**, ligue **Allow anonymous sign-ins**.
+3. Em **SQL Editor → New query**, cole **todo** o [`supabase/schema.sql`](../supabase/schema.sql) e clique em **Run**. O arquivo é idempotente: pode rodar de novo a cada versão.
+4. Em **Project Settings → API**, copie a **Project URL** e a chave **anon / public**. Nunca use a chave `service_role` no jogo.
+5. No `version.json` do GitHub, adicione:
    ```json
    "pvp": { "supabaseUrl": "https://SEU-PROJETO.supabase.co", "anonKey": "eyJ...SUA-CHAVE-ANON" }
    ```
-6. Faça o commit. Na próxima abertura, todos os jogadores com a versão 1.2.0 ou mais nova passam a ver a Arena conectada, sem reinstalar nada.
+6. Faça o commit. Na próxima abertura, todos os jogadores com a 1.4.0 ou mais nova veem o Batalhar Online conectado, sem reinstalar.
 
-### Limites (honestos)
-- O jogo calcula a batalha no aparelho de quem ataca. Um jogador experiente poderia falsificar um resultado, mas o servidor limita estrelas (0–3), destruição (0–100%), variação de troféus (±50) e ataques (30 por hora).
-- O plano gratuito do Supabase suporta milhares de jogadores nesse modelo, porque cada base tem menos de 32 KB.
+## Segurança e limites
+- Troféus, escudo e trava de ataque só mudam pelas funções do servidor (`nx_publish`, `nx_presence`, `nx_find_opponent`, `nx_start_battle`, `nx_finish_battle`). O cliente não tem permissão de escrever nessas colunas.
+- O resultado da batalha ainda é simulado no aparelho de quem ataca. O servidor limita estrelas (0–3), destruição (0–100%), troféus por partida e 30 ataques por hora.
+- Batalhas abandonadas (app fechado no meio) fecham sozinhas depois de 2 minutos sem quadros.
+- A transmissão ao vivo usa uma linha por batalha (sem histórico de quadros), menos de 16 KB.
