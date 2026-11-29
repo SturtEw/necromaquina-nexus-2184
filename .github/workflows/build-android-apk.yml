@@ -14,6 +14,7 @@ permissions:
 
 env:
   # impressão digital pública da chave oficial (é ela que os apps já instalados reconhecem)
+  EXPECTED_FILE: 3a86a93ffa7a9aca
   EXPECTED_SHA256: 80:3F:47:7A:2C:E3:A8:A2:11:8A:D4:69:54:90:61:4E:E1:8C:EB:24:48:F4:6C:3F:AF:CE:F6:07:3B:AE:6D:6C
 
 concurrency:
@@ -62,18 +63,28 @@ jobs:
           if [ -z "$B64" ]; then
             echo "::warning::Secret ANDROID_KEYSTORE_BASE64 ausente (o arquivo .jks em base64). A senha está configurada, mas sem o arquivo da chave não há APK assinado."; echo "signed=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
-          echo "$B64" | tr -d ' \r\n' | base64 -d > necromaquina-release.jks
-          if ! keytool -list -keystore necromaquina-release.jks -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias necromaquina > /dev/null 2>&1; then
-            echo "::error::ANDROID_KEYSTORE_PASSWORD não abre a chave necromaquina-release.jks (senha errada ou arquivo corrompido)."; exit 1
+          # Tolera quebras de linha, espaços e cabeçalhos colados junto com o base64.
+          printf '%s' "$B64" | grep -v -e '-----' -e ':' | tr -cd 'A-Za-z0-9+/=' | base64 -d > necromaquina-release.jks 2>/dev/null || true
+          SIZE=$(wc -c < necromaquina-release.jks); FH=$(sha256sum necromaquina-release.jks | cut -c1-16)
+          echo "Arquivo da chave decodificado: $SIZE bytes, sha256 $FH… (esperado: 2692 bytes, $EXPECTED_FILE…)"
+          if [ "$FH" != "$EXPECTED_FILE" ]; then
+            echo "::error::O Secret ANDROID_KEYSTORE_BASE64 não corresponde ao arquivo oficial (decodificou $SIZE bytes, esperado 2692). Cole nele TODO o conteúdo do arquivo ANDROID_KEYSTORE_BASE64.txt (uma linha só, começando com MIIK), sem nome de arquivo nem aspas."; exit 1
           fi
-          FP=$(keytool -list -v -keystore necromaquina-release.jks -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias necromaquina | grep 'SHA256:' | head -1 | sed 's/.*SHA256: //')
+          # Remove espaços/quebras de linha acidentais no início e no fim da senha.
+          PW=$(printf '%s' "$ANDROID_KEYSTORE_PASSWORD" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')
+          [ "$PW" != "$ANDROID_KEYSTORE_PASSWORD" ] && echo "::warning::A senha do Secret tinha espaços ou quebras de linha nas bordas; foram removidos."
+          if ! ERR=$(keytool -list -keystore necromaquina-release.jks -storepass "$PW" -alias necromaquina 2>&1 >/dev/null); then
+            echo "::error::O arquivo da chave está correto, mas ANDROID_KEYSTORE_PASSWORD não o abre (senha diferente da que foi gerada com a chave). keytool: $(echo "$ERR" | grep -v '^Picked up' | head -1)"; exit 1
+          fi
+          echo "ANDROID_KEYSTORE_PASSWORD=$PW" >> "$GITHUB_ENV"
+          FP=$(keytool -list -v -keystore necromaquina-release.jks -storepass "$PW" -alias necromaquina | grep 'SHA256:' | head -1 | sed 's/.*SHA256: //')
           if [ "$FP" != "$EXPECTED_SHA256" ]; then echo "::error::A chave do Secret não é a chave oficial do Necromáquina ($FP). Um APK com outra chave não instala por cima do app dos jogadores."; exit 1; fi
           echo "::notice::Chave oficial do Necromáquina verificada ($FP)."
           echo "signed=true" >> "$GITHUB_OUTPUT"
 
       - name: Compilar APK + AAB + pacote de atualização
         env:
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          # a senha (já sem espaços nas bordas) vem do passo anterior, via GITHUB_ENV
           ANDROID_KEYSTORE_FILE: necromaquina-release.jks
         run: |
           chmod +x gradlew
