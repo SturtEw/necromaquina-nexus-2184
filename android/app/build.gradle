@@ -1,0 +1,175 @@
+import groovy.json.JsonOutput
+import java.security.MessageDigest
+
+plugins {
+    id 'com.android.application'
+}
+
+// ---------------------------------------------------------------------------
+// Versões e canal de atualização (edite em gradle.properties)
+// ---------------------------------------------------------------------------
+def nmVersionCode = (project.findProperty('NM_VERSION_CODE') ?: '1').toString().toInteger()
+def nmVersionName = (project.findProperty('NM_VERSION_NAME') ?: '1.0.0').toString()
+def nmWebVersion = (project.findProperty('NM_WEB_VERSION') ?: '1').toString().toInteger()
+def nmUpdateBase = (project.findProperty('NM_UPDATE_BASE') ?: '').toString()
+if (nmUpdateBase && !nmUpdateBase.endsWith('/')) nmUpdateBase += '/'
+
+// ---------------------------------------------------------------------------
+// Assinatura: SEMPRE a mesma chave (necromaquina-release.jks na raiz do projeto).
+// É isso que permite instalar versões novas por cima da antiga sem perder o progresso.
+// ---------------------------------------------------------------------------
+def keystorePropsFile = rootProject.file('keystore.properties')
+def keystoreProps = new Properties()
+if (keystorePropsFile.exists()) {
+    keystorePropsFile.withInputStream { keystoreProps.load(it) }
+}
+def hasReleaseKey = keystorePropsFile.exists() && rootProject.file(keystoreProps['storeFile'] ?: 'missing.jks').exists()
+
+android {
+    namespace 'com.sturtew.necromaquina'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.sturtew.necromaquina'
+        minSdk 24
+        targetSdk 34
+        versionCode nmVersionCode
+        versionName nmVersionName
+        ndk {
+            abiFilters 'arm64-v8a', 'armeabi-v7a'
+        }
+        buildConfigField 'int', 'WEB_VERSION', "${nmWebVersion}"
+        buildConfigField 'String', 'UPDATE_BASE', "\"${nmUpdateBase}\""
+    }
+
+    signingConfigs {
+        release {
+            if (hasReleaseKey) {
+                storeFile rootProject.file(keystoreProps['storeFile'])
+                storePassword keystoreProps['storePassword']
+                keyAlias keystoreProps['keyAlias']
+                keyPassword keystoreProps['keyPassword']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            // sem ofuscação: a WebView e a ponte JavaScript ficam 100% previsíveis
+            minifyEnabled false
+            shrinkResources false
+            signingConfig hasReleaseKey ? signingConfigs.release : signingConfigs.debug
+        }
+        debug {
+            // mesmo pacote e mesma chave do release: debug e release se atualizam entre si
+            // sem desinstalar (o progresso do jogo nunca se perde)
+            if (hasReleaseKey) signingConfig signingConfigs.release
+        }
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+
+    androidResources {
+        // o jogo e os atlas WebP já vêm comprimidos
+        noCompress 'webp', 'html'
+    }
+
+    // o jogo vem da pasta /web do repositório (copiado para assets/www a cada build)
+    sourceSets {
+        main {
+            assets.srcDirs += ["${layout.buildDirectory.get().asFile}/generated/nmWebAssets"]
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// /web  ->  app/build/generated/nmWebAssets/www  (sem duplicar o jogo dentro do projeto Android)
+// ---------------------------------------------------------------------------
+def webSrc = rootProject.file('../web')
+tasks.register('syncWebAssets', Sync) {
+    group = 'necromaquina'
+    description = 'Copia o jogo de /web para os assets do APK'
+    from(webSrc) {
+        exclude '**/*.md', '**/.gitkeep'
+    }
+    into(layout.buildDirectory.dir('generated/nmWebAssets/www'))
+    doFirst {
+        if (!new File(webSrc, 'index.html').exists()) throw new GradleException("Jogo não encontrado em ${webSrc} (web/index.html)")
+    }
+}
+tasks.named('preBuild') { dependsOn 'syncWebAssets' }
+
+dependencies {
+    // alinha kotlin-stdlib / -jdk7 / -jdk8 numa só versão (evita "Duplicate class kotlin.*")
+    implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')
+    implementation 'androidx.activity:activity:1.8.2'
+    implementation 'androidx.core:core:1.12.0'
+    implementation 'androidx.webkit:webkit:1.10.0'
+}
+
+// ---------------------------------------------------------------------------
+// Pacote de atualização: gera app/build/update/ com
+//   update.json      -> o que o app consulta ao abrir
+//   www-bundle.zip   -> jogo novo (atualiza sem reinstalar)
+//   Necromaquina.apk -> APK novo (quando houver)
+// O GitHub Actions anexa os 3 arquivos à Release automaticamente (tag v*).
+// ---------------------------------------------------------------------------
+def updateDir = layout.buildDirectory.dir('update')
+
+tasks.register('zipWebBundle', Zip) {
+    from(webSrc) {
+        exclude '**/*.md', '**/.gitkeep'
+    }
+    archiveFileName = 'www-bundle.zip'
+    destinationDirectory = updateDir
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+
+tasks.register('packageWebUpdate') {
+    group = 'necromaquina'
+    description = 'Gera update.json + www-bundle.zip (+ Necromaquina.apk) em app/build/update'
+    dependsOn 'zipWebBundle'
+    mustRunAfter 'assembleRelease'
+    doLast {
+        def dir = updateDir.get().asFile
+        def sha = { File f ->
+            def md = MessageDigest.getInstance('SHA-256')
+            f.withInputStream { is ->
+                byte[] buf = new byte[65536]
+                int n
+                while ((n = is.read(buf)) > 0) md.update(buf, 0, n)
+            }
+            md.digest().encodeHex().toString()
+        }
+        def web = new File(dir, 'www-bundle.zip')
+        def manifest = [
+            app : 'com.sturtew.necromaquina',
+            web : [version: nmWebVersion, minVersionCode: 1, url: nmUpdateBase + 'www-bundle.zip',
+                   sha256 : sha(web), size: web.length(),
+                   notes  : "Conteúdo do jogo v${nmWebVersion}".toString()],
+        ]
+        def apkSrc = file('build/outputs/apk/release/app-release.apk')
+        if (apkSrc.exists()) {
+            def apk = new File(dir, 'Necromaquina.apk')
+            apk.bytes = apkSrc.bytes
+            manifest.apk = [versionCode: nmVersionCode, versionName: nmVersionName, url: nmUpdateBase + 'Necromaquina.apk',
+                            sha256     : sha(apk), size: apk.length(),
+                            notes      : "Necromáquina ${nmVersionName}".toString()]
+        }
+        new File(dir, 'update.json').setText(JsonOutput.prettyPrint(JsonOutput.toJson(manifest)), 'UTF-8')
+        println "[Necromaquina] pacote de atualizacao pronto em: ${dir}"
+    }
+}

@@ -1,0 +1,4 @@
+// Projeto raiz — Android Gradle Plugin 9.x (Java). Versão confirmada no Android Studio do projeto.
+plugins {
+    id 'com.android.application' version '9.1.0' apply false
+}

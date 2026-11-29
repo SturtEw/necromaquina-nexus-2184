@@ -1,0 +1,16 @@
+{
+  "version": "1.2.0",
+  "minClientVersion": "1.0.0",
+  "patchNotesPT": [
+    "HUD encostado nas bordas da tela, sem invadir a área de jogo.",
+    "Configurações agora ficam no Perfil (⚙️): música e efeitos com volume e liga/desliga.",
+    "Botão de resetar vila removido do HUD (sem resets acidentais).",
+    "Nova Central de Batalha: Desafio de Amigo — ataque a base real de outro jogador por código.",
+    "Arena Online preparada: assim que o servidor for ligado, você encontra oponentes reais sem reinstalar."
+  ],
+  "balanceOverridesUrl": "https://raw.githubusercontent.com/SturtEw/necromaquina-nexus-2184/main/patches/balance_v1.json",
+  "maintenanceMode": false,
+  "maintenanceMessagePT": "",
+  "eventBannerPT": "",
+  "apkUrl": "https://github.com/SturtEw/necromaquina-nexus-2184/releases/latest/download/Necromaquina.apk"
+}

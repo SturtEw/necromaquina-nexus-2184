@@ -1,0 +1,284 @@
+package com.sturtew.necromaquina;
+
+import android.annotation.SuppressLint;
+import android.content.Context;
+import android.graphics.Color;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.SystemClock;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.os.VibratorManager;
+import android.util.Log;
+import android.view.View;
+import android.view.Window;
+import android.view.WindowManager;
+import android.webkit.ConsoleMessage;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+import android.widget.Toast;
+
+import androidx.activity.ComponentActivity;
+import androidx.activity.OnBackPressedCallback;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
+import androidx.webkit.WebViewAssetLoader;
+
+import org.json.JSONObject;
+
+/**
+ * NECROMÁQUINA: O Evangelho da Ferrugem — Protocol: Nexus 2184
+ * WebView em tela cheia com aceleração de hardware carregando o jogo de
+ * app/src/main/assets/www (index.html + nm_sprites/). Os arquivos são servidos em
+ * https://appassets.androidplatform.net/game/ — uma origem fixa, para que o
+ * localStorage (progresso da vila) nunca mude entre versões e atualizações.
+ * Pinça/arraste são tratados pelo próprio jogo.
+ */
+public class MainActivity extends ComponentActivity implements Updater.Host {
+
+    private static final String TAG = "Necromaquina";
+    private static final String GAME_URL = WebBundle.START_URL;
+    private WebView webView;
+    private WebBundle bundle;
+    private Updater updater;
+    private long lastBackAt = 0L;
+
+    @SuppressLint({"SetJavaScriptEnabled", "JavascriptInterface"})
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        Window window = getWindow();
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        window.setFlags(WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
+                WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            WindowManager.LayoutParams lp = window.getAttributes();
+            lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            window.setAttributes(lp);
+        }
+        WindowCompat.setDecorFitsSystemWindows(window, false);
+
+        webView = new WebView(this);
+        webView.setBackgroundColor(Color.parseColor("#1A0F0A"));
+        webView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
+        webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        webView.setVerticalScrollBarEnabled(false);
+        webView.setHorizontalScrollBarEnabled(false);
+        webView.setHapticFeedbackEnabled(false);
+
+        WebSettings s = webView.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);              // localStorage = progresso da vila
+        s.setDatabaseEnabled(true);
+        s.setAllowFileAccess(true);
+        s.setAllowContentAccess(true);
+        s.setMediaPlaybackRequiresUserGesture(false);
+        s.setLoadWithOverviewMode(true);
+        s.setUseWideViewPort(true);
+        // zoom do navegador desligado: o jogo trata pinça e arraste com multitoque próprio
+        s.setSupportZoom(false);
+        s.setBuiltInZoomControls(false);
+        s.setDisplayZoomControls(false);
+        s.setTextZoom(100);
+        s.setCacheMode(WebSettings.LOAD_DEFAULT);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            s.setSafeBrowsingEnabled(false);
+        }
+        if (BuildConfig.DEBUG) {
+            WebView.setWebContentsDebuggingEnabled(true);  // chrome://inspect no PC
+        }
+
+        bundle = new WebBundle(this);
+        updater = new Updater(this, bundle);
+        final WebViewAssetLoader loader = bundle.buildLoader();
+        webView.addJavascriptInterface(new NexusBridge(), "NexusAndroid");
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                return loader.shouldInterceptRequest(request.getUrl());
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                // o jogo nunca sai da própria origem
+                return !WebBundle.DOMAIN.equals(request.getUrl().getHost());
+            }
+        });
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onConsoleMessage(ConsoleMessage m) {
+                Log.d(TAG, m.message() + " (" + m.sourceId() + ":" + m.lineNumber() + ")");
+                return true;
+            }
+        });
+
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(Color.parseColor("#1A0F0A"));
+        root.addView(webView, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        setContentView(root);
+        enterImmersiveMode();
+
+        webView.loadUrl(GAME_URL);
+        updater.checkAuto();
+
+        // Voltar: fecha modais / painéis do jogo; nunca sai sem confirmação
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                webView.evaluateJavascript(
+                        "(function(){try{return window.nexusHandleBack?window.nexusHandleBack():false}catch(e){return false}})()",
+                        value -> {
+                            if (!"true".equals(value)) {
+                                long now = SystemClock.elapsedRealtime();
+                                if (now - lastBackAt < 2000) {
+                                    finish();
+                                } else {
+                                    lastBackAt = now;
+                                    Toast.makeText(MainActivity.this, R.string.exit_toast, Toast.LENGTH_SHORT).show();
+                                }
+                            }
+                        });
+            }
+        });
+    }
+
+    /** Modo imersivo "sticky": esconde barras de status e navegação; reaparecem só com gesto. */
+    private void enterImmersiveMode() {
+        Window window = getWindow();
+        WindowInsetsControllerCompat c = WindowCompat.getInsetsController(window, window.getDecorView());
+        c.hide(WindowInsetsCompat.Type.systemBars());
+        c.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+            //noinspection deprecation
+            window.getDecorView().setSystemUiVisibility(
+                    View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                            | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                            | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                            | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                            | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                            | View.SYSTEM_UI_FLAG_FULLSCREEN);
+        }
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) enterImmersiveMode();
+    }
+
+    @Override
+    protected void onPause() {
+        if (webView != null) {
+            webView.evaluateJavascript("window.nexusOnPause&&window.nexusOnPause()", null);
+            webView.onPause();
+        }
+        super.onPause();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        enterImmersiveMode();
+        if (webView != null) {
+            webView.onResume();
+            webView.evaluateJavascript("window.nexusOnResume&&window.nexusOnResume()", null);
+        }
+        if (updater != null) updater.onResume();
+    }
+
+    // ---------------------------------------------------------------- Updater.Host
+    @Override
+    public android.app.Activity activity() {
+        return this;
+    }
+
+    /** Salva o jogo e recarrega com o conteúdo novo (mesma origem = mesmo progresso). */
+    @Override
+    public void reloadGame() {
+        if (webView == null) return;
+        webView.evaluateJavascript("(function(){try{saveState()}catch(e){}return true})()", v -> {
+            bundle.selectActive();
+            webView.clearCache(false);
+            webView.loadUrl(GAME_URL);
+        });
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (webView != null) {
+            webView.removeJavascriptInterface("NexusAndroid");
+            webView.stopLoading();
+            webView.destroy();
+            webView = null;
+        }
+        super.onDestroy();
+    }
+
+    /** Ponte JavaScript: window.NexusAndroid.vibrate(ms) / exitApp() / isNative() */
+    public class NexusBridge {
+        @JavascriptInterface
+        public boolean isNative() {
+            return true;
+        }
+
+        @JavascriptInterface
+        public void vibrate(int ms) {
+            int dur = Math.max(5, Math.min(ms, 400));
+            try {
+                Vibrator v;
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    VibratorManager vm = (VibratorManager) getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
+                    v = vm != null ? vm.getDefaultVibrator() : null;
+                } else {
+                    //noinspection deprecation
+                    v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+                }
+                if (v == null || !v.hasVibrator()) return;
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    v.vibrate(VibrationEffect.createOneShot(dur, VibrationEffect.DEFAULT_AMPLITUDE));
+                } else {
+                    //noinspection deprecation
+                    v.vibrate(dur);
+                }
+            } catch (Exception e) {
+                Log.w(TAG, "vibrate", e);
+            }
+        }
+
+        /** {"versionName":"1.0.0","versionCode":1,"webVersion":1,"updates":true} */
+        @JavascriptInterface
+        public String appInfo() {
+            try {
+                JSONObject o = new JSONObject();
+                o.put("versionName", BuildConfig.VERSION_NAME);
+                o.put("versionCode", BuildConfig.VERSION_CODE);
+                o.put("webVersion", bundle != null ? bundle.currentVersion() : BuildConfig.WEB_VERSION);
+                o.put("updates", updater != null && updater.enabled());
+                return o.toString();
+            } catch (Exception e) {
+                return "{}";
+            }
+        }
+
+        @JavascriptInterface
+        public void checkUpdates() {
+            runOnUiThread(() -> {
+                if (updater != null) updater.check(true);
+            });
+        }
+
+        @JavascriptInterface
+        public void exitApp() {
+            runOnUiThread(MainActivity.this::finishAndRemoveTask);
+        }
+    }
+}

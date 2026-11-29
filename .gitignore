@@ -1,0 +1,25 @@
+# dependências e builds
+node_modules/
+.gradle/
+build/
+**/build/
+dist/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# configuração local da máquina
+local.properties
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+
+# CHAVE DE ASSINATURA — nunca versionar (vai nos Secrets do GitHub)
+*.jks
+*.keystore
+keystore.properties

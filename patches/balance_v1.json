@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "notesPT": "Tabela de balanceamento carregada no boot. Valores ausentes mantêm o padrão do jogo. Cada número é travado entre 0,25x e 4x do valor original.",
+  "troops": {},
+  "heroes": {},
+  "buildings": {},
+  "eventBannerPT": ""
+}
