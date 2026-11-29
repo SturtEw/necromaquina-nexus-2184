@@ -220,6 +220,10 @@ begin
   return code;
 end $$;
 
+-- trocar o dono de uma base (recuperação de conta) leva junto o histórico de defesas
+alter table public.battles drop constraint if exists battles_defender_fkey;
+alter table public.battles add constraint battles_defender_fkey foreign key (defender) references public.bases (owner) on delete cascade on update cascade;
+
 -- usa o código: a conta antiga (vila, base ranqueada, histórico) passa para a sessão deste aparelho
 create or replace function public.nx_recovery_claim(p_code text)
 returns json language plpgsql security definer set search_path = public, extensions as $$
@@ -232,12 +236,21 @@ begin
     delete from public.saves where owner = me;
     delete from public.bases where owner = me;
     update public.saves   set owner = me where owner = old;
-    update public.bases   set owner = me where owner = old;
+    update public.bases   set owner = me where owner = old;      -- battles.defender acompanha (on update cascade)
     update public.battles set attacker = me where attacker = old;
-    update public.battles set defender = me where defender = old;
     update public.recovery set owner = me where owner = old;
   end if;
   select * into s from public.saves where owner = me;
   return json_build_object('data', s.data, 'rev', s.rev, 'updated_at', s.updated_at);
 end $$;
 grant execute on function public.nx_recovery_create(), public.nx_recovery_claim(text) to authenticated;
+
+-- =====================================================================
+-- Endurecimento (1.6.0): bases e batalhas só mudam pelas funções nx_*;
+-- o atacante atualiza apenas o quadro ao vivo; códigos de recuperação nunca são lidos direto.
+-- =====================================================================
+revoke insert, update, delete on public.bases    from anon, authenticated;
+revoke insert, update, delete on public.battles  from anon, authenticated;
+grant  update (live, live_seq, updated_at) on public.battles to authenticated;
+revoke all on public.recovery from anon, authenticated;
+revoke all on public.saves    from anon;
