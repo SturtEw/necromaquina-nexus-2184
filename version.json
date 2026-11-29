@@ -12,5 +12,9 @@
   "maintenanceMode": false,
   "maintenanceMessagePT": "",
   "eventBannerPT": "",
-  "apkUrl": "https://github.com/SturtEw/necromaquina-nexus-2184/releases/latest/download/Necromaquina.apk"
+  "apkUrl": "https://github.com/SturtEw/necromaquina-nexus-2184/releases/latest/download/Necromaquina.apk",
+  "pvp": {
+    "supabaseUrl": "https://xbgbpcetawrnwhstqqoc.supabase.co",
+    "anonKey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhiZ2JwY2V0YXdybndoc3RxcW9jIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5ODEwNDIsImV4cCI6MjExMTU1NzA0Mn0.j5PHgO_IVQZXQzE3bfBPtV78D_A7vOAcX-Gvzhzt3_g"
+  }
 }

@@ -254,3 +254,9 @@ revoke insert, update, delete on public.battles  from anon, authenticated;
 grant  update (live, live_seq, updated_at) on public.battles to authenticated;
 revoke all on public.recovery from anon, authenticated;
 revoke all on public.saves    from anon;
+
+-- Projetos novos do Supabase não concedem privilégios automáticos às tabelas:
+-- leitura explícita (as políticas RLS acima continuam limitando o que cada um vê).
+grant usage on schema public to anon, authenticated;
+grant select on public.bases   to authenticated;
+grant select on public.battles to authenticated;
