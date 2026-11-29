@@ -2350,6 +2350,170 @@ inherits: false;
 <body class="relative w-screen h-screen overflow-hidden">
   <!-- ===================== k9 • TELA DE CARREGAMENTO (Kármenor) ===================== -->
   <style>
+    /* ===== k15 • MOLDURA FULL-BLEED (0px nas quatro bordas, inclusive com recorte/notch) ===== */
+    html, body { margin: 0 !important; padding: 0 !important; overflow: hidden; }
+    #nmFrame { position: fixed !important; inset: 0 !important; left: 0 !important; right: 0 !important; top: 0 !important; bottom: 0 !important; width: 100vw; height: 100vh; height: 100dvh; margin: 0; padding: 0; pointer-events: none; z-index: 25 !important; }
+    #nmFrame .cn.a { left: 0 !important; top: 0 !important; } #nmFrame .cn.b { right: 0 !important; top: 0 !important; }
+    #nmFrame .cn.c { left: 0 !important; bottom: 0 !important; } #nmFrame .cn.d { right: 0 !important; bottom: 0 !important; }
+    #nmFrame .cn { width: 54px; height: 54px; }
+    #nmFrame .cn::before { border-width: 6px; border-radius: 0; box-shadow: inset 1px 1px 0 rgba(255,184,0,.45), inset 0 0 0 1px rgba(0,0,0,.5); }
+    #nmFrame .tl, #nmFrame .tv { opacity: .95; }
+    #nmFrame .tl { left: 0 !important; right: 0 !important; height: 2px; } #nmFrame .tl.t { top: 0 !important; } #nmFrame .tl.b { bottom: 0 !important; }
+    #nmFrame .tv { top: 0 !important; bottom: 0 !important; width: 2px; } #nmFrame .tv.l { left: 0 !important; } #nmFrame .tv.r { right: 0 !important; }
+    #nmFrame .tl::after, #nmFrame .tv::after { content: ''; position: absolute; inset: 0; filter: blur(3px); background: inherit; opacity: .8; }
+    #nmFrame .hz { position: absolute; background: repeating-linear-gradient(-45deg, rgba(245,158,11,.55) 0 5px, rgba(28,25,23,.85) 5px 10px); }
+    #nmFrame .hz.t { top: 0; left: 64px; width: 90px; height: 4px; } #nmFrame .hz.b { bottom: 0; right: 64px; width: 90px; height: 4px; }
+    #nmFrame .hz.l { left: 0; bottom: 64px; width: 4px; height: 70px; } #nmFrame .hz.r { right: 0; top: 64px; width: 4px; height: 70px; }
+    #nmFrame .rv { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #d6d3d1, #44403c 70%); box-shadow: 0 0 0 1px #0c0a09; }
+
+    /* ===== k15 • ENCLAVE: aba e gaveta de chat na borda central-esquerda ===== */
+    .enc-tab { position: fixed; left: 0; top: 50%; transform: translateY(-50%); z-index: 35; width: 38px; height: 86px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      border: 1px solid rgba(0,229,255,.55); border-left: 0; border-radius: 0 12px 12px 0; cursor: pointer; color: #e0fbff; font-size: 19px;
+      background: linear-gradient(90deg, #1c1917, #292524 60%, #1f2937); box-shadow: inset -2px 0 0 rgba(0,229,255,.45), 3px 0 14px rgba(0,229,255,.25); transition: transform .25s ease, left .3s ease; }
+    .enc-tab small { font: 800 8px 'Orbitron', sans-serif; letter-spacing: .08em; color: #67e8f9; writing-mode: vertical-rl; transform: rotate(180deg); }
+    .enc-tab .pip { position: absolute; top: -6px; right: -8px; }
+    .enc-tab.has-pod::after { content: '📦'; position: absolute; bottom: -8px; right: -10px; font-size: 13px; }
+    body.enc-open .enc-tab { left: 310px; }
+    .enc-drawer { position: fixed; left: 0; top: 50%; z-index: 36; width: 310px; max-width: 86vw; height: 62vh; min-height: 300px; transform: translate(-102%, -50%); transition: transform .3s cubic-bezier(.2,.8,.2,1);
+      display: flex; flex-direction: column; border-radius: 0 14px 14px 0; overflow: hidden; color: #e7e5e4;
+      background: linear-gradient(180deg, rgba(28,25,23,.94), rgba(12,10,9,.92)); border: 1px solid rgba(0,229,255,.45); border-left: 0; box-shadow: 6px 0 28px rgba(0,0,0,.55), inset -2px 0 0 rgba(0,229,255,.25); backdrop-filter: blur(4px); }
+    body.enc-open .enc-drawer { transform: translate(0, -50%); }
+    @media (max-width: 420px) { body.enc-open .enc-tab { left: 86vw; } }
+    .enc-head { display: flex; align-items: center; gap: 8px; padding: 9px 10px; border-bottom: 1px solid rgba(0,229,255,.25); background: repeating-linear-gradient(-45deg, rgba(245,158,11,.08) 0 6px, transparent 6px 12px); }
+    .enc-em { font-size: 22px; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 8px; background: #0c0a09; border: 1px solid #57534e; flex: 0 0 auto; }
+    .enc-hn { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.15; } .enc-hn b { font: 800 12px 'Orbitron', sans-serif; color: #fde68a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .enc-hn i { color: #67e8f9; font-style: normal; } .enc-hn small { color: #a8a29e; font-size: 11px; }
+    .enc-hb, .enc-col { flex: 0 0 auto; min-width: 32px; height: 32px; border-radius: 8px; border: 1px solid #57534e; background: #1c1917; color: #e7e5e4; cursor: pointer; font-size: 14px; }
+    .enc-col { border-color: rgba(0,229,255,.6); color: #67e8f9; font-weight: 900; }
+    .enc-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 7px; overscroll-behavior: contain; }
+    .enc-msg { align-self: flex-start; max-width: 92%; background: rgba(41,37,36,.9); border: 1px solid #44403c; border-radius: 4px 12px 12px 12px; padding: 6px 9px; }
+    .enc-msg.is-me { align-self: flex-end; border-radius: 12px 4px 12px 12px; background: rgba(8,51,68,.85); border-color: rgba(0,229,255,.35); }
+    .enc-msg p { margin: 2px 0 0; font-size: 13px; line-height: 1.3; word-break: break-word; }
+    .enc-who { display: flex; align-items: center; gap: 5px; font-size: 11px; } .enc-who b { color: #fde68a; font-family: 'Orbitron', sans-serif; font-size: 10.5px; } .enc-who time { color: #78716c; margin-left: auto; font-size: 10px; }
+    .enc-who .nm-crest { width: 16px; height: 16px; }
+    .enc-sys { text-align: center; color: #a8a29e; font-size: 11px; font-style: italic; padding: 2px 6px; } .enc-errm { color: #fda4af !important; }
+    .enc-card { border-radius: 10px; padding: 8px 9px; border: 1px solid rgba(251,191,36,.45); background: linear-gradient(180deg, rgba(69,26,3,.55), rgba(28,25,23,.9)); display: flex; flex-direction: column; gap: 5px; }
+    .enc-card.enc-ch { border-color: rgba(244,63,94,.5); background: linear-gradient(180deg, rgba(76,5,25,.5), rgba(28,25,23,.9)); }
+    .enc-card.is-me { border-style: dashed; } .enc-ct { font-size: 12.5px; font-weight: 700; } .enc-card small { color: #a8a29e; font-size: 11px; }
+    .enc-bar { position: relative; height: 16px; border-radius: 8px; background: #0c0a09; border: 1px solid #44403c; overflow: hidden; }
+    .enc-bar i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #0891b2, #22d3ee); box-shadow: 0 0 8px rgba(34,211,238,.6); }
+    .enc-bar span { position: relative; display: block; text-align: center; font: 800 10px/16px 'Orbitron', sans-serif; color: #fff; text-shadow: 0 1px 2px #000; }
+    .enc-units { display: flex; flex-wrap: wrap; gap: 4px; font-size: 12px; } .enc-units span { background: #0c0a09; border-radius: 6px; padding: 1px 5px; border: 1px solid #44403c; }
+    .enc-btn { min-height: 34px; padding: 0 12px; border-radius: 9px; border: 1px solid rgba(0,229,255,.7); background: linear-gradient(180deg, #0e7490, #083344); color: #ecfeff; font: 800 11.5px 'Orbitron', sans-serif; cursor: pointer; }
+    .enc-btn:disabled { opacity: .45; cursor: not-allowed; filter: grayscale(.5); }
+    .enc-btn.enc-alt { border-color: #a8a29e; background: linear-gradient(180deg, #44403c, #1c1917); } .enc-btn.enc-danger { border-color: #f43f5e; background: linear-gradient(180deg, #9f1239, #4c0519); }
+    .enc-btn.enc-fight { border-color: #fb7185; background: linear-gradient(180deg, #be123c, #4c0519); } .enc-btn.enc-don { border-color: #6ee7b7; background: linear-gradient(180deg, #047857, #022c22); }
+    .enc-btn.enc-go { border-color: #fbbf24; background: linear-gradient(180deg, #b45309, #451a03); }
+    .enc-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 16px 10px; color: #d6d3d1; } .enc-empty p { margin: 0; font-size: 12.5px; color: #a8a29e; }
+    .enc-big { font-size: 38px; filter: drop-shadow(0 0 10px rgba(0,229,255,.45)); }
+    .enc-foot { flex: 0 0 auto; border-top: 1px solid rgba(0,229,255,.25); padding: 6px 8px 8px; display: flex; flex-direction: column; gap: 6px; background: rgba(12,10,9,.92); }
+    .enc-quick { display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; } .enc-quick::-webkit-scrollbar { display: none; }
+    .enc-quick button { flex: 0 0 auto; border: 1px solid #57534e; background: #1c1917; color: #e7e5e4; border-radius: 999px; padding: 4px 9px; font-size: 11.5px; cursor: pointer; white-space: nowrap; }
+    .enc-in { display: flex; gap: 6px; } .enc-in input { flex: 1; min-width: 0; min-height: 36px; border-radius: 9px; border: 1px solid #57534e; background: #0c0a09; color: #fff; padding: 0 10px; font-size: 14px; }
+    .enc-acts2 { display: flex; gap: 6px; } .enc-acts2 .enc-btn { flex: 1; min-height: 32px; padding: 0 6px; font-size: 10.5px; }
+    .enc-pod { font-size: 11px; color: #fcd34d; text-align: center; }
+    .enc-pick { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 3; max-height: 70%; overflow-y: auto; border-radius: 12px; border: 1px solid #6ee7b7; background: rgba(12,10,9,.98); box-shadow: 0 -6px 24px rgba(0,0,0,.6); padding: 8px; }
+    .enc-pk-h { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 12.5px; margin-bottom: 6px; } .enc-pk-h small { color: #a8a29e; font-weight: 600; } .enc-pk-h button { margin-left: auto; background: none; border: 0; color: #e7e5e4; font-size: 16px; cursor: pointer; }
+    .enc-pk-g { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+    .enc-pk-g button { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 3px; border-radius: 9px; border: 1px solid #44403c; background: #1c1917; color: #e7e5e4; cursor: pointer; }
+    .enc-pk-g button span { font-size: 20px; } .enc-pk-g button b { font-size: 9.5px; line-height: 1.1; text-align: center; } .enc-pk-g button small { font-size: 9.5px; color: #a8a29e; }
+    .enc-pk-g button:disabled { opacity: .4; } .enc-pk-e { font-size: 12px; color: #a8a29e; margin: 0; }
+    body[data-mode="RAID"] .enc-tab, body[data-mode="RAID"] .enc-drawer, body.nm-le .enc-tab, body.nm-le .enc-drawer { display: none !important; }
+    /* modal do Enclave */
+    .enc-panel { width: min(96vw, 620px); }
+    .enc-tabs { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; } .enc-tabs button { flex: 1; min-height: 38px; border-radius: 10px; border: 1px solid #57534e; background: #1c1917; color: #d6d3d1; font: 800 11.5px 'Orbitron', sans-serif; cursor: pointer; }
+    .enc-tabs button.is-on { border-color: #22d3ee; color: #ecfeff; background: linear-gradient(180deg, #0e7490, #083344); }
+    .enc-hero { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 12px; border: 1px solid rgba(251,191,36,.45); background: rgba(69,26,3,.35); margin-bottom: 8px; }
+    .enc-hero > span { font-size: 32px; } .enc-hero b { font: 800 14px 'Orbitron', sans-serif; color: #fde68a; display: block; } .enc-hero small { color: #a8a29e; }
+    .enc-mem { display: flex; flex-direction: column; gap: 4px; max-height: 42vh; overflow-y: auto; }
+    .enc-mr { display: grid; grid-template-columns: 22px 24px 1fr; grid-template-rows: auto auto; column-gap: 6px; align-items: center; padding: 5px 8px; border-radius: 9px; background: rgba(41,37,36,.7); border: 1px solid #44403c; }
+    .enc-mr i { grid-row: span 2; color: #78716c; font-style: normal; font-weight: 800; } .enc-mr .nm-crest { grid-row: span 2; } .enc-mr b { font-size: 13px; } .enc-mr small { color: #a8a29e; font-size: 11px; } .enc-on { color: #4ade80; font-style: normal; }
+    .enc-acts { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; } .enc-acts .enc-btn { flex: 1; }
+    .enc-srch { display: flex; gap: 6px; margin-bottom: 8px; } .enc-srch input { flex: 1; min-height: 38px; border-radius: 9px; border: 1px solid #57534e; background: #0c0a09; color: #fff; padding: 0 10px; }
+    .enc-list { display: flex; flex-direction: column; gap: 6px; max-height: 50vh; overflow-y: auto; }
+    .enc-li { display: flex; align-items: flex-start; gap: 8px; padding: 8px; border-radius: 10px; background: rgba(41,37,36,.7); border: 1px solid #44403c; }
+    .enc-lt { flex: 1; min-width: 0; display: flex; flex-direction: column; } .enc-lt b { font-size: 13px; } .enc-lt i { color: #67e8f9; font-style: normal; } .enc-lt small { color: #a8a29e; font-size: 11px; }
+    .enc-lb { display: flex; gap: 5px; } .enc-lb .enc-btn { min-height: 32px; padding: 0 9px; } .enc-tagme { font-size: 11px; color: #6ee7b7; align-self: center; }
+    .enc-insp { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 4px; font-size: 11px; color: #d6d3d1; } .enc-insp .nm-crest { width: 14px; height: 14px; vertical-align: middle; }
+    .enc-form { display: flex; flex-direction: column; gap: 10px; } .enc-form label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #a8a29e; font-weight: 700; }
+    .enc-form input { min-height: 38px; border-radius: 9px; border: 1px solid #57534e; background: #0c0a09; color: #fff; padding: 0 10px; font-size: 14px; }
+    .enc-embs { display: flex; gap: 6px; flex-wrap: wrap; } .enc-embs button { width: 40px; height: 40px; font-size: 20px; border-radius: 9px; border: 1px solid #44403c; background: #1c1917; cursor: pointer; }
+    .enc-embs button.is-on { border-color: #22d3ee; box-shadow: 0 0 10px rgba(34,211,238,.5); } .enc-note { font-size: 11.5px; color: #78716c; margin: 0; }
+
+    /* ===== k15 • telemetria de combate ===== */
+    .nm-tel { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 8px; margin-top: 6px; padding: 6px 8px; border-radius: 9px; background: rgba(12,10,9,.85); border: 1px solid #292524; font-size: 10.5px; }
+    .nm-tel > div { display: flex; flex-direction: column; line-height: 1.15; } .nm-tel span { color: #a8a29e; font-size: 9.5px; text-transform: uppercase; letter-spacing: .03em; }
+    .nm-tel b { color: #fff; font-family: 'Orbitron', sans-serif; font-size: 11px; } .nm-tel em { color: #6ee7b7; font-style: normal; }
+    .nm-tel .nm-tel-w { grid-column: span 2; } .nm-tel .nm-tel-w b { font-family: 'Rajdhani', sans-serif; font-size: 12px; color: #fde68a; }
+
+    /* ===== k15 • EXÉRCITO: predefinições ===== */
+    .army-tabs { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .army-tabs button { min-height: 38px; padding: 0 14px; border-radius: 10px; border: 1px solid #57534e; background: #1c1917; color: #d6d3d1; font: 800 11.5px 'Orbitron', sans-serif; cursor: pointer; }
+    .army-tabs button.is-on { border-color: #fbbf24; color: #fff7ed; background: linear-gradient(180deg, #b45309, #451a03); box-shadow: 0 0 12px rgba(251,191,36,.3); }
+    .army-heroes { font-size: 11px; color: #a8a29e; margin-left: 4px; } .lo-free { margin-left: 6px; border: 1px solid #fbbf24; background: none; color: #fde68a; border-radius: 7px; padding: 2px 8px; font-size: 11px; cursor: pointer; }
+    .lo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+    .lo-card { display: flex; flex-direction: column; gap: 7px; padding: 11px; border-radius: 13px; background: rgba(12,10,9,.92); border: 1px solid #44403c; }
+    .lo-card.is-rec { border-color: rgba(251,191,36,.55); background: linear-gradient(180deg, rgba(69,26,3,.45), rgba(12,10,9,.95)); }
+    .lo-top { display: flex; gap: 5px; flex-wrap: wrap; } .lo-tag, .lo-rec { font: 800 9.5px 'Orbitron', sans-serif; padding: 2px 7px; border-radius: 6px; border: 1px solid #57534e; color: #d6d3d1; }
+    .lo-rec { border-color: #fbbf24; color: #fde68a; background: rgba(251,191,36,.12); }
+    .lo-name { font: 800 13px 'Orbitron', sans-serif; color: #fff; } .lo-desc { margin: 0; font-size: 12px; color: #a8a29e; line-height: 1.3; }
+    .lo-chips { display: flex; flex-wrap: wrap; gap: 4px; min-height: 26px; } .lo-chip { font-size: 12px; padding: 2px 7px; border-radius: 7px; background: #1c1917; border: 1px solid #44403c; }
+    .lo-chip.lo-uap { border-color: rgba(0,229,255,.45); } .lo-chip.lo-hero { border-color: rgba(251,191,36,.5); color: #fde68a; } .lo-chip.is-lock { opacity: .4; } .lo-none { font-size: 12px; color: #78716c; }
+    .lo-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11.5px; color: #a8a29e; } .lo-meta b { color: #fff; } .is-over { color: #fb7185 !important; }
+    .lo-btns { display: flex; flex-wrap: wrap; gap: 6px; } .lo-b { flex: 1 1 auto; min-height: 36px; padding: 0 10px; border-radius: 9px; border: 1px solid #57534e; background: #1c1917; color: #e7e5e4; font: 800 11px 'Orbitron', sans-serif; cursor: pointer; }
+    .lo-b.lo-go { border-color: #22d3ee; background: linear-gradient(180deg, #0e7490, #083344); color: #ecfeff; flex-basis: 100%; } .lo-b.lo-dim { color: #fda4af; } .lo-b.lo-nan { border-color: #fbbf24; color: #fde68a; flex-basis: 100%; }
+    .lo-b:disabled { opacity: .45; cursor: not-allowed; }
+    .lo-editor { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 14px; border: 1px solid #fbbf24; background: rgba(12,10,9,.95); }
+    .lo-ed-h { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .lo-ed-h input { flex: 1 1 200px; min-height: 38px; border-radius: 9px; border: 1px solid #57534e; background: #0c0a09; color: #fff; padding: 0 10px; font: 700 14px 'Orbitron', sans-serif; }
+    .lo-ed-cap { font-size: 12px; color: #a8a29e; } .lo-ed-cap b { color: #fff; }
+    .lo-bar { height: 8px; border-radius: 4px; background: #1c1917; overflow: hidden; } .lo-bar i { display: block; height: 100%; background: linear-gradient(90deg, #059669, #34d399); }
+    .lo-sec { margin: 6px 0 0; font: 800 11.5px 'Orbitron', sans-serif; color: #fbbf24; text-transform: uppercase; } .lo-sec em { color: #67e8f9; font-style: normal; margin-left: 6px; }
+    .lo-rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px; }
+    .lo-row { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 10px; background: #1c1917; border: 1px solid #292524; }
+    .lo-row.is-lock { opacity: .45; filter: grayscale(.7); } .lo-ico { font-size: 22px; width: 28px; text-align: center; }
+    .lo-rn { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.15; } .lo-rn b { font-size: 12.5px; } .lo-rn small { font-size: 10.5px; color: #a8a29e; }
+    .lo-step { display: flex; align-items: center; gap: 4px; } .lo-step b { min-width: 24px; text-align: center; font: 800 13px 'Orbitron', sans-serif; }
+    .lo-step button { width: 36px; height: 36px; border-radius: 9px; border: 1px solid #57534e; background: #292524; color: #fff; font-size: 18px; font-weight: 900; cursor: pointer; touch-action: none; user-select: none; }
+    .lo-step button:disabled { opacity: .35; cursor: not-allowed; } .lo-note { margin: 0; font-size: 12.5px; color: #a8a29e; padding: 6px 2px; }
+    .lo-heroes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .lo-hero-card { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 9px 6px; border-radius: 11px; border: 1px solid #44403c; background: #1c1917; color: #e7e5e4; cursor: pointer; text-align: center; }
+    .lo-hero-card b { font-size: 11px; line-height: 1.15; } .lo-hero-card small { font-size: 10px; color: #a8a29e; } .lo-hi { font-size: 26px; }
+    .lo-hero-card.is-on { border-color: var(--hc); box-shadow: 0 0 14px color-mix(in srgb, var(--hc) 45%, transparent); background: linear-gradient(180deg, color-mix(in srgb, var(--hc) 22%, #1c1917), #1c1917); }
+    .lo-hero-card.is-on small { color: #fff; } .lo-hero-card.is-lock { opacity: .4; cursor: not-allowed; }
+    @media (max-width: 560px) { .lo-heroes { grid-template-columns: 1fr; } .lo-rows { grid-template-columns: 1fr; } }
+
+    /* ===== k15 • editor de layouts: topo recolhível ===== */
+    .le-top { transition: transform .3s ease, opacity .3s ease; }
+    body.le-top-hid .le-top { transform: translate(-50%, calc(-100% - 16px)) !important; opacity: 0; pointer-events: none; }
+    .le-pill { position: fixed; left: 50%; transform: translateX(-50%); z-index: 46; min-height: 30px; padding: 0 14px; border-radius: 999px; border: 1px solid #fbbf24; background: rgba(12,10,9,.92); color: #fde68a;
+      font: 800 11px 'Orbitron', sans-serif; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.5); transition: top .3s ease; }
+
+    /* ===== k15 • avatar do Núcleo ===== */
+    .id-portrait.has-core { padding: 0; overflow: hidden; background: #0b0806; } .id-portrait img { width: 100%; height: 100%; display: block; object-fit: cover; }
+
+    /* ===== k15 • Relatório de Invasão (3 zonas, rodapé fixo) ===== */
+    .nm-sum { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 90;
+      padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+      background: rgba(0,0,0,.82); backdrop-filter: blur(6px); }
+    .nm-sum.hidden { display: none !important; }
+    .nm-sum-card { width: min(94vw, 560px); max-height: calc(100vh - 20px); max-height: calc(100dvh - 20px); display: flex; flex-direction: column; overflow: hidden; border-radius: 16px;
+      border: 1px solid rgba(251,191,36,.6); background: linear-gradient(180deg, #1c1917, #0c0a09); box-shadow: 0 10px 40px rgba(0,0,0,.7), inset 0 0 0 1px rgba(0,0,0,.6); color: #fff; }
+    .nm-sum-head { flex-shrink: 0; position: relative; text-align: center; padding: 12px 48px 10px; border-bottom: 1px solid rgba(255,255,255,.08); }
+    .nm-sum-kick { font: 800 10px 'Orbitron', sans-serif; letter-spacing: .14em; color: #fbbf24; } #summaryTitle { font: 900 clamp(16px, 4.2vw, 22px) 'Orbitron', sans-serif; margin: 3px 0 4px; line-height: 1.15; }
+    .nm-sum-row { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; } #summaryStars { font-size: clamp(22px, 6vw, 30px); letter-spacing: .1em; line-height: 1; } #summaryDestruction { font: 700 13px 'Rajdhani', system-ui, sans-serif; color: #d6d3d1; }
+    .nm-sum-x { position: absolute; top: 8px; right: 8px; width: 36px; height: 36px; border-radius: 10px; border: 1px solid #57534e; background: #292524; color: #fff; font-size: 16px; cursor: pointer; }
+    .nm-sum-body { flex: 1 1 auto; overflow-y: auto; min-height: 0; padding: 10px 14px; display: flex; flex-direction: column; gap: 8px; overscroll-behavior: contain; }
+    .nm-sum-lh { font: 800 10px 'Orbitron', sans-serif; color: #a8a29e; text-transform: uppercase; margin-bottom: 5px; }
+    .nm-sum-loot { padding: 9px 10px; border-radius: 12px; background: rgba(12,10,9,.9); border: 1px solid #292524; }
+    .nm-sum-grid, .nm-sum-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 10px; font: 700 13px 'Rajdhani', system-ui, sans-serif; }
+    .nm-sum-st { display: flex; justify-content: space-between; gap: 6px; padding: 5px 8px; border-radius: 8px; background: rgba(41,37,36,.6); font-size: 12.5px; } .nm-sum-st span { color: #a8a29e; } .nm-sum-st.is-w { grid-column: 1 / -1; color: #67e8f9; }
+    .nm-sum-foot { flex-shrink: 0; padding: 10px 14px 12px; border-top: 1px solid rgba(255,255,255,.12); display: flex; gap: 8px; background: rgba(12,10,9,.96); }
+    .nm-sum-exit, .nm-sum-next { flex: 1; min-height: 44px; border-radius: 12px; font: 900 12.5px 'Orbitron', sans-serif; cursor: pointer; letter-spacing: .02em; }
+    .nm-sum-exit { border: 1px solid #fbbf24; color: #1c1917; background: linear-gradient(180deg, #fde68a, #f59e0b); box-shadow: 0 0 16px rgba(251,191,36,.35); }
+    .nm-sum-next { border: 1px solid #22d3ee; color: #ecfeff; background: linear-gradient(180deg, #0e7490, #083344); }
+    .nm-sum-next.hidden { display: none; }
+    @media (max-height: 430px) { .nm-sum-head { padding: 8px 46px 7px; } .nm-sum-kick { display: none; } .nm-sum-body { padding: 8px 12px; } .nm-sum-foot { padding: 8px 12px 9px; } }
+    @media (max-width: 420px) { .nm-sum-grid, .nm-sum-stats { grid-template-columns: 1fr; } }
     /* ===== k14 • MOLDURAS DE KÁRMENOR (viewport + janelas) ===== */
     #nmFrame { position: fixed; inset: 0; z-index: 30; pointer-events: none; }
     #nmFrame::before { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 90px rgba(10,6,4,.55), inset 0 0 0 1px rgba(0,229,255,.18); }
@@ -3153,7 +3317,29 @@ inherits: false;
   <div id="leInv" class="hidden le-inv"></div>
   <div id="leFloat" class="hidden le-float"></div>
   <!-- k14 • Moldura de Kármenor (não bloqueia toques) -->
-  <div id="nmFrame" aria-hidden="true"><i class="tl t"></i><i class="tl b"></i><i class="tv l"></i><i class="tv r"></i><span class="cn a"><i></i><i></i></span><span class="cn b"><i></i><i></i></span><span class="cn c"><i></i><i></i></span><span class="cn d"><i></i><i></i></span></div>
+  <div id="nmFrame" aria-hidden="true"><i class="tl t"></i><i class="tl b"></i><i class="tv l"></i><i class="tv r"></i><span class="cn a"><i></i><i></i></span><span class="cn b"><i></i><i></i></span><span class="cn c"><i></i><i></i></span><span class="cn d"><i></i><i></i></span><i class="hz t"></i><i class="hz b"></i><i class="hz l"></i><i class="hz r"></i><i class="rv" style="left:50%;top:1px"></i><i class="rv" style="left:50%;bottom:1px"></i><i class="rv" style="left:1px;top:50%"></i><i class="rv" style="right:1px;top:50%"></i></div>
+  <!-- k15 • Enclave: aba fixa na borda central-esquerda + gaveta de chat -->
+  <button id="encTab" type="button" class="enc-tab hidden" onclick="encOpenDrawer()" aria-label="Chat do Enclave"><span>💬</span><small>ENCLAVE</small><span id="encBadge" class="pip is-zero">0</span></button>
+  <aside id="encDrawer" class="enc-drawer" aria-label="Chat do Enclave">
+    <div class="enc-head"><div id="encHead" style="display:contents"></div><button type="button" class="enc-col" onclick="encOpenDrawer(false)" aria-label="Recolher">◀</button></div>
+    <div id="encBody" class="enc-body"></div>
+    <div id="encFoot" class="enc-foot hidden">
+      <div id="encQuick" class="enc-quick"></div>
+      <div class="enc-in"><input id="encInput" type="text" maxlength="160" placeholder="Transmitir ao Enclave…" onkeydown="if(event.key==='Enter'){event.preventDefault();encSendText()}"><button type="button" class="enc-btn" onclick="encSendText()" aria-label="Enviar">➤</button></div>
+      <div class="enc-acts2"><button type="button" class="enc-btn enc-don" onclick="encRequest()">🆘 Pedir Reforços</button><button type="button" class="enc-btn enc-fight" onclick="encPostChallenge()">⚔️ Publicar Desafio</button></div>
+      <div id="encPodInfo" class="enc-pod"></div>
+    </div>
+    <div id="encPick" class="enc-pick hidden"></div>
+  </aside>
+  <!-- k15 • Enclave: meu Enclave / procurar / fundar -->
+  <div id="encModal" class="hidden k-modal" role="dialog" aria-label="Enclaves">
+    <div class="k-panel enc-panel">
+      <div class="k-head"><div><span class="k-kicker">TORRE DE TRANSMISSÃO • FACÇÕES DA RESISTÊNCIA</span><h2 class="k-title">📡 Enclaves de Kármenor</h2></div><button type="button" class="k-close" onclick="closeModal('encModal')" aria-label="Fechar">✕</button></div>
+      <div id="encModalBody" class="k-body"></div>
+    </div>
+  </div>
+  <!-- k15 • editor de layouts: pílula para recolher/mostrar o topo -->
+  <button id="leTopPill" type="button" class="le-pill hidden" onclick="nmLeToggleTop()">▲ Recolher Topo</button>
   <div id="profileModal" class="hidden k-modal" role="dialog" aria-label="Perfil do Comandante">
     <div class="k-panel">
       <div class="k-head"><div><span class="k-kicker">RESISTÊNCIA DE KÁRMENOR</span><h2 class="k-title">🪪 COMANDANTE</h2></div><button type="button" class="k-close" onclick="closeModal('profileModal')" aria-label="Fechar">✕</button></div>
@@ -3206,7 +3392,7 @@ inherits: false;
         <!-- Section A: 1-Click Army Presets -->
         <div>
           <div class="flex justify-between items-center mb-2.5">
-            <h3 class="font-orbitron text-xs sm:text-sm font-bold text-amber-300 uppercase tracking-wider">⚡ Predefinições de Exército (1 Clique = Exército Pronto na Hora)</h3>
+            <div id="armyTabs" class="army-tabs"></div>
             <button onclick="clearCurrentArmy()" class="text-[11px] font-orbitron text-rose-300 hover:text-rose-200 underline">Dispensar Exército Atual</button>
           </div>
           <div id="presetsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
@@ -3259,22 +3445,30 @@ inherits: false;
   </div>
 
   <!-- MODAL 4: RELATÓRIO PÓS-INVASÃO -->
-  <div id="raidSummaryModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="salvage-panel w-full max-w-md rounded-2xl border-amber-500/60 p-6 text-center space-y-4">
-      <div class="text-xs font-orbitron uppercase tracking-widest text-amber-400">RELATÓRIO DA OPERAÇÃO TÁTICA</div>
-      <h2 id="summaryTitle" class="font-orbitron text-2xl font-black text-white">VITÓRIA DA RESISTÊNCIA!</h2>
-      <div id="summaryStars" class="text-4xl tracking-widest">⭐⭐⭐</div>
-      <div id="summaryDestruction" class="font-mono text-sm text-stone-300">Destruição Total: 100%</div>
-      <div class="p-3.5 rounded-xl bg-stone-950/90 border border-stone-800 space-y-1.5 text-sm">
-        <div class="text-xs font-orbitron text-stone-400 uppercase mb-1">Saque Transferido para a Colônia</div>
-        <div id="summaryLootCrypto" class="font-mono font-bold text-[#FFB800]">+0 Hash Credits</div>
-        <div id="summaryLootNutrient" class="font-mono font-bold text-[#00F5A0]">+0 Nutrientes Básicos</div>
-        <div id="summaryLootQuantum" class="font-mono font-bold text-[#B829FF]">+0 Quantum Core</div>
-        <div id="summaryLootNanites" class="font-mono font-bold text-[#38bdf8]">+0 Nanites</div>
+  <div id="raidSummaryModal" class="hidden fixed inset-0 nm-sum" role="dialog" aria-label="Relatório de Invasão">
+    <div class="nm-sum-card">
+      <div class="nm-sum-head">
+        <button type="button" class="nm-sum-x" onclick="confirmReturnToColony()" aria-label="Voltar para a Colônia">✕</button>
+        <div class="nm-sum-kick">RELATÓRIO DA OPERAÇÃO TÁTICA</div>
+        <h2 id="summaryTitle">VITÓRIA DA RESISTÊNCIA!</h2>
+        <div class="nm-sum-row"><div id="summaryStars">⭐⭐⭐</div><div id="summaryDestruction">Destruição Total: 100%</div></div>
       </div>
-      <button onclick="confirmReturnToColony()" class="w-full py-2.5 rounded-xl bg-amber-500/30 hover:bg-amber-500/45 border border-amber-400 text-amber-100 font-orbitron text-sm font-bold">
-        Retornar à Colônia
-      </button>
+      <div class="nm-sum-body">
+        <div class="nm-sum-loot">
+          <div class="nm-sum-lh">Saque Transferido para a Colônia</div>
+          <div class="nm-sum-grid">
+            <div id="summaryLootCrypto" class="text-[#FFB800]">+0 Hash Credits</div>
+            <div id="summaryLootNutrient" class="text-[#00F5A0]">+0 Nutrientes Básicos</div>
+            <div id="summaryLootQuantum" class="text-[#B829FF]">+0 Quantum Core</div>
+            <div id="summaryLootNanites" class="text-[#38bdf8]">+0 Nanites</div>
+          </div>
+        </div>
+        <div id="nmSumStats" class="nm-sum-stats"></div>
+      </div>
+      <div class="nm-sum-foot">
+        <button id="nmSumNext" type="button" class="nm-sum-next hidden" onclick="nmSumNext()">▶ PRÓXIMA FASE</button>
+        <button type="button" class="nm-sum-exit" onclick="confirmReturnToColony()">🏭 SAIR / VOLTAR PARA A COLÔNIA</button>
+      </div>
     </div>
   </div>
 
@@ -3816,7 +4010,7 @@ inherits: false;
       if (b.rate) stats += ` • Produção: ${b.rate}/h`;
       if (b.cap) stats += ` • Capacidade: ${b.cap.toLocaleString('pt-BR')}`;
       if (b.housing) stats += ` • Alojamento: ${20 + (b.level - 1) * 5} Tropas`;
-      if (b.category === 'DEFENSE' && b.fireRate) stats += ` • Dano: ${defenseDpsAt(b, b.level)} DPS`;
+      if (b.category === 'DEFENSE' || (b.category === 'CORE' && b.level >= INTEGRATED_DEFENSE_UNLOCK)) stats += ` • ${nmDefTelemetry(b, b.level).replace(/^HP Total [^•]+• /, '')}`;
       if (b.category === 'UAP_HANGAR') stats += ` • Slots de UAP: ${uapCapacity(b.level)} • UAPs até Nv.${uapMaxLevel(b.level)}`;
       document.getElementById('inspStats').innerText = stats;
 
@@ -4044,7 +4238,7 @@ inherits: false;
       b.batchIndex = 0;
       b.batchSize = 0;
       b.height += 2.5;
-      b.maxHp = b.hp = Math.round(b.maxHp * 1.25);
+      b.maxHp = b.hp = nmBalHpAt(b);
 
       if (b.rate) {
         b.rate = Math.round(b.rate * 1.45);
@@ -5105,8 +5299,7 @@ inherits: false;
                 <div class="font-orbitron text-xs font-bold text-white">${t.name}</div>
               </div>
               <div class="text-[11px] font-mono bg-stone-900/90 p-2 rounded-lg border border-stone-800 space-y-0.5">
-                <div class="text-stone-300">HP: <span class="text-white font-bold">${curHp}</span> ${!isMax ? `<span class="text-emerald-400">→ ${nextHp}</span>` : ''}</div>
-                <div class="text-stone-300">${t.id === 'HEALER' ? 'Cura' : 'DPS'}: <span class="text-white font-bold">${curDps}</span> ${!isMax ? `<span class="text-emerald-400">→ ${nextDps}</span>` : ''}</div>
+                ${nmTelemetry('T', t.id, curLvl, !isMax)}
               </div>
             </div>
             <div class="space-y-1.5">
@@ -5164,8 +5357,7 @@ inherits: false;
                 </div>
               </div>
               <div class="text-[11px] font-mono bg-stone-900/90 p-2 rounded-lg border border-stone-800 space-y-0.5 mb-2">
-                <div class="text-stone-300">HP: <span class="text-white font-bold">${curHp}</span> ${!isMax ? `<span class="text-amber-400">→ ${nextHp}</span>` : ''}</div>
-                <div class="text-stone-300">DPS: <span class="text-white font-bold">${curDps}</span> ${!isMax ? `<span class="text-amber-400">→ ${nextDps}</span>` : ''}</div>
+                ${nmTelemetry('H', h.id, curLvl, !isMax)}
               </div>
               <div class="text-[10px] text-cyan-200 bg-cyan-950/40 border border-cyan-500/30 p-2 rounded-lg">
                 <strong>Suprema (${h.abilityName}):</strong> ${h.abilityDesc}
@@ -5387,7 +5579,7 @@ inherits: false;
     // ---- especificações por tipo ----
     function upcBuildingSpec(b) {
       const spec = getBuildingUpgradeSpec(b), L = b.level, N = spec.nextLvl, stats = [];
-      stats.push(upcStat('Integridade', b.maxHp, Math.round(b.maxHp * 1.25), ' HP'));
+      stats.push(upcStat('HP Total', b.maxHp, nmBalHpAt(b, N), ' HP', { pct: 12 }));
       if (b.rate) {
         stats.push(upcStat('Produção', b.rate, Math.round(b.rate * 1.45), '/h'));
         stats.push(upcStat('Buffer interno', b.maxBuffer, Math.round(b.maxBuffer * 1.5), ''));
@@ -5409,7 +5601,7 @@ inherits: false;
     }
     function upcWallSpec(walls) {
       const info = getWallBatchInfo(walls), w = walls[0], n = walls.length;
-      const before = w.maxHp, after = Math.round(w.maxHp * 1.25), busy = getBusyDronesCount();
+      const before = w.maxHp, after = nmBalHpAt(w, info.nextLvl), busy = getBusyDronesCount();
       return {
         kind: 'walls', icon: '🧱', crop: w, name: n > 1 ? 'Muralha Hard-Light (lote)' : (w.name || 'Muralha Hard-Light'), from: w.level, to: info.nextLvl,
         stats: [upcStat('Integridade por segmento', before, after, ' HP'), upcStat('Integridade total do lote', before * n, after * n, ' HP')],
@@ -6506,7 +6698,7 @@ inherits: false;
         for (let y = 5.5; y <= 11.5; y += 1) { ew('ew_l_' + y, 4.5, y); ew('ew_r_' + y, 12.5, y); }
       }
 
-      initialEnemyHP = state.buildings.filter(b => b.category !== 'WALL').reduce((s, b) => s + b.maxHp, 0);
+      initialEnemyHP = nmBalRaid(state.buildings).filter(b => b.category !== 'WALL').reduce((s, b) => s + b.maxHp, 0);
 
       document.getElementById('raidStatusPanel').classList.remove('hidden');
       document.getElementById('raidDock').classList.remove('hidden');
@@ -6620,7 +6812,7 @@ inherits: false;
           spawnTroopEntity('SNIPER', heroUnit.gx + (Math.random() - 0.5), heroUnit.gy + (Math.random() - 0.5));
         }
       } else if (hid === 'AEGIS') {
-        activeZones.push({ type: 'NANITE_CLOUD', gx: heroUnit.gx, gy: heroUnit.gy, radius: 3.8, duration: 5.0, color: '#00F5A0', healPerSec: Math.round(95 * (1 + ((state.heroLevels.AEGIS || 1) - 1) * 0.18)) });
+        activeZones.push({ type: 'NANITE_CLOUD', gx: heroUnit.gx, gy: heroUnit.gy, radius: 3.8, duration: 5.0, color: '#00F5A0', healPerSec: Math.round(NM_BAL_LYR_HEAL * nmBalMul(state.heroLevels.AEGIS || 1)) });
         triggerBurst(pos.x, pos.y - 15, '#00F5A0', 'LYR: ABRAÇO DA MASMORRA!');
       }
 
@@ -7066,6 +7258,7 @@ inherits: false;
         return;
       }
 
+      if (deploySelection.kind === 'POD') { encPodDeploy(cx, cy); return; }
       if (deploySelection.kind === 'TROOP') {
         const tid = deploySelection.id;
         if ((raidInventory[tid] || 0) <= 0) return;
@@ -7317,7 +7510,7 @@ inherits: false;
           if (u.stealthTimer > 0) u.stealthTimer = Math.max(0, u.stealthTimer - dt);
 
           if (u.type === 'HEALER') {
-            const allies = activeUnits.filter(a => a.hp > 0 && a.domain === 'GROUND');
+            const allies = activeUnits.filter(a => a.hp > 0 && (a.domain === 'GROUND' || a.type === 'VTOL'));
             if (allies.length > 0) {
               allies.sort((a, b) => (a.hp / a.maxHp) - (b.hp / b.maxHp));
               const pat = allies[0];
@@ -7409,11 +7602,13 @@ inherits: false;
               u.attackCooldown -= dt;
               if (u.attackCooldown <= 0) {
                 const furyOn = u.furyT > 0;
-                u.attackCooldown = 0.5 / (furyOn ? 1 + (u.furySpd || 0.3) : 1);
-                let dmg = u.dps * 0.5 * (furyOn ? 1 + (u.furyDps || 0.45) : 1);
-                if (u.type === 'LEECH' && u.currentTarget.category.startsWith('RESOURCE')) dmg *= 2.0;
-                if (u.type === 'BREACHER' && u.currentTarget.category === 'WALL') dmg *= 2.0;
+                const aInt = u.atkInt || 0.5;
+                u.attackCooldown = aInt / (furyOn ? 1 + (u.furySpd || 0.3) : 1);
+                let dmg = u.dps * aInt * (furyOn ? 1 + (u.furyDps || 0.45) : 1);
+                if (u.type === 'LEECH' && /^(RESOURCE|STORAGE)/.test(u.currentTarget.category)) dmg *= 2.0;
+                if (u.type === 'BREACHER' && u.currentTarget.category === 'WALL') dmg *= 4.0;
                 u.currentTarget.hp -= dmg;
+                if (u.splash > 0 && u.type !== 'BREACHER') nmBalUnitSplash(u, u.currentTarget, dmg);
                 u.lastShotAt = performance.now();
 
                 const tPos = gridToScreen(u.currentTarget.gx, u.currentTarget.gy);
@@ -7431,7 +7626,7 @@ inherits: false;
                     state.buildings.forEach(w => {
                       if (w === tgt || w.hp <= 0 || w.category !== 'WALL') return;
                       if (Math.hypot(w.gx - tgt.gx, w.gy - tgt.gy) <= 1.3) {
-                        w.hp -= u.dps;
+                        w.hp -= u.dps * (u.atkInt || 0.5) * 4;
                         if (w.hp <= 0) craters.push({ gx: w.gx, gy: w.gy, size: w.size });
                       }
                     });
@@ -7485,14 +7680,14 @@ inherits: false;
               b.cooldown = b.fireRate;
               const p1 = gridToScreen(b.gx, b.gy), p2 = gridToScreen(lad.gx, lad.gy);
               nmProj(p1.x, p1.y - b.height, p2.x, p2.y - 22, b.color, 0.16);
-              lad.hp -= 55;
+              lad.hp -= (b.dmg || 55);
               if (lad.hp <= 0) collapseLadder(lad);
             } else if (nearest) {
               b.cooldown = b.fireRate;
               const p1 = gridToScreen(b.gx, b.gy);
               const p2 = gridToScreen(nearest.gx, nearest.gy);
               nmProj(p1.x, p1.y - b.height, p2.x, p2.y - (nearest.domain === 'AIR' ? 26 : 8), b.color, 0.16);
-              nearest.hp -= 55;
+              nmBalDefHit(b, nearest);
             }
           }
         });
@@ -8247,7 +8442,7 @@ inherits: false;
         ctx.restore();
       }
 
-      if (b.level === 0) {
+      if (b.level === 0 && !(b.category === 'ENCLAVE' && !(b.upgradeEndTime > Date.now()))) {
         // estrutura em construção: holograma de planta + esqueleto translúcido
         const bp = [gp(b.gx - b.size / 2, b.gy - b.size / 2), gp(b.gx + b.size / 2, b.gy - b.size / 2), gp(b.gx + b.size / 2, b.gy + b.size / 2), gp(b.gx - b.size / 2, b.gy + b.size / 2)];
         ctx.save(); ctx.setLineDash([4, 3]); ctx.lineDashOffset = -performance.now() / 70; gpoly(bp, 'rgba(34,211,238,.08)', 'rgba(34,211,238,.7)', 1.2); ctx.restore();
@@ -10116,7 +10311,7 @@ inherits: false;
     // k9 • PRÉ-CARREGADOR PROGRESSIVO (estilo Clash of Clans) + OTA via GitHub
     // 5 etapas sequenciais com pausas de quadro: nada pesado é criado ao mesmo tempo.
     // =========================================================================
-    const NM_CLIENT_VERSION = '1.6.0';
+    const NM_CLIENT_VERSION = '1.7.0';
     const NM_REPO = 'SturtEw/necromaquina-nexus-2184';
     const NM_OTA_URL = `https://raw.githubusercontent.com/${NM_REPO}/main/version.json`;
     const NM_RELEASES_URL = `https://github.com/${NM_REPO}/releases/latest`;
@@ -10498,7 +10693,7 @@ inherits: false;
         state.buildings = pvpBuildEnemy(opp);
         GRID_SIZE = opp.g;
         try { ensureWorldForGrid(true); } catch (e) { }
-        initialEnemyHP = state.buildings.filter(b => b.category !== 'WALL').reduce((s, b) => s + b.maxHp, 0);
+        initialEnemyHP = nmBalRaid(state.buildings).filter(b => b.category !== 'WALL').reduce((s, b) => s + b.maxHp, 0);
         try { if (typeof buildWallIndex === 'function') buildWallIndex(); } catch (e) { }
         try { camHome = null; camAnchor = null; } catch (e) { }
         centerCamera(); updateRaidStats();
@@ -10911,7 +11106,7 @@ inherits: false;
           if (tpl === 'WALL') { base.name = o.name || 'Muralha Inquisitorial'; base.color = '#f43f5e'; }
         }
         const hp = Math.round(base.hp * (tpl === 'CORE' ? 1 + (lvl - 1) * 0.3 : 1 + (lvl - 1) * 0.35) * (o.hp || 1));
-        list.push(Object.assign(base, { level: lvl, gx, gy, hp, maxHp: hp, cooldown: 0, stunnedTimer: 0 }));
+        list.push(Object.assign(base, { _hpMul: o.hp || 1, level: lvl, gx, gy, hp, maxHp: hp, cooldown: 0, stunnedTimer: 0 }));
       };
       const wall = (gx, gy, o) => add('WALL', gx, gy, o);
       const hline = (x0, x1, y, skip = [], o) => { for (let x = x0; x <= x1 + 1e-6; x += 1) if (!skip.some(s => Math.abs(s - x) < 0.01)) wall(x, y, o); };
@@ -11234,7 +11429,7 @@ inherits: false;
           state.buildings = campLayout(st.lvl, st.build);
           GRID_SIZE = RAID_GRID;
           try { ensureWorldForGrid(true); } catch (e) { }
-          initialEnemyHP = state.buildings.filter(b => b.category !== 'WALL').reduce((s, b) => s + b.maxHp, 0);
+          initialEnemyHP = nmBalRaid(state.buildings).filter(b => b.category !== 'WALL').reduce((s, b) => s + b.maxHp, 0);
           raidTimeRemaining = st.time || 180;
           try { if (typeof buildWallIndex === 'function') buildWallIndex(); } catch (e) { }
           try { camHome = null; camAnchor = null; } catch (e) { }
@@ -11555,7 +11750,7 @@ inherits: false;
         activeUnits = []; projectiles = []; activeZones = []; craters = []; ladders = []; airstrikes = []; shockwaves = [];
         state.buildings = pvpBuildEnemy(lay); GRID_SIZE = lay.g;
         try { ensureWorldForGrid(true); } catch (e) { }
-        initialEnemyHP = state.buildings.filter(b => b.category !== 'WALL').reduce((s, b) => s + b.maxHp, 0);
+        initialEnemyHP = nmBalRaid(state.buildings).filter(b => b.category !== 'WALL').reduce((s, b) => s + b.maxHp, 0);
         try { if (typeof buildWallIndex === 'function') buildWallIndex(); } catch (e) { }
         try { camHome = null; camAnchor = null; } catch (e) { }
         centerCamera();
@@ -12004,7 +12199,7 @@ inherits: false;
         let nx = document.getElementById('wallBatchNext');
         if (!nx) { nx = document.createElement('div'); nx.id = 'wallBatchNext'; nx.className = 'wb-next'; box.insertBefore(nx, box.querySelector('.wb-tools')); }
         const info = getWallBatchInfo(), w = info.walls[0];
-        nx.innerHTML = w ? `<b>Nv.${w.level} → Nv.${info.nextLvl}</b> <i>•</i> HP por muro ${w.maxHp.toLocaleString('pt-BR')} → <b>${Math.round(w.maxHp * 1.25).toLocaleString('pt-BR')}</b> <i>•</i> seleção mantida para evoluir em sequência` : '';
+        nx.innerHTML = w ? `<b>Nv.${w.level} → Nv.${info.nextLvl}</b> <i>•</i> HP por muro ${w.maxHp.toLocaleString('pt-BR')} → <b>${nmBalHpAt(w, info.nextLvl).toLocaleString('pt-BR')}</b> <i>•</i> seleção mantida para evoluir em sequência` : '';
         return r;
       }; }
     // quando o lote termina (tempo ou Nanites), o painel volta já no próximo nível com os mesmos muros
@@ -12554,6 +12749,936 @@ inherits: false;
         if (pvpCfg() && pvpStore.account) cloudPull(true).catch(() => { });
       } catch (e) { }
     }, 7000);
+
+    // =========================================================================
+    // k15 • BALANCEAMENTO DE COMBATE (PvP justo + telemetria transparente)
+    // Curva única de +12% por nível (exponencial) para tropas, heróis, defesas, muralhas e estruturas.
+    // Cada ataque = Dano por Ataque a cada Tempo entre Ataques  →  DPS Efetivo = Dano / Tempo.
+    // =========================================================================
+    const NM_BAL_GROWTH = 1.12;
+    function nmBalMul(lvl) { return Math.pow(NM_BAL_GROWTH, Math.max(0, (lvl | 0 || 1) - 1)); }
+    const NM_BAL_TROOPS = {
+      SCOUT:      { name: 'Autômato Sucateiro',   space: 1,  hp: 110,  dmg: 16,  int: 0.8, range: 0.9, fav: 'Qualquer estrutura' },
+      SNIPER:     { name: 'Atirador Rail',        space: 2,  hp: 95,   dmg: 36,  int: 1.5, range: 5.0, fav: 'Qualquer estrutura (longo alcance)' },
+      LEECH:      { name: 'Rato-Coletor',         space: 1,  hp: 75,   dmg: 14,  int: 0.7, fav: 'Recursos', mult: '2× em Rigs, Recicladores, Servidores e Tanques' },
+      BREACHER:   { name: 'Demolidor Térmico',    space: 2,  hp: 90,   dmg: 120, int: 1.0, fav: 'Muralhas', mult: '4× em muralhas (480) • área 1,3 casa • carga única' },
+      MECH:       { name: 'Colosso de Sucata',    space: 5,  hp: 680,  dmg: 48,  int: 1.6, fav: 'Defesas' },
+      CASTER:     { name: 'Conjurador de Éter',   space: 4,  hp: 210,  dmg: 68,  int: 1.4, range: 2.8, fav: 'Qualquer estrutura' },
+      VTOL:       { name: 'Bombardeiro VTOL',     space: 6,  hp: 540,  dmg: 95,  int: 2.2, splash: 1.0, fav: 'Defesas', mult: 'Bombas em área (1 casa) • ignora muralhas' },
+      HEALER:     { name: 'Drone Nano-Reparador', space: 8,  hp: 420,  dmg: 36,  int: 1.0, heal: true, fav: 'Aliados terrestres', mult: 'Cura contínua (HP/s)' },
+      JUGGERNAUT: { name: 'TITAN-X Juggernaut',   space: 12, hp: 1750, dmg: 120, int: 2.0, splash: 0.9, fav: 'Defesas', mult: 'Pisada em área (0,9 casa)' }
+    };
+    const NM_BAL_HEROES = {
+      VALKYRIE:  { hp: 600, dmg: 85, int: 1.0, fav: 'Qualquer estrutura (furtivo na Suprema)' },
+      COMMANDER: { hp: 950, dmg: 76, int: 1.2, fav: 'Linha de frente' },
+      AEGIS:     { hp: 700, dmg: 53, int: 1.1, fav: 'Suporte aéreo' }
+    };
+    // Defesas: alvo 'GROUND' | 'AIR' | 'BOTH'; splash em casas
+    const NM_BAL_DEF = {
+      TURRET: { hp: 620, dmg: 22, int: 0.8, tgt: 'GROUND', label: 'Terrestre' },
+      RAIL:   { hp: 560, dmg: 24, int: 1.0, tgt: 'BOTH',   label: 'Terrestre/Aéreo' },
+      MORTAR: { hp: 580, dmg: 65, int: 3.2, tgt: 'GROUND', splash: 1.8, label: 'Terrestre • área 1,8 casa' },
+      SAM:    { hp: 600, dmg: 72, int: 1.0, tgt: 'AIR',    splash: 1.0, label: 'Aéreo • flak em área 1 casa' },
+      CORE:   { hp: 1800, dmg: 28, int: 0.75, tgt: 'BOTH', label: 'Terrestre/Aéreo (Defesa Integrada Nv.10)' }
+    };
+    const NM_BAL_WALL_HP = 450;
+    const NM_BAL_LYR_HEAL = 48;
+    const nmFmtS = v => (Math.round(v * 10) / 10).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + 's';
+    const nmFmt1 = v => (Math.round(v * 10) / 10).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+
+    // aplica a tabela ao catálogo (nomes, espaço, HP e DPS de referência; o combate usa dmg/int)
+    for (const [id, s] of Object.entries(NM_BAL_TROOPS)) {
+      const t = TROOP_CATALOG[id]; if (!t) continue;
+      Object.assign(t, { name: s.name, space: s.space, hp: s.hp, dmg: s.dmg, atkInt: s.int, dps: Math.round(s.dmg / s.int * 10) / 10, splash: s.splash || 0 });
+      if (s.range) t.range = s.range;
+    }
+    for (const [id, s] of Object.entries(NM_BAL_HEROES)) { const h = HERO_CATALOG[id]; if (h) Object.assign(h, { baseHp: s.hp, baseDmg: s.dmg, atkInt: s.int, baseDps: Math.round(s.dmg / s.int * 10) / 10 }); }
+    for (const k of ['TURRET', 'RAIL', 'MORTAR', 'SAM']) { const t = BUILD_TEMPLATES[k], d = NM_BAL_DEF[k]; if (t) { t.hp = d.hp; t.fireRate = d.int; t.defenseType = d.tgt; } }
+    BUILD_TEMPLATES.WALL.hp = NM_BAL_WALL_HP;
+    HERO_CORE_REQ.AEGIS = 8; // Lyr desperta no Núcleo Nv.8
+    // mais defesas por Núcleo: o alojamento cresce ~10× do Nv.1 ao Nv.10, então a malha defensiva acompanha
+    //                    Núcleo Nv:  1  2  3  4  5  6  7  8  9  10
+    BUILD_LIMITS.TURRET = [1, 2, 2, 3, 3, 4, 4, 5, 5, 6];
+    BUILD_LIMITS.RAIL   = [0, 1, 1, 1, 2, 2, 3, 3, 4, 4];
+    BUILD_LIMITS.MORTAR = [0, 0, 1, 1, 1, 2, 2, 3, 3, 3];
+    BUILD_LIMITS.SAM    = [0, 0, 0, 0, 1, 1, 2, 2, 3, 4];
+
+    // identifica o tipo de balanceamento de qualquer estrutura (própria, PvP, IA ou campanha)
+    function nmBalKey(b) {
+      if (b.category === 'CORE') return 'CORE';
+      if (b.category === 'WALL') return 'WALL';
+      if (b.category !== 'DEFENSE') return b.tpl && BUILD_TEMPLATES[b.tpl] ? b.tpl : null;
+      if (b.tpl && NM_BAL_DEF[b.tpl]) return b.tpl;
+      const n = (b.id || '') + ' ' + (b.name || '');
+      if (b.defenseType === 'AIR' || /\bsam\b|intercept/i.test(n)) return 'SAM';
+      if (/mortar|morteiro/i.test(n)) return 'MORTAR';
+      if (/rail|trilho/i.test(n)) return 'RAIL';
+      return 'TURRET';
+    }
+    function nmBalHpAt(b, lvl) {
+      const k = nmBalKey(b), L = lvl == null ? (b.level || 1) : lvl, m = nmBalMul(Math.max(1, L));
+      let base = k === 'WALL' ? NM_BAL_WALL_HP : NM_BAL_DEF[k] ? NM_BAL_DEF[k].hp : k && BUILD_TEMPLATES[k] ? BUILD_TEMPLATES[k].hp : null;
+      if (base == null) return b.maxHp || b.hp || 100;
+      return Math.round(base * m * (b._hpMul || 1));
+    }
+    function nmBalDefAt(b, lvl) {
+      const d = NM_BAL_DEF[nmBalKey(b)]; if (!d) return null;
+      const L = Math.max(1, lvl == null ? (b.level || 1) : lvl), dmg = Math.round(d.dmg * nmBalMul(L) * (b._cb || 1));
+      return { dmg, int: d.int, dps: dmg / d.int, tgt: d.tgt, splash: d.splash || 0, label: d.label };
+    }
+    // normaliza uma estrutura (HP pelo nível + parâmetros de tiro)
+    function nmBalApply(b, keepDamage) {
+      if (!b || b.category === 'DEBRIS') return b;
+      const k = nmBalKey(b);
+      if (k === 'CORE' || k === 'WALL' || (k && NM_BAL_DEF[k]) || (k && BUILD_TEMPLATES[k] && b.level > 0)) {
+        const mx = nmBalHpAt(b), f = keepDamage && b.maxHp ? Math.max(0, b.hp) / b.maxHp : 1;
+        b.maxHp = mx; b.hp = Math.round(mx * f);
+      }
+      const d = nmBalDefAt(b);
+      if (d && (b.category === 'DEFENSE' || b.category === 'CORE')) { b.fireRate = d.int; b.dmg = d.dmg; b.splash = d.splash; if (b.category === 'DEFENSE') b.defenseType = d.tgt; }
+      return b;
+    }
+    // Rede Defensiva do Núcleo: o alojamento de quem ataca cresce ~10× do Nv.1 ao Nv.10, então o Núcleo
+    // sincroniza as defesas (+7% de dano por nível do Núcleo) para manter o equilíbrio do PvP em todos os níveis
+    const nmCoreBoost = L => 1 + 0.07 * (Math.max(1, Math.min(10, L | 0 || 1)) - 1);
+    function nmBalList(list) { const c = list.find(b => b.category === 'CORE'), cb = nmCoreBoost(c ? c.level : 1); list.forEach(b => { b._cb = cb; nmBalApply(b, false); }); return list; }
+    // chamado no início de toda invasão (IA, campanha, ranqueada, amistosa)
+    function nmBalRaid(list) { return nmBalList(list); }
+    function nmBalVillage() { nmBalList((state.buildings || []).filter(b => b.level > 0)); }
+
+    // ---- golpes ----
+    function nmBalDefHit(b, target) {
+      const dmg = b.dmg || 55; target.hp -= dmg;
+      if (b.splash > 0) {
+        for (const o of activeUnits) {
+          if (o === target || o.hp <= 0 || o.domain !== target.domain) continue;
+          if (Math.hypot(o.gx - target.gx, o.gy - target.gy) <= b.splash) o.hp -= dmg;
+        }
+        const p = gridToScreen(target.gx, target.gy); triggerBurst(p.x, p.y - 6, b.color || '#ec4899', '');
+      }
+    }
+    function nmBalUnitSplash(u, tgt, dmg) {
+      if (!(u.splash > 0) || !tgt) return;
+      for (const o of state.buildings) {
+        if (o === tgt || o.hp <= 0 || o.category === 'DEBRIS') continue;
+        if (u.type !== 'BREACHER' && o.category === 'WALL' && u.domain === 'AIR') continue;
+        if (Math.hypot(o.gx - tgt.gx, o.gy - tgt.gy) <= u.splash + (o.size || 1) / 2) {
+          o.hp -= dmg; if (o.hp <= 0) craters.push({ gx: o.gx, gy: o.gy, size: o.size });
+        }
+      }
+    }
+
+    // ---- entidades de combate ----
+    spawnTroopEntity = function (tid, gx, gy) {
+      const t = TROOP_CATALOG[tid], lvl = state.troopLevels[tid] || 1, m = nmBalMul(lvl);
+      const dmg = (t.dmg || t.dps * 0.5) * m, int = t.atkInt || 0.5;
+      activeUnits.push({
+        type: tid, isHero: false, gx, gy,
+        hp: Math.round(t.hp * m), maxHp: Math.round(t.hp * m),
+        dps: dmg / int, atkInt: int, splash: t.splash || 0,
+        speed: t.speed, range: t.range, color: t.color, preferred: t.preferred, domain: t.domain, wallAggression: t.wallAggression,
+        stealthTimer: 0, attackCooldown: 0, repathTimer: 0, currentTarget: null, waypoints: []
+      });
+    };
+    spawnHeroEntity = function (hid, gx, gy) {
+      const h = HERO_CATALOG[hid], lvl = state.heroLevels[hid] || 1, m = nmBalMul(lvl), int = h.atkInt || 1;
+      const unit = {
+        type: hid, isHero: true, abilityUsed: false, gx, gy,
+        hp: Math.max(1, Math.round(h.baseHp * m * heroHpFrac(hid))), maxHp: Math.round(h.baseHp * m),
+        dps: (h.baseDmg || h.baseDps) * m / int, atkInt: int,
+        speed: h.speed, range: h.range, color: h.color, preferred: 'ANY', domain: h.domain, wallAggression: 0.9,
+        stealthTimer: 0, attackCooldown: 0, repathTimer: 0, currentTarget: null, waypoints: []
+      };
+      activeUnits.push(unit); activeHeroRefs[hid] = unit;
+      return unit;
+    };
+    heroMaxHpAt = function (hid, lvl) { return Math.round(HERO_CATALOG[hid].baseHp * nmBalMul(lvl)); };
+    defenseDpsAt = function (b, lvl) { const d = nmBalDefAt(b, lvl); return d ? Math.round(d.dps * 10) / 10 : 0; };
+
+    // ---- telemetria padronizada (HP • Dano/Ataque • Tempo entre Ataques • DPS Efetivo) ----
+    function nmTroopStats(tid, lvl) {
+      const t = TROOP_CATALOG[tid], s = NM_BAL_TROOPS[tid] || {}, m = nmBalMul(lvl), dmg = Math.round((t.dmg || 0) * m);
+      return { hp: Math.round(t.hp * m), dmg, int: t.atkInt || 1, dps: dmg / (t.atkInt || 1), fav: s.fav || '—', mult: s.mult || '', heal: !!s.heal, range: t.range };
+    }
+    function nmHeroStats(hid, lvl) {
+      const h = HERO_CATALOG[hid], s = NM_BAL_HEROES[hid] || {}, m = nmBalMul(lvl), dmg = Math.round((h.baseDmg || h.baseDps) * m);
+      return { hp: Math.round(h.baseHp * m), dmg, int: h.atkInt || 1, dps: dmg / (h.atkInt || 1), fav: s.fav || '—', mult: '', heal: false, range: h.range };
+    }
+    function nmTelemetry(kind, id, lvl, showNext) {
+      const S = kind === 'H' ? nmHeroStats : nmTroopStats, a = S(id, lvl), n = showNext ? S(id, lvl + 1) : null;
+      const nx = (v, f = x => x.toLocaleString('pt-BR')) => n ? ` <em>→ ${f(v)}</em>` : '';
+      return `<div class="nm-tel">
+        <div><span>HP Total</span><b>${a.hp.toLocaleString('pt-BR')}${nx(n && n.hp)}</b></div>
+        <div><span>${a.heal ? 'Cura por Pulso' : 'Dano por Ataque'}</span><b>${a.dmg}${nx(n && n.dmg)}</b></div>
+        <div><span>Tempo entre Ataques</span><b>${nmFmtS(a.int)}</b></div>
+        <div><span>${a.heal ? 'Cura Efetiva' : 'DPS Efetivo'}</span><b>${nmFmt1(a.dps)}${nx(n && n.dps, nmFmt1)}</b></div>
+        <div class="nm-tel-w"><span>🎯 Alvo favorito</span><b>${a.fav}</b></div>
+        ${a.mult ? `<div class="nm-tel-w"><span>✖ Multiplicador</span><b>${a.mult}</b></div>` : ''}
+      </div>`;
+    }
+    function nmDefTelemetry(b, lvl) {
+      const d = nmBalDefAt(b, lvl); if (!d) return '';
+      return `HP Total ${nmBalHpAt(b, lvl).toLocaleString('pt-BR')} • Dano por Ataque ${d.dmg} • Tempo entre Ataques ${nmFmtS(d.int)} • DPS Efetivo ${nmFmt1(d.dps)} (${d.label})`;
+    }
+
+    // ---- telas de evolução (confirmação) com a nova curva ----
+    upcTroopSpec = function (tid) {
+      const t = TROOP_CATALOG[tid], cur = state.troopLevels[tid] || 1, a = nmTroopStats(tid, cur), b = nmTroopStats(tid, cur + 1), s = NM_BAL_TROOPS[tid] || {};
+      return {
+        kind: 'troop', icon: t.icon, name: t.name, from: cur, to: cur + 1, roman: true,
+        stats: [upcStat('HP Total', a.hp, b.hp, ' HP', { pct: 12 }), upcStat(a.heal ? 'Cura por Pulso' : 'Dano por Ataque', a.dmg, b.dmg, '', { pct: 12 }),
+                upcStat('Tempo entre Ataques', a.int, b.int, 's'), upcStat(a.heal ? 'Cura Efetiva' : 'DPS Efetivo', Math.round(a.dps * 10) / 10, Math.round(b.dps * 10) / 10, '', { pct: 12 })],
+        visual: `Alvo favorito: ${s.fav || '—'}${s.mult ? ` • ${s.mult}` : ''}`,
+        cost: Math.round(350 * Math.pow(1.6, cur - 1)), currency: 'nutrients', nanitePer: 25, durationSec: 0,
+        drone: '🧬 Laboratório Neural & Hardware • calibração imediata (sem drone)'
+      };
+    };
+    heroUltValue = function (hid, lvl) {
+      const h = HERO_CATALOG[hid], a = nmHeroStats(hid, lvl);
+      if (hid === 'COMMANDER') return { label: `Suprema • ${h.abilityName} (DPS ativo)`, v: Math.round(a.dps * 1.6), unit: ' DPS' };
+      if (hid === 'VALKYRIE') return { label: `Suprema • ${h.abilityName} (DPS furtivo)`, v: Math.round(a.dps * 1.8), unit: ' DPS' };
+      return { label: `Suprema • ${h.abilityName} (cura/s)`, v: Math.round(NM_BAL_LYR_HEAL * nmBalMul(lvl)), unit: ' HP/s' };
+    };
+    upcHeroSpec = function (hid) {
+      const h = HERO_CATALOG[hid], cur = state.heroLevels[hid] || 1, a = nmHeroStats(hid, cur), b = nmHeroStats(hid, cur + 1);
+      const u0 = heroUltValue(hid, cur), u1 = heroUltValue(hid, cur + 1);
+      return {
+        kind: 'hero', icon: h.icon, name: h.name, from: cur, to: cur + 1,
+        stats: [upcStat('HP Total', a.hp, b.hp, ' HP', { pct: 12 }), upcStat('Dano por Ataque', a.dmg, b.dmg, '', { pct: 12 }), upcStat('Tempo entre Ataques', a.int, b.int, 's'),
+                upcStat('DPS Efetivo', Math.round(a.dps * 10) / 10, Math.round(b.dps * 10) / 10, '', { pct: 12 }), upcStat(u0.label, u0.v, u1.v, u0.unit)],
+        visual: h.abilityDesc, cost: Math.round(120 * Math.pow(1.55, cur - 1)), currency: 'quantum', nanitePer: 5, durationSec: 0,
+        drone: '🧬 Laboratório Neural & Hardware • sincronia imediata (sem drone)'
+      };
+    };
+
+    // =========================================================================
+    // k15 • TORRE DE TRANSMISSÃO DO ENCLAVE + CHAT DE CLÃ (Supabase: nx_enclave_*)
+    // =========================================================================
+    const ENC_UNLOCK = 4;
+    BUILD_TEMPLATES.ENCLAVE = { group: 'Enclave', icon: '📡', category: 'ENCLAVE', name: 'Torre de Transmissão do Enclave', size: 3.0, height: 44, hp: 1100, color: '#22d3ee', cost: 0, currency: 'crypto', build: 60, desc: 'Espira-rádio subterrânea de sucata: conecta você ao seu Enclave (chat, reforços e desafios).' };
+    BUILD_LIMITS.ENCLAVE = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1];
+    try { PVP_TPLS.add('ENCLAVE'); } catch (e) { }
+    const encCap = lvl => Math.min(30, 10 + 5 * Math.max(0, (lvl || 1) - 1));
+    const ENC = { open: false, data: null, msgs: [], last: 0, poll: 0, busy: false, err: '', tab: 'mine', list: [], q: '', inspect: null, inspectRows: [], unread: 0, seen: 0, loaded: false, pick: null };
+    const ENC_QUICK = ['🆘 Preciso de reforços!', '⚔️ Ataquem pelo flanco esquerdo!', '🛡️ Defesa reforçada, podem testar!', '🎁 Doando agora!', '👏 Bom ataque, comandante!', '📡 Na escuta.'];
+    const ENC_EMBLEMS = ['⚙️', '📡', '🔥', '💀', '🛡️', '⚡', '🐀', '🔮', '☢️', '🦾'];
+    function encTower() { return playerBuildings().find(b => b.tpl === 'ENCLAVE') || null; }
+    function encReady() { const t = encTower(); return !!(t && t.level > 0); }
+    function encState() { if (!state.enclave || typeof state.enclave !== 'object') state.enclave = { pod: {}, seen: 0 }; if (!state.enclave.pod) state.enclave.pod = {}; return state.enclave; }
+    function encPodCount() { return Object.values(encState().pod).reduce((a, b) => a + (b | 0), 0); }
+    function encPodSpace() { return Object.entries(encState().pod).reduce((a, [k, v]) => a + (TROOP_CATALOG[k] ? TROOP_CATALOG[k].space * v : 0), 0); }
+
+    // a torre existe em toda colônia (danificada até o Núcleo Nv.4), perto do perímetro
+    function encEnsureTower() {
+      if (gameMode !== 'BASE' || encTower()) return;
+      const spot = findFreeSpot('ENCLAVE', 2.5, GRID_SIZE / 2) || findFreeSpot('ENCLAVE', GRID_SIZE - 2.5, GRID_SIZE / 2) || findFreeSpot('ENCLAVE');
+      if (!spot) return;
+      const t = BUILD_TEMPLATES.ENCLAVE;
+      state.buildings.push({ id: 'enclave_tower', tpl: 'ENCLAVE', name: t.name, category: 'ENCLAVE', level: 0, gx: spot.x, gy: spot.y, size: t.size, hp: t.hp, maxHp: t.hp, color: t.color, height: t.height, stunnedTimer: 0, upgradeEndTime: null, upgradeDuration: 0, targetLevel: null });
+      try { nmInvalidateBake(); } catch (e) { }
+      saveState();
+    }
+
+    // ---- arte da torre (isométrica, procedural) ----
+    function encDrawTower(b) {
+      const cx = b.gx, cy = b.gy, s = b.size, t = performance.now() / 1000, broken = !(b.level > 0) && !(b.upgradeEndTime > Date.now());
+      const L = b.level || 0, base = gp(cx, cy);
+      gshadow(base[0], base[1] + 2, 46, 22, 0.75);
+      gprism(cx - s * 0.42, cy - s * 0.42, s * 0.84, s * 0.84, 0, 8, ['#5b564f', '#2a2622', '#45403a'], 'rgba(0,0,0,.4)');
+      gprism(cx - s * 0.3, cy - s * 0.3, s * 0.6, s * 0.6, 8, 10, ['#8C3F19', '#4A2511', '#6b3014']);
+      for (const [ox, oy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) gprism(cx + ox * s * 0.34 - 0.07, cy + oy * s * 0.34 - 0.07, 0.14, 0.14, 8, broken ? 14 : 22, ['#3b3631', '#1c1916', '#2a2622']);
+      const mastH = broken ? 46 : 64 + L * 3, tilt = broken ? 0.22 : 0;
+      gprism(cx - 0.2 + tilt, cy - 0.2, 0.4, 0.4, 18, mastH, ['#3a4656', '#141b24', '#222c38'], broken ? null : 'rgba(0,240,255,.35)');
+      const top = gp(cx + tilt * 2, cy, 18 + mastH), col = broken ? '#f97316' : '#00E5FF', pul = 0.5 + 0.5 * Math.sin(t * 3);
+      // bobinas da antena
+      for (let i = 0; i < (broken ? 2 : 3 + Math.min(3, L >> 1)); i++) {
+        const z = 30 + i * 12, p = gp(cx + tilt * (z / mastH), cy, z), a = broken ? 0.35 * (Math.random() < 0.15 ? 1 : 0.3) : 0.35 + 0.4 * Math.sin(t * 4 - i);
+        ctx.strokeStyle = col; ctx.globalAlpha = Math.max(0.1, a); ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(p[0], p[1], 14 - i, 6 - i * 0.4, 0, 0, 7); ctx.stroke(); ctx.globalAlpha = 1;
+      }
+      if (broken) {
+        if (Math.random() < 0.12) { for (let i = 0; i < 3; i++) gline([top[0], top[1]], [top[0] + (Math.random() - 0.5) * 26, top[1] + Math.random() * 18], '#fde68a', 1.2); }
+        gdot(top[0], top[1], 2.5, Math.random() < 0.5 ? '#f97316' : '#7c2d12');
+      } else {
+        gglow(top[0], top[1], 22 + pul * 8, col, 0.55); gdot(top[0], top[1], 3, '#e6feff');
+        ctx.strokeStyle = 'rgba(0,229,255,' + (0.4 * (1 - (t % 1.6) / 1.6)) + ')'; ctx.lineWidth = 1.5;
+        const r = 8 + ((t % 1.6) / 1.6) * 34; ctx.beginPath(); ctx.ellipse(top[0], top[1], r, r * 0.5, 0, 0, 7); ctx.stroke();
+      }
+      if (encPodCount() > 0 && !broken) { const q = gp(cx + s * 0.32, cy + s * 0.32, 18); gglow(q[0], q[1], 12, '#FFB800', 0.6); gdot(q[0], q[1], 3, '#FFB800'); }
+    }
+    { const _dsa = drawStructureArt; drawStructureArt = function (b) { if (b && b.category === 'ENCLAVE') { encDrawTower(b); return; } return _dsa.apply(this, arguments); }; }
+
+    // ---- inspetor: reconstruir / abrir Enclave ----
+    { const _ri = refreshInspector; refreshInspector = function () {
+        const r = _ri.apply(this, arguments);
+        const b = inspectedBuildingId && state.buildings.find(x => x.id === inspectedBuildingId);
+        if (!b || b.category !== 'ENCLAVE') return r;
+        const core = getNexusLevel(), sp = document.getElementById('btnOpenBuildingSpecial'), up = document.getElementById('btnUpgradeInsp'), bm = document.getElementById('btnBuyMissingAndUpgrade');
+        const building = b.upgradeEndTime && b.upgradeEndTime > Date.now();
+        if (b.level === 0 && !building) {
+          document.getElementById('inspLevelTag').innerText = 'DANIFICADA';
+          document.getElementById('inspStats').innerText = 'Relé de rádio em curto-circuito • faíscas na antena • sem sinal do Enclave';
+          if (core < ENC_UNLOCK) {
+            up.classList.add('hidden'); bm.classList.add('hidden');
+            sp.classList.remove('hidden'); sp.disabled = true; sp.innerText = `🔒 Requer Núcleo Nv. ${ENC_UNLOCK} para Reconstruir`;
+          } else {
+            sp.classList.add('hidden'); sp.disabled = false;
+          }
+        } else {
+          sp.disabled = false;
+          if (b.level > 0) { sp.classList.remove('hidden'); sp.innerText = '📡 Abrir Enclave'; }
+          document.getElementById('inspStats').innerText += ` • Reforços: ${encCap(b.level)} espaços${encPodCount() ? ` • 📦 ${encPodCount()} tropa(s) na torre` : ''}`;
+        }
+        return r;
+      }; }
+    { const _os = openSpecialBuildingModal; openSpecialBuildingModal = function () {
+        const b = state.buildings.find(x => x.id === inspectedBuildingId);
+        if (b && b.category === 'ENCLAVE') { if (b.level > 0) { closeInspector(); encOpenDrawer(true); } return; }
+        return _os.apply(this, arguments);
+      }; }
+    { const _sbu = startBuildingUpgrade; startBuildingUpgrade = function () {
+        const b = state.buildings.find(x => x.id === inspectedBuildingId);
+        if (b && b.category === 'ENCLAVE' && b.level === 0 && getNexusLevel() < ENC_UNLOCK) { showToast(`🔒 Requer Núcleo Nv. ${ENC_UNLOCK} para Reconstruir a Torre`, '#f97316'); return; }
+        return _sbu.apply(this, arguments);
+      }; }
+
+    // ---- servidor ----
+    async function encRpc(fn, args) { return rkRpc(fn, args || {}); }
+    function encErr(e) { const m = (e && e.message) || String(e); return m === 'offline' ? 'Servidor offline no momento.' : m; }
+    async function encLoadMine() {
+      try { ENC.data = await encRpc('nx_enclave_mine'); ENC.err = ''; } catch (e) { ENC.err = encErr(e); }
+      ENC.loaded = true; encRenderDrawer(); encRenderModal();
+    }
+    async function encPoll() {
+      if (ENC.busy || gameMode !== 'BASE' || !encReady() || document.hidden) return;
+      if (!pvpCfg()) return;
+      ENC.busy = true;
+      try {
+        if (!ENC.loaded) { ENC.data = await encRpc('nx_enclave_mine'); ENC.loaded = true; }
+        if (!ENC.data) { ENC.msgs = []; return; }
+        const r = await encRpc('nx_enclave_feed', { p_after: ENC.last });
+        if (!r || !r.enclave) { ENC.data = null; ENC.msgs = []; ENC.last = 0; return; }
+        const byId = new Map(ENC.msgs.map(m => [m.id, m]));
+        (r.msgs || []).forEach(m => byId.set(m.id, Object.assign(byId.get(m.id) || {}, m)));
+        ENC.msgs = [...byId.values()].sort((a, b) => a.id - b.id).slice(-120);
+        const maxId = ENC.msgs.length ? ENC.msgs[ENC.msgs.length - 1].id : 0;
+        const fresh = ENC.msgs.filter(m => m.id > ENC.last && m.owner !== r.me && m.kind !== 'system').length;
+        ENC.last = Math.max(ENC.last, maxId); ENC.me = r.me; ENC.err = '';
+        const es = encState();
+        if (ENC.open) { es.seen = ENC.last; ENC.unread = 0; } else if (fresh && ENC.last > (es.seen || 0)) ENC.unread = Math.min(99, ENC.unread + fresh);
+        // reforços doados para mim
+        if (ENC.msgs.some(m => m.kind === 'req' && m.owner === r.me && m.body && m.body.pending && Object.keys(m.body.pending).length)) {
+          const got = await encRpc('nx_enclave_claim');
+          const n = Object.values(got || {}).reduce((a, b) => a + (b | 0), 0);
+          if (n) {
+            Object.entries(got).forEach(([k, v]) => { if (TROOP_CATALOG[k]) es.pod[k] = (es.pod[k] || 0) + (v | 0); });
+            saveState(); showToast(`📦 ${n} reforço(s) do Enclave chegaram à sua Torre de Transmissão!`, '#00E5FF'); try { nmSfx('click'); } catch (e) { }
+          }
+        }
+      } catch (e) { ENC.err = encErr(e); }
+      finally { ENC.busy = false; encRenderDrawer(); encBadge(); }
+    }
+    function encSchedule() { clearInterval(ENC.poll); ENC.poll = setInterval(encPoll, ENC.open ? 3000 : 15000); }
+
+    // ---- gaveta de chat (borda central-esquerda) ----
+    function encBadge() {
+      const b = document.getElementById('encBadge'); if (!b) return;
+      b.textContent = ENC.unread > 9 ? '9+' : String(ENC.unread); b.classList.toggle('is-zero', !ENC.unread);
+      const tab = document.getElementById('encTab'); if (tab) tab.classList.toggle('has-pod', encPodCount() > 0);
+    }
+    function encOpenDrawer(force) {
+      ENC.open = force === true ? true : force === false ? false : !ENC.open;
+      document.body.classList.toggle('enc-open', ENC.open);
+      if (ENC.open) { ENC.unread = 0; encState().seen = ENC.last; encRenderDrawer(); encPoll(); }
+      encBadge(); encSchedule();
+    }
+    const encTime = iso => { try { return new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
+    function encMsgHTML(m) {
+      const mine = m.owner && m.owner === ENC.me, who = `${nmCrest(nmDivIdx(m.trophies), 16)}<b>${pvpEsc(m.callsign || '?')}</b><time>${encTime(m.created_at)}</time>`;
+      if (m.kind === 'system') return `<div class="enc-sys">📡 ${pvpEsc(m.text)}</div>`;
+      if (m.kind === 'text') return `<div class="enc-msg ${mine ? 'is-me' : ''}"><div class="enc-who">${who}</div><p>${pvpEsc(m.text)}</p></div>`;
+      if (m.kind === 'req') {
+        const b = m.body || {}, cap = b.cap || 10, fil = Math.min(cap, b.filled || 0), done = b.closed || fil >= cap;
+        const units = Object.entries(b.units || {}).map(([k, v]) => TROOP_CATALOG[k] ? `<span>${TROOP_CATALOG[k].icon}×${v}</span>` : '').join('');
+        return `<div class="enc-card enc-req ${mine ? 'is-me' : ''}"><div class="enc-who">${who}</div>
+          <div class="enc-ct">🆘 ${mine ? 'Seu pedido de reforços' : 'Pede reforços para a Torre do Enclave'}${m.text ? ` — “${pvpEsc(m.text)}”` : ''}</div>
+          <div class="enc-bar"><i style="width:${(fil / cap * 100).toFixed(0)}%"></i><span>${fil}/${cap} Espaços</span></div>
+          ${units ? `<div class="enc-units">${units}</div>` : ''}
+          ${mine ? `<small>${done ? '✓ Pedido completo' : 'Aguardando doações dos aliados…'}</small>` : done ? '<small>✓ Pedido completo</small>' : `<button type="button" class="enc-btn enc-don" onclick="encDonatePick(${m.id})">[ + Doar Tropa ]</button>`}
+        </div>`;
+      }
+      if (m.kind === 'challenge') {
+        return `<div class="enc-card enc-ch ${mine ? 'is-me' : ''}"><div class="enc-who">${who}</div>
+          <div class="enc-ct">⚔️ Desafio amistoso: ${pvpEsc(m.text || 'teste meu layout!')}</div><small>Sem troféus, sem saque, sem perder tropas.</small>
+          ${mine ? '' : `<button type="button" class="enc-btn enc-fight" onclick="encChallenge(${m.id})">[ ⚔️ Desafiar Layout ]</button>`}</div>`;
+      }
+      return '';
+    }
+    function encRenderDrawer() {
+      const host = document.getElementById('encBody'), head = document.getElementById('encHead'); if (!host || !head) return;
+      const d = ENC.data;
+      if (!encReady()) {
+        head.innerHTML = `<span class="enc-em">📡</span><div class="enc-hn"><b>Torre de Transmissão</b><small>Sinal fantasma</small></div>`;
+        host.innerHTML = `<div class="enc-empty"><div class="enc-big">🔒</div><b>${getNexusLevel() < ENC_UNLOCK ? `Requer Núcleo Nv. ${ENC_UNLOCK} para Reconstruir` : 'Reconstrua a Torre de Transmissão'}</b><p>A espira-rádio do Enclave está danificada no perímetro da colônia. ${getNexusLevel() < ENC_UNLOCK ? 'Evolua o Núcleo Clandestino para repará-la.' : 'Toque na torre e use um drone para reconstruí-la.'}</p>
+          ${getNexusLevel() >= ENC_UNLOCK ? '<button type="button" class="enc-btn" onclick="encFocusTower()">📍 Mostrar a Torre</button>' : ''}</div>`;
+        document.getElementById('encFoot').classList.add('hidden'); return;
+      }
+      if (!d) {
+        head.innerHTML = `<span class="enc-em">📡</span><div class="enc-hn"><b>Sem Enclave</b><small>Canal aberto</small></div><button type="button" class="enc-hb" onclick="encOpenModal('find')" aria-label="Enclaves">⚙️</button>`;
+        host.innerHTML = `<div class="enc-empty"><div class="enc-big">🛰️</div><b>Junte-se a um Enclave</b><p>Converse com aliados, peça e doe tropas e desafie layouts amistosamente.</p>
+          ${ENC.err ? `<p class="enc-errm">⚠️ ${pvpEsc(ENC.err)}</p>` : ''}
+          <button type="button" class="enc-btn" onclick="encOpenModal('find')">🔎 Procurar Enclaves</button><button type="button" class="enc-btn enc-alt" onclick="encOpenModal('create')">🏗️ Fundar Enclave</button></div>`;
+        document.getElementById('encFoot').classList.add('hidden'); return;
+      }
+      head.innerHTML = `<span class="enc-em">${pvpEsc(d.emblem)}</span><div class="enc-hn"><b>${pvpEsc(d.name)} <i>[${pvpEsc(d.tag)}]</i></b><small>${(d.members || []).length}/30 membros • ${(d.members || []).filter(m => m.online).length} online</small></div><button type="button" class="enc-hb" onclick="encOpenModal('mine')" aria-label="Detalhes do Enclave">⚙️</button>`;
+      const atBottom = host.scrollHeight - host.scrollTop - host.clientHeight < 40;
+      host.innerHTML = (ENC.err ? `<div class="enc-sys enc-errm">⚠️ ${pvpEsc(ENC.err)}</div>` : '') + (ENC.msgs.length ? ENC.msgs.map(encMsgHTML).join('') : '<div class="enc-sys">Nenhuma transmissão ainda. Diga olá ao Enclave!</div>');
+      if (atBottom || !host.dataset.init) { host.scrollTop = host.scrollHeight; host.dataset.init = '1'; }
+      const foot = document.getElementById('encFoot'); foot.classList.remove('hidden');
+      const qk = document.getElementById('encQuick'); if (qk && !qk.dataset.init) { qk.dataset.init = '1'; qk.innerHTML = ENC_QUICK.map((q, i) => `<button type="button" onclick="encSendQuick(${i})">${q}</button>`).join(''); }
+      const pod = document.getElementById('encPodInfo'); if (pod) { const n = encPodCount(), cap = encCap((encTower() || {}).level); pod.textContent = `📦 Torre: ${encPodSpace()}/${cap} espaços${n ? ` • ${n} tropa(s) prontas` : ''}`; }
+    }
+    function encFocusTower() { const t = encTower(); encOpenDrawer(false); if (t) { try { inspectedBuildingId = t.id; document.getElementById('inspectorPanel').classList.remove('hidden'); refreshInspector(); } catch (e) { } } }
+    async function encSend(kind, text, body) {
+      try { await encRpc('nx_enclave_post', { p_kind: kind, p_text: text || '', p_body: body || {} }); await encPoll(); return true; }
+      catch (e) { showToast('⚠️ ' + encErr(e), '#f43f5e'); return false; }
+    }
+    async function encSendText() {
+      const inp = document.getElementById('encInput'), v = (inp.value || '').trim(); if (!v) return;
+      inp.value = ''; if (!(await encSend('text', v.slice(0, 160)))) inp.value = v;
+    }
+    function encSendQuick(i) { encSend('text', ENC_QUICK[i]); }
+    async function encRequest() {
+      const t = encTower(); if (!t || t.level < 1) return;
+      const cap = encCap(t.level), free = cap - encPodSpace();
+      if (free <= 0) { showToast('📦 Sua Torre do Enclave já está cheia de reforços. Use-os numa invasão!', '#f97316'); return; }
+      if (await encSend('req', 'Reforços para a próxima invasão!', { cap: free })) showToast(`🆘 Pedido de reforços enviado (${free} espaços).`, '#00E5FF');
+    }
+    async function encPostChallenge() {
+      let snap; try { snap = pvpSnapshot(); } catch (e) { showToast('Não foi possível ler seu layout.', '#f43f5e'); return; }
+      if (await encSend('challenge', 'Testem meu layout!', { layout: snap })) showToast('⚔️ Desafio amistoso publicado no Enclave!', '#00E5FF');
+    }
+    // ---- doações ----
+    function encDonatePick(mid) {
+      const m = ENC.msgs.find(x => x.id === mid); if (!m) return;
+      const b = m.body || {}, free = (b.cap || 10) - (b.filled || 0);
+      const opts = Object.values(TROOP_CATALOG).filter(t => (state.armyRoster[t.id] || 0) > 0);
+      const pop = document.getElementById('encPick');
+      pop.innerHTML = `<div class="enc-pk-h">🎁 Doar para ${pvpEsc(m.callsign)} <small>(${free} espaços livres)</small><button type="button" onclick="encPickClose()">✕</button></div>` +
+        (opts.length ? `<div class="enc-pk-g">${opts.map(t => `<button type="button" ${t.space > free ? 'disabled' : ''} onclick="encDonate(${mid},'${t.id}')"><span>${t.icon}</span><b>${t.name}</b><small>x${state.armyRoster[t.id]} • ${t.space} esp.</small></button>`).join('')}</div>`
+          : '<p class="enc-pk-e">Você não tem tropas mobilizadas. Monte o exército nas Plataformas de Mobilização.</p>');
+      pop.classList.remove('hidden');
+    }
+    function encPickClose() { document.getElementById('encPick').classList.add('hidden'); }
+    async function encDonate(mid, tid) {
+      if ((state.armyRoster[tid] || 0) <= 0) { showToast('Você não tem essa tropa.', '#f43f5e'); return; }
+      try {
+        const body = await encRpc('nx_enclave_donate', { p_msg: mid, p_tid: tid });
+        state.armyRoster[tid]--; grantXP(1); saveState(); updateAllHUD();
+        const m = ENC.msgs.find(x => x.id === mid); if (m) m.body = body;
+        showToast(`🎁 ${TROOP_CATALOG[tid].icon} ${TROOP_CATALOG[tid].name} doado!`, '#00F5A0'); try { playSFX('TRAIN'); } catch (e) { }
+        encRenderDrawer(); if (!document.getElementById('encPick').classList.contains('hidden')) encDonatePick(mid);
+      } catch (e) { showToast('⚠️ ' + encErr(e), '#f43f5e'); }
+    }
+    // ---- desafio amistoso (zero troféus, sem saque, tropas e UAPs devolvidos) ----
+    let ENC_FRIENDLY = null;
+    function encChallenge(mid) {
+      const m = ENC.msgs.find(x => x.id === mid); if (!m || !m.body || !m.body.layout) { showToast('Layout indisponível.', '#f43f5e'); return; }
+      let opp; try { opp = pvpSanitize(m.body.layout); } catch (e) { showToast('Layout inválido.', '#f43f5e'); return; }
+      const total = Object.values(state.armyRoster).reduce((a, b) => a + b, 0);
+      if (!total) { showToast('Monte um exército para o desafio (as tropas voltam depois).', '#f97316'); openArmyModal(); return; }
+      opp.n = m.callsign || opp.n; delete opp.owner;
+      encOpenDrawer(false);
+      ENC_FRIENDLY = { roster: JSON.parse(JSON.stringify(state.armyRoster)), res: Object.assign({}, state.resources), uaps: JSON.parse(JSON.stringify(ensureUapState().loadout)), heroHp: JSON.parse(JSON.stringify(state.heroHp || {})), xp: state.xp || 0, trophies: state.trophies || 0, name: opp.n };
+      pvpAttack(opp);
+      if (gameMode !== 'RAID') { ENC_FRIENDLY = null; return; }
+      const hb = document.getElementById('helperBanner'); if (hb) hb.innerHTML = `<span class="text-cyan-300 font-bold">🤝 DESAFIO AMISTOSO DO ENCLAVE</span> • Layout de <span class="text-amber-300 font-bold">${pvpEsc(opp.n)}</span> • sem troféus • tropas devolvidas`;
+    }
+    function encFriendlyRestore() {
+      const f = ENC_FRIENDLY; if (!f) return; ENC_FRIENDLY = null;
+      state.armyRoster = f.roster; state.resources = Object.assign(state.resources, f.res); ensureUapState().loadout = f.uaps; state.heroHp = f.heroHp; state.trophies = f.trophies;
+      saveState(); try { updateAllHUD(); } catch (e) { }
+      return f;
+    }
+    // ---- cápsula orbital do Enclave na invasão ----
+    let ENC_POD_RAID = null;
+    { const _str = startTacticalRaid; startTacticalRaid = function () {
+        const r = _str.apply(this, arguments);
+        ENC_POD_RAID = gameMode === 'RAID' && !ENC_FRIENDLY && encPodCount() > 0 && !SPEC.active ? Object.assign({}, encState().pod) : null;
+        if (ENC_POD_RAID) renderRaidDock();
+        return r;
+      }; }
+    { const _rrd = renderRaidDock; renderRaidDock = function () {
+        const r = _rrd.apply(this, arguments);
+        const c = document.getElementById('raidDockContainer');
+        if (c && gameMode === 'RAID' && ENC_POD_RAID && Object.values(ENC_POD_RAID).some(v => v > 0)) {
+          const n = Object.values(ENC_POD_RAID).reduce((a, b) => a + b, 0), sel = deploySelection.kind === 'POD';
+          const card = document.createElement('div');
+          card.onclick = () => { deploySelection = { kind: 'POD', id: 'POD' }; renderRaidDock(); };
+          card.className = `salvage-card ${sel ? 'selected' : ''} shrink-0 cursor-pointer w-20 h-24 rounded-xl p-1.5 flex flex-col justify-between enc-pod-card`;
+          card.innerHTML = `<div class="flex justify-between items-center"><span class="text-[9px] font-orbitron text-amber-300 font-bold">ENCLAVE</span><span class="text-[10px] font-mono bg-stone-900 text-amber-200 px-1 rounded border border-amber-500/40">x${n}</span></div>
+            <div class="my-auto flex flex-col items-center"><span class="text-lg">📦</span><div class="text-[10px] font-bold text-white text-center leading-tight">Cápsula Orbital</div></div>
+            <div class="text-[8px] text-stone-400 text-center uppercase">${Object.entries(ENC_POD_RAID).filter(([, v]) => v > 0).map(([k, v]) => TROOP_CATALOG[k].icon + v).join(' ')}</div>`;
+          c.insertBefore(card, c.firstChild);
+        }
+        return r;
+      }; }
+    function encPodDeploy(cx, cy) {
+      if (!ENC_POD_RAID) return;
+      const pos = gridToScreen(cx, cy); let i = 0;
+      for (const [k, v] of Object.entries(ENC_POD_RAID)) for (let j = 0; j < v; j++, i++) { const a = i * 2.4, rr = 0.25 + 0.12 * Math.sqrt(i); spawnTroopEntity(k, cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); }
+      ENC_POD_RAID = null; encState().pod = {}; saveState();
+      triggerBurst(pos.x, pos.y - 12, '#FFB800', 'CÁPSULA ORBITAL DO ENCLAVE!'); try { playSFX('EMP'); } catch (e) { }
+      deploySelection = { kind: 'TROOP', id: Object.keys(raidInventory).find(k => raidInventory[k] > 0) || 'SCOUT' };
+      renderRaidDock();
+    }
+
+    // ---- modal: meu Enclave / procurar / fundar ----
+    function encOpenModal(tab) { ENC.tab = tab || ENC.tab; document.getElementById('encModal').classList.remove('hidden'); encRenderModal(); if (ENC.tab === 'find') encSearch(); if (ENC.tab === 'mine') encLoadMine(); }
+    function encRenderModal() {
+      const m = document.getElementById('encModal'); if (!m || m.classList.contains('hidden')) return;
+      const body = document.getElementById('encModalBody'), d = ENC.data, tabs = [['mine', '🛰️ Meu Enclave'], ['find', '🔎 Procurar'], ['create', '🏗️ Fundar']];
+      let h = `<div class="enc-tabs">${tabs.map(([t, l]) => `<button type="button" class="${ENC.tab === t ? 'is-on' : ''}" onclick="encOpenModal('${t}')">${l}</button>`).join('')}</div>`;
+      if (!encReady()) h += `<div class="enc-empty"><div class="enc-big">🔒</div><b>Requer Núcleo Nv. ${ENC_UNLOCK} e a Torre de Transmissão reconstruída.</b></div>`;
+      else if (ENC.tab === 'mine') {
+        if (!d) h += `<div class="enc-empty"><div class="enc-big">🛰️</div><b>Você ainda não está em um Enclave.</b>${ENC.err ? `<p class="enc-errm">⚠️ ${pvpEsc(ENC.err)}</p>` : ''}</div>`;
+        else h += `<div class="enc-hero"><span>${pvpEsc(d.emblem)}</span><div><b>${pvpEsc(d.name)} [${pvpEsc(d.tag)}]</b><small>Troféus mínimos: ${d.min_trophies} • ${(d.members || []).length}/30 membros</small></div></div>
+          <div class="enc-mem">${(d.members || []).map((x, i) => `<div class="enc-mr"><i>${i + 1}</i>${nmCrest(nmDivIdx(x.trophies), 22)}<b>${pvpEsc(x.callsign)}${x.role === 'leader' ? ' 👑' : ''}${x.online ? ' <em class="enc-on">●</em>' : ''}</b><small>Núcleo ${x.core} • 🏆 ${x.trophies} • 🎁 ${x.donated}/${x.received}</small></div>`).join('')}</div>
+          <div class="enc-acts"><button type="button" class="enc-btn" onclick="encPostChallenge()">⚔️ Publicar Desafio do meu Layout</button><button type="button" class="enc-btn enc-danger" onclick="encLeave()">🚪 Sair do Enclave</button></div>`;
+      } else if (ENC.tab === 'find') {
+        h += `<div class="enc-srch"><input id="encQ" type="search" maxlength="24" placeholder="Nome ou TAG do Enclave" value="${pvpEsc(ENC.q)}" onkeydown="if(event.key==='Enter')encSearch(this.value)"><button type="button" class="enc-btn" onclick="encSearch(document.getElementById('encQ').value)">Buscar</button></div>`;
+        h += ENC.err ? `<p class="enc-errm">⚠️ ${pvpEsc(ENC.err)}</p>` : '';
+        h += `<div class="enc-list">${ENC.list.length ? ENC.list.map(e => {
+          const ok = (state.trophies || 0) >= e.min_trophies && e.members < 30, mineE = d && d.id === e.id;
+          return `<div class="enc-li"><span class="enc-em">${pvpEsc(e.emblem)}</span><div class="enc-lt"><b>${pvpEsc(e.name)} <i>[${pvpEsc(e.tag)}]</i></b><small>👥 ${e.members}/30 • 🏆 ${e.score.toLocaleString('pt-BR')} • mín. ${e.min_trophies}</small>
+            ${ENC.inspect === e.id ? `<div class="enc-insp">${ENC.inspectRows.map(x => `<span>${nmCrest(nmDivIdx(x.trophies), 14)} ${pvpEsc(x.callsign)} • ${x.trophies}${x.role === 'leader' ? ' 👑' : ''}</span>`).join('') || '<span>carregando…</span>'}</div>` : ''}</div>
+            <div class="enc-lb"><button type="button" class="enc-btn enc-alt" onclick="encInspect(${e.id})">👁️</button>${mineE ? '<span class="enc-tagme">Seu</span>' : `<button type="button" class="enc-btn" ${ok ? '' : 'disabled'} onclick="encJoin(${e.id})">${e.members >= 30 ? 'Lotado' : ok ? 'Entrar' : `🏆 ${e.min_trophies}`}</button>`}</div></div>`;
+        }).join('') : '<div class="enc-sys">Nenhum Enclave encontrado. Que tal fundar o primeiro?</div>'}</div>`;
+      } else {
+        h += `<div class="enc-form">
+          <label>Nome do Enclave<input id="encFName" maxlength="24" placeholder="Ex.: Ratos da Ferrugem"></label>
+          <label>TAG (2–5)<input id="encFTag" maxlength="5" placeholder="RDF" style="text-transform:uppercase"></label>
+          <label>Emblema<div class="enc-embs">${ENC_EMBLEMS.map((e, i) => `<button type="button" class="${i === 0 ? 'is-on' : ''}" data-em="${e}" onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.classList.remove('is-on'));this.classList.add('is-on')">${e}</button>`).join('')}</div></label>
+          <label>Troféus mínimos<input id="encFMin" type="number" min="0" max="5000" step="50" value="0"></label>
+          <button type="button" class="enc-btn enc-go" onclick="encCreate()">🏗️ Fundar Enclave</button>
+          <p class="enc-note">Fundar ou entrar em um Enclave exige Núcleo Nv. ${ENC_UNLOCK} e sua base publicada na Arena (acontece sozinho ao abrir “Batalhar Online”).</p></div>`;
+      }
+      body.innerHTML = h;
+    }
+    async function encEnsureBase() { try { await pvpPublish(true); } catch (e) { } }
+    async function encSearch(q) {
+      if (q != null) ENC.q = String(q).trim().slice(0, 24);
+      try { ENC.list = await encRpc('nx_enclave_list', { p_q: ENC.q }) || []; ENC.err = ''; } catch (e) { ENC.err = encErr(e); }
+      encRenderModal();
+    }
+    async function encInspect(id) {
+      if (ENC.inspect === id) { ENC.inspect = null; encRenderModal(); return; }
+      ENC.inspect = id; ENC.inspectRows = []; encRenderModal();
+      try { ENC.inspectRows = await encRpc('nx_enclave_members', { p_id: id }) || []; } catch (e) { }
+      encRenderModal();
+    }
+    async function encJoin(id) {
+      try { await encEnsureBase(); ENC.data = await encRpc('nx_enclave_join', { p_id: id }); ENC.msgs = []; ENC.last = 0; ENC.tab = 'mine'; showToast(`📡 Bem-vindo ao Enclave ${ENC.data.name}!`, '#00F5A0'); encRenderModal(); encPoll(); }
+      catch (e) { showToast('⚠️ ' + encErr(e), '#f43f5e'); }
+    }
+    async function encCreate() {
+      const name = (document.getElementById('encFName').value || '').trim(), tag = (document.getElementById('encFTag').value || '').trim().toUpperCase();
+      const em = (document.querySelector('.enc-embs .is-on') || {}).dataset?.em || '⚙️', min = Math.max(0, Math.min(5000, +document.getElementById('encFMin').value || 0));
+      if (name.length < 3) { showToast('O nome precisa de 3 a 24 letras.', '#f43f5e'); return; }
+      if (tag.length < 2) { showToast('A TAG precisa de 2 a 5 letras.', '#f43f5e'); return; }
+      try { await encEnsureBase(); ENC.data = await encRpc('nx_enclave_create', { p_name: name, p_tag: tag, p_emblem: em, p_min: min }); ENC.msgs = []; ENC.last = 0; ENC.tab = 'mine'; showToast(`🏗️ Enclave ${name} fundado!`, '#00F5A0'); encRenderModal(); encPoll(); }
+      catch (e) { showToast('⚠️ ' + encErr(e), '#f43f5e'); }
+    }
+    async function encLeave() {
+      if (!confirm('Sair do Enclave? Pedidos abertos serão perdidos.')) return;
+      try { await encRpc('nx_enclave_leave'); ENC.data = null; ENC.msgs = []; ENC.last = 0; showToast('Você saiu do Enclave.', '#a8a29e'); encRenderModal(); encRenderDrawer(); }
+      catch (e) { showToast('⚠️ ' + encErr(e), '#f43f5e'); }
+    }
+    // barra de ação do HUD: rótulos próprios da torre
+    function encFixSelBar() {
+      const b = inspectedBuildingId && state.buildings.find(x => x.id === inspectedBuildingId), row = document.getElementById('selRow');
+      if (!b || b.category !== 'ENCLAVE' || !row) return;
+      const set = (k, ico, lbl, dis) => { const q = row.querySelector(`.act-sq[data-k="${k}"]`); if (!q) return; const i = q.querySelector('.as-ico'), l = q.querySelector('.as-lbl');
+        if (i && i.textContent !== ico) i.textContent = ico; if (l && l.textContent !== lbl) l.textContent = lbl; if (dis != null) q.disabled = dis; };
+      if (b.level === 0) { set('upgrade', '🔧', 'Reconstruir'); set('special', '🔒', `Núcleo ${ENC_UNLOCK}`, true); }
+      else set('special', '📡', 'Enclave', false);
+    }
+    setInterval(encFixSelBar, 250);
+    function encTick() {
+      try { encEnsureTower(); } catch (e) { }
+      const tab = document.getElementById('encTab'); if (tab) tab.classList.toggle('hidden', gameMode !== 'BASE' || document.body.classList.contains('nm-le'));
+      if (gameMode !== 'BASE' && ENC.open) encOpenDrawer(false);
+      encBadge();
+    }
+    setInterval(encTick, 1500);
+    setTimeout(() => { encTick(); encSchedule(); encPoll(); }, 2500);
+
+    // =========================================================================
+    // k15 • EXÉRCITO: MINHAS PREDEFINIÇÕES (Tropas + UAPs + Heróis) + FORMAÇÕES INDICADAS (dinâmicas por Núcleo)
+    // =========================================================================
+    TROOP_UNLOCK.HEALER = 6; // Drones Nano-Reparadores no Núcleo Nv.6
+    const ARMY = { tab: 'custom', edit: -1, draft: null, hold: 0, holdT: 0 };
+    const LO_SLOTS = 3;
+    function loEmpty(i) { return { name: `Slot Personalizado ${i + 1}`, units: {}, uaps: [], heroes: [] }; }
+    function loState() {
+      if (!Array.isArray(state.loadouts)) {
+        state.loadouts = Array.from({ length: LO_SLOTS }, (_, i) => {
+          const p = state.presets && state.presets[i], lo = loEmpty(i);
+          if (p && p.units && p.tag === 'Personalizada') { lo.units = Object.assign({}, p.units); lo.name = p.name || lo.name; }
+          return lo;
+        });
+      }
+      while (state.loadouts.length < LO_SLOTS) state.loadouts.push(loEmpty(state.loadouts.length));
+      state.loadouts.forEach((l, i) => { l.units = l.units || {}; l.uaps = Array.isArray(l.uaps) ? l.uaps : []; l.heroes = Array.isArray(l.heroes) ? l.heroes : []; l.name = l.name || `Slot Personalizado ${i + 1}`; });
+      return state.loadouts;
+    }
+    const loSpace = u => Object.entries(u || {}).reduce((a, [k, v]) => a + (TROOP_CATALOG[k] ? TROOP_CATALOG[k].space * (v | 0) : 0), 0);
+    const loCost = u => Object.entries(u || {}).reduce((a, [k, v]) => a + (TROOP_CATALOG[k] ? TROOP_CATALOG[k].cost * (v | 0) : 0), 0);
+    const loUapCost = list => list.reduce((a, id) => { const c = UAP_CATALOG[id]; if (c) a[c.cur] = (a[c.cur] || 0) + c.cost; return a; }, {});
+    const heroShort = hid => HERO_CATALOG[hid].name.split(' ')[0];
+
+    // ---- gerador de formações indicadas (respeita desbloqueios, alojamento e slots do Hangar) ----
+    function getRecommendedPresets(coreLevel, maxHousing, maxUapSlots, unlockedHeroes) {
+      const L = coreLevel | 0 || 1, H = Math.max(1, maxHousing | 0), S = Math.max(0, maxUapSlots | 0), heroes = unlockedHeroes || [];
+      const ok = tid => L >= (TROOP_UNLOCK[tid] || 1);
+      // distribui o alojamento pelas proporções e completa 100% com a menor tropa da mistura (ou Autômatos)
+      function fill(mix) {
+        const parts = mix.filter(([t]) => ok(t)), units = {}; if (!parts.length) parts.push(['SCOUT', 1]);
+        const tot = parts.reduce((a, [, w]) => a + w, 0); let used = 0;
+        for (const [t, w] of parts) { const sp = TROOP_CATALOG[t].space, n = Math.floor(H * w / tot / sp); if (n > 0) { units[t] = n; used += n * sp; } }
+        const fillers = parts.map(([t]) => t).concat(['SCOUT']).filter(ok).sort((a, b) => TROOP_CATALOG[a].space - TROOP_CATALOG[b].space);
+        for (const t of fillers) { const sp = TROOP_CATALOG[t].space; while (used + sp <= H) { units[t] = (units[t] || 0) + 1; used += sp; } }
+        return units;
+      }
+      const uaps = pattern => { const out = []; if (!S) return out; for (let i = 0; out.length < S; i++) out.push(pattern[i % pattern.length]); return out; };
+      const pick = list => list.filter(h => heroes.includes(h));
+      const R = [];
+      const mk = (id, name, tag, desc, mix, pat, hs) => R.push({ id, name, tag, desc, units: fill(mix), uaps: uaps(pat), heroes: pick(hs || []), core: L });
+      if (L <= 1) mk('swarm', 'Enxame de Sucata', 'Rápido', '100% Autômatos Sucateiros para varrer os postos iniciais.', [['SCOUT', 1]], []);
+      else if (L === 2) mk('fireline', 'Linha de Fogo Clandestina', 'Equilibrado', '60% Autômatos na linha de frente + 40% Atiradores Rail no dano à distância.', [['SCOUT', 60], ['SNIPER', 40]], []);
+      else if (L <= 4) {
+        mk('breach', 'Ruptura de Perímetro', 'Cerco', 'Colossos tanqueiam, Atiradores Rail e Demolidores abrem as muralhas; Escadas e P.E.M. no núcleo.', [['MECH', 35], ['SNIPER', 35], ['BREACHER', 15], ['SCOUT', 15]], ['LADDER', 'PEM']);
+        mk('raid', 'Saque Relâmpago (Ratos-Arcanos)', 'Saque', 'Colossos distraem as defesas enquanto Ratos-Coletores drenam os recursos sob Gás de Adrenalina.', [['MECH', 35], ['LEECH', 65]], ['ADREN', 'LADDER']);
+      } else if (L <= 7) {
+        mk('vanguard', 'Vanguarda da Luz-Líquida', 'Assalto', 'Colossos + Conjuradores de Éter com Drones Nano-Reparadores; P.E.M., gases e os heróis da Trupe.', [['MECH', 38], ['CASTER', 44], ['HEALER', 18]], ['PEM', 'FURY', 'ADREN', 'LADDER'], ['VALKYRIE', 'COMMANDER']);
+        mk('breach5', 'Ruptura de Perímetro', 'Cerco', 'Demolidores abrem caminho para Colossos e Atiradores Rail; Escadas e P.E.M. nas defesas-chave.', [['MECH', 35], ['SNIPER', 35], ['BREACHER', 12], ['SCOUT', 18]], ['LADDER', 'PEM', 'FURY'], ['VALKYRIE', 'COMMANDER']);
+      } else {
+        mk('judgment', 'Juízo do Deus-Máquina', 'Supremo', 'TITAN-X Juggernauts + Conjuradores de Éter + Drones Nano-Reparadores, 5 UAPs táticos e o trio de Renegados.', [['JUGGERNAUT', 45], ['CASTER', 40], ['HEALER', 15]], ['PEM', 'FURY', 'ADREN', 'LADDER', 'PEM'], ['VALKYRIE', 'COMMANDER', 'AEGIS']);
+        mk('storm', 'Tempestade Aérea do Abismo', 'Aéreo', 'Bombardeiros VTOL ignoram muralhas com Drones Nano-Reparadores; P.E.M. + Gás Fortificante.', [['VTOL', 80], ['HEALER', 20]], ['PEM', 'FURY'], ['VALKYRIE', 'COMMANDER', 'AEGIS']);
+      }
+      return R;
+    }
+    function loRecs() { return getRecommendedPresets(getNexusLevel(), getArmyHousing().maxSpace, uapCapacity(), HERO_ORDER.filter(isHeroUnlocked)); }
+
+    // ---- mobilização em 1 clique (tropas + UAPs + heróis) ----
+    function loMobilize(lo, payNanites) {
+      if (!lo) return;
+      const { maxSpace } = getArmyHousing(), plan = {}; let space = 0, locked = 0;
+      for (const [tid, q] of Object.entries(lo.units || {})) {
+        const t = TROOP_CATALOG[tid]; if (!t || !(q > 0)) continue;
+        if (!isTroopUnlocked(tid)) { locked += q; continue; }
+        let n = 0; while (n < q && space + t.space <= maxSpace) { n++; space += t.space; } if (n) plan[tid] = n;
+      }
+      let need = 0, refund = 0;
+      for (const tid of new Set([...Object.keys(plan), ...Object.keys(state.armyRoster)])) {
+        const t = TROOP_CATALOG[tid]; if (!t) continue; const cur = state.armyRoster[tid] || 0, want = plan[tid] || 0;
+        if (want > cur) need += (want - cur) * t.cost; else if (cur > want) refund += Math.floor((cur - want) * t.cost * 0.5);
+      }
+      if ((state.resources.nutrients || 0) + refund < need) {
+        const missing = need - refund - (state.resources.nutrients || 0), nan = Math.max(1, Math.ceil(missing / 25));
+        if (!payNanites) { showToast(`Nutrientes insuficientes: faltam ${missing.toLocaleString('pt-BR')} 🟢 para este esquadrão.`, '#f43f5e'); return; }
+        if ((state.resources.nanites || 0) < nan) { showToast(`Nanites insuficientes (${nan} 💎 necessários)!`, '#f43f5e'); openNaniteMarket('NANITE_PACK'); return; }
+        state.resources.nanites -= nan; state.resources.nutrients = (state.resources.nutrients || 0) + missing; try { playSFX('NANITE'); } catch (e) { }
+      }
+      const caps = getStorageCaps();
+      state.resources.nutrients = Math.min(caps.nutrientMax, (state.resources.nutrients || 0) - need + refund);
+      for (const k of Object.keys(state.armyRoster)) state.armyRoster[k] = 0;
+      Object.assign(state.armyRoster, plan);
+      // UAPs: mantém o que já está equipado, devolve o excedente e sintetiza o que falta
+      const u = ensureUapState(), cap = uapCapacity(), want = (lo.uaps || []).filter(id => UAP_CATALOG[id] && isUapUnlocked(id)).slice(0, cap);
+      let uapMsg = '';
+      if (cap > 0) {
+        const have = u.loadout.slice(), keep = [];
+        for (const id of want) { const i = have.indexOf(id); if (i >= 0) { keep.push(id); have.splice(i, 1); } }
+        for (const id of have) { const c = UAP_CATALOG[id]; state.resources[c.cur] = (state.resources[c.cur] || 0) + c.cost; }
+        const add = want.slice(); keep.forEach(id => add.splice(add.indexOf(id), 1));
+        let skipped = 0;
+        for (const id of add) { const c = UAP_CATALOG[id]; if ((state.resources[c.cur] || 0) >= c.cost) { state.resources[c.cur] -= c.cost; keep.push(id); } else skipped++; }
+        u.loadout = keep; if (skipped) uapMsg = ` • ${skipped} UAP(s) sem recursos`;
+      }
+      // heróis: convoca os escolhidos e os deixa prontos (Standby) se não estiverem se recuperando
+      ensureHeroState();
+      const hs = (lo.heroes || []).filter(h => HERO_CATALOG[h] && isHeroUnlocked(h)), tired = [];
+      state.raidHeroes = (lo.heroes || []).length || Object.keys(lo.units || {}).length ? hs : null;
+      hs.forEach(h => { if (heroBlockedReason(h)) tired.push(heroShort(h)); else if (state.heroStance[h] !== 'standby') { state.heroStance[h] = 'standby'; state.heroGuardT[h] = Date.now(); } });
+      try { playSFX('TRAIN'); } catch (e) { }
+      saveState(); updateAllHUD(); renderArmyModal();
+      showToast(`⚡ ${lo.name} mobilizado: ${space}/${maxSpace} espaços${(lo.uaps || []).length ? ` • ${u.loadout.length}/${cap} UAPs` : ''}${hs.length ? ` • ${hs.map(heroShort).join(', ')}` : ''}${locked ? ` • ${locked} bloqueadas ignoradas` : ''}${uapMsg}${tired.length ? ` • ${tired.join(', ')} recuperando` : ''}`, '#38bdf8');
+    }
+    // heróis fora do esquadrão não aparecem prontos na invasão
+    let NM_RAID_EXCL = new Set();
+    { const _hb = heroBlockedReason; heroBlockedReason = function (hid) {
+        if (gameMode === 'RAID' && NM_RAID_EXCL.has(hid) && !(typeof activeHeroRefs !== 'undefined' && activeHeroRefs[hid])) return 'Fora do esquadrão';
+        return _hb.apply(this, arguments);
+      }; }
+    { const _st = startTacticalRaid; startTacticalRaid = function () {
+        NM_RAID_EXCL = new Set(Array.isArray(state.raidHeroes) ? HERO_ORDER.filter(h => !state.raidHeroes.includes(h)) : []);
+        return _st.apply(this, arguments);
+      }; }
+    { const _sb = switchToBaseMode; switchToBaseMode = function () { NM_RAID_EXCL = new Set(); return _sb.apply(this, arguments); }; }
+
+    // ---- interface ----
+    function loChips(lo) {
+      const t = Object.entries(lo.units || {}).filter(([k, v]) => v > 0 && TROOP_CATALOG[k]).map(([k, v]) => `<span class="lo-chip ${isTroopUnlocked(k) ? '' : 'is-lock'}">${v}× ${TROOP_CATALOG[k].icon}</span>`).join('');
+      const u = (lo.uaps || []).map(id => UAP_CATALOG[id] ? `<span class="lo-chip lo-uap">${UAP_CATALOG[id].icon}</span>` : '').join('');
+      const h = (lo.heroes || []).map(id => HERO_CATALOG[id] ? `<span class="lo-chip lo-hero ${isHeroUnlocked(id) ? '' : 'is-lock'}">${HERO_CATALOG[id].icon} ${heroShort(id)}</span>` : '').join('');
+      return t + u + h || '<span class="lo-none">Slot vazio — toque em ✏️ Editar</span>';
+    }
+    function loCardHTML(lo, i, rec) {
+      const { maxSpace } = getArmyHousing(), sp = loSpace(lo.units), cost = loCost(lo.units), uc = loUapCost(lo.uaps || []), cap = uapCapacity();
+      const short = Math.max(0, cost - (state.resources.nutrients || 0));
+      const uapTxt = Object.entries(uc).map(([k, v]) => `${CUR_ICO[k]} ${v}`).join(' + ');
+      const head = rec ? `<span class="lo-rec">⭐ Indicado para Núcleo Nv. ${rec.core}</span><span class="lo-tag">${rec.tag}</span>` : `<span class="lo-tag">Slot ${i + 1}</span>`;
+      const btns = rec
+        ? `<button type="button" class="lo-b lo-go" onclick="loMobilizeRec(${i})">⚡ Mobilizar Agora</button><button type="button" class="lo-b" onclick="loCopyRec(${i})">📋 Copiar para Editar</button>`
+        : `<button type="button" class="lo-b" onclick="loEdit(${i})">✏️ Editar</button><button type="button" class="lo-b lo-dim" onclick="loClear(${i})">🗑️ Limpar</button>
+           <button type="button" class="lo-b lo-go" ${sp ? '' : 'disabled'} onclick="loMobilize(loState()[${i}], false)">⚡ Mobilizar Esquadrão</button>
+           ${short > 0 && sp ? `<button type="button" class="lo-b lo-nan" onclick="loMobilize(loState()[${i}], true)">💎 Completar (${Math.max(1, Math.ceil(short / 25))} 💎) e Mobilizar</button>` : ''}`;
+      return `<div class="lo-card ${rec ? 'is-rec' : ''}"><div class="lo-top">${head}</div><b class="lo-name">${pvpEsc(lo.name)}</b>${rec ? `<p class="lo-desc">${rec.desc}</p>` : ''}
+        <div class="lo-chips">${loChips(lo)}</div>
+        <div class="lo-meta"><span>Espaços: <b class="${sp > maxSpace ? 'is-over' : ''}">${sp} / ${maxSpace}</b></span><span>Custo: <b>${cost.toLocaleString('pt-BR')} 🟢</b>${uapTxt ? ` + ${uapTxt}` : ''}</span>${cap ? `<span>Slots UAP: <b>${(lo.uaps || []).length} / ${cap}</b></span>` : ''}</div>
+        <div class="lo-btns">${btns}</div></div>`;
+    }
+    function loEditorHTML() {
+      const d = ARMY.draft, L = getNexusLevel(), { maxSpace } = getArmyHousing(), sp = loSpace(d.units), cap = uapCapacity(), hl = hangarLevel();
+      const troops = Object.values(TROOP_CATALOG).map(t => {
+        const lock = !isTroopUnlocked(t.id), n = d.units[t.id] || 0;
+        if (lock) return `<div class="lo-row is-lock"><span class="lo-ico">${t.icon}</span><div class="lo-rn"><b>${t.name}</b><small>🔒 Requer Núcleo Nv. ${TROOP_UNLOCK[t.id]}</small></div></div>`;
+        const st = nmTroopStats(t.id, state.troopLevels[t.id] || 1);
+        return `<div class="lo-row"><span class="lo-ico">${t.icon}</span><div class="lo-rn"><b>${t.name}</b><small>${t.space} esp. • ${t.cost} 🟢 • HP ${st.hp} • ${nmFmt1(st.dps)} DPS</small></div>
+          <div class="lo-step"><button type="button" aria-label="Menos" data-st="${t.id}" data-d="-1" ${n ? '' : 'disabled'}>−</button><b>${n}</b><button type="button" aria-label="Mais" data-st="${t.id}" data-d="1" ${sp + t.space > maxSpace ? 'disabled' : ''}>+</button></div></div>`;
+      }).join('');
+      const uapSec = !hl && !UAP_ORDER.some(isUapUnlocked)
+        ? `<p class="lo-note">🛩️ Desbloqueia no Núcleo Nv. 3 (Hangar de Síntese Tática)</p>`
+        : UAP_ORDER.map(id => { const c = UAP_CATALOG[id], n = d.uaps.filter(x => x === id).length;
+            return `<div class="lo-row"><span class="lo-ico">${c.icon}</span><div class="lo-rn"><b>${c.name}</b><small>${CUR_ICO[c.cur]} ${c.cost} • ${c.full}</small></div>
+              <div class="lo-step"><button type="button" data-ua="${id}" data-d="-1" ${n ? '' : 'disabled'}>−</button><b>${n}</b><button type="button" data-ua="${id}" data-d="1" ${d.uaps.length >= cap ? 'disabled' : ''}>+</button></div></div>`; }).join('');
+      const heroSec = HERO_ORDER.map(h => {
+        const c = HERO_CATALOG[h], un = isHeroUnlocked(h), on = d.heroes.includes(h), req = HERO_CORE_REQ[h];
+        return `<button type="button" class="lo-hero-card ${on ? 'is-on' : ''} ${un ? '' : 'is-lock'}" ${un ? `onclick="loToggleHero('${h}')"` : 'disabled'} style="--hc:${c.color}">
+          <span class="lo-hi">${c.icon}</span><b>${c.name}</b><small>${un ? (on ? '✓ Convocado' : 'Toque para convocar') : `🔒 Núcleo Nv. ${req}+ e Bastião`}</small></button>`;
+      }).join('');
+      return `<div class="lo-editor">
+        <div class="lo-ed-h"><input id="loName" maxlength="28" value="${pvpEsc(d.name)}" aria-label="Nome do esquadrão"><span class="lo-ed-cap">Espaços: <b class="${sp > maxSpace ? 'is-over' : ''}">${sp} / ${maxSpace}</b> • Custo: <b>${loCost(d.units).toLocaleString('pt-BR')} 🟢</b></span></div>
+        <div class="lo-bar"><i style="width:${Math.min(100, sp / Math.max(1, maxSpace) * 100).toFixed(0)}%"></i></div>
+        <h4 class="lo-sec">1 • Tropas (alojamento)</h4><div class="lo-rows">${troops}</div>
+        <h4 class="lo-sec">2 • UAPs de Suporte ${cap ? `<em>Slots UAP: ${d.uaps.length} / ${cap}</em>` : ''}</h4><div class="lo-rows">${uapSec}</div>
+        <h4 class="lo-sec">3 • Heróis (Bastião dos Renegados)</h4><div class="lo-heroes">${heroSec}</div>
+        <div class="lo-btns lo-ed-btns"><button type="button" class="lo-b lo-go" onclick="loSave()">💾 Salvar Esquadrão</button><button type="button" class="lo-b" onclick="loCancel()">Cancelar</button></div>
+      </div>`;
+    }
+    function nmArmyRender() {
+      const tabs = document.getElementById('armyTabs'), grid = document.getElementById('presetsGrid'); if (!tabs || !grid) return;
+      loState();
+      tabs.innerHTML = [['custom', '🛠️ Minhas Predefinições'], ['rec', '⭐ Formações Indicadas']].map(([t, l]) => `<button type="button" class="${ARMY.tab === t ? 'is-on' : ''}" onclick="ARMY.tab='${t}';ARMY.edit=-1;nmArmyRender()">${l}</button>`).join('') +
+        `<span class="army-heroes">Heróis convocados: ${Array.isArray(state.raidHeroes) ? (state.raidHeroes.length ? state.raidHeroes.map(heroShort).join(', ') : 'nenhum') + ' <button type="button" class="lo-free" onclick="state.raidHeroes=null;saveState();nmArmyRender()">Liberar todos</button>' : 'todos disponíveis'}</span>`;
+      grid.className = 'lo-grid';
+      if (ARMY.tab === 'custom' && ARMY.edit >= 0) { grid.innerHTML = loEditorHTML(); loBindSteppers(grid); return; }
+      if (ARMY.tab === 'custom') grid.innerHTML = loState().map((lo, i) => loCardHTML(lo, i)).join('');
+      else { const recs = loRecs(); ARMY.recs = recs; grid.innerHTML = recs.map((r, i) => loCardHTML(r, i, r)).join(''); }
+    }
+    { const _ram = renderArmyModal; renderArmyModal = function () {
+        const r = _ram.apply(this, arguments);
+        nmArmyRender();
+        // telemetria nas cartas de mobilização individual
+        document.querySelectorAll('#instantTroopsGrid > div').forEach(card => {
+          const nm = card.querySelector('.font-orbitron.text-xs'); if (!nm || card.querySelector('.nm-tel')) return;
+          const t = Object.values(TROOP_CATALOG).find(x => x.name === nm.textContent.trim()); if (!t || !isTroopUnlocked(t.id)) return;
+          const p = card.querySelector('p'); if (p) p.insertAdjacentHTML('afterend', nmTelemetry('T', t.id, state.troopLevels[t.id] || 1, false));
+        });
+        return r;
+      }; }
+    function loEdit(i) { const lo = loState()[i]; ARMY.edit = i; ARMY.draft = JSON.parse(JSON.stringify(lo)); nmArmyRender(); }
+    function loCancel() { ARMY.edit = -1; ARMY.draft = null; nmArmyRender(); }
+    function loSave() {
+      const d = ARMY.draft; if (!d) return;
+      d.name = ((document.getElementById('loName') || {}).value || d.name).trim().slice(0, 28) || `Slot Personalizado ${ARMY.edit + 1}`;
+      Object.keys(d.units).forEach(k => { if (!(d.units[k] > 0)) delete d.units[k]; });
+      loState()[ARMY.edit] = d; ARMY.edit = -1; ARMY.draft = null; saveState(); try { playSFX('CRYPTO'); } catch (e) { }
+      showToast(`💾 Esquadrão “${d.name}” salvo!`, '#00F5A0'); nmArmyRender();
+    }
+    function loClear(i) { const name = loState()[i].name; loState()[i] = Object.assign(loEmpty(i), { name }); saveState(); nmArmyRender(); showToast('🗑️ Slot limpo.', '#a8a29e'); }
+    function loToggleHero(h) { const d = ARMY.draft; if (!d) return; const i = d.heroes.indexOf(h); if (i >= 0) d.heroes.splice(i, 1); else d.heroes.push(h); loKeepName(); nmArmyRender(); }
+    function loKeepName() { const el = document.getElementById('loName'); if (el && ARMY.draft) ARMY.draft.name = el.value; }
+    function loStep(kind, id, delta) {
+      const d = ARMY.draft; if (!d) return false;
+      if (kind === 'st') {
+        const t = TROOP_CATALOG[id], { maxSpace } = getArmyHousing(), n = d.units[id] || 0;
+        if (delta > 0 && loSpace(d.units) + t.space > maxSpace) return false;
+        if (delta < 0 && n <= 0) return false;
+        d.units[id] = n + delta;
+      } else {
+        if (delta > 0) { if (d.uaps.length >= uapCapacity()) return false; d.uaps.push(id); }
+        else { const i = d.uaps.lastIndexOf(id); if (i < 0) return false; d.uaps.splice(i, 1); }
+      }
+      return true;
+    }
+    function loBindSteppers(root) {
+      const stop = () => { clearTimeout(ARMY.holdT); clearInterval(ARMY.hold); ARMY.hold = 0; };
+      root.querySelectorAll('.lo-step button').forEach(btn => {
+        const kind = btn.dataset.st ? 'st' : 'ua', id = btn.dataset.st || btn.dataset.ua, d = +btn.dataset.d;
+        const tick = () => { if (!loStep(kind, id, d)) { stop(); } loKeepName(); const y = document.querySelector('#armyModal .overflow-y-auto'), sy = y ? y.scrollTop : 0; nmArmyRender(); if (y) y.scrollTop = sy; };
+        btn.addEventListener('pointerdown', e => {
+          e.preventDefault(); stop(); tick();
+          ARMY.holdT = setTimeout(() => { ARMY.hold = setInterval(tick, 70); }, 340);
+        });
+        ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => btn.addEventListener(ev, stop));
+      });
+      document.addEventListener('pointerup', stop, { once: true });
+    }
+    function loMobilizeRec(i) { const r = (ARMY.recs || loRecs())[i]; if (r) loMobilize(r, false); }
+    function loCopyRec(i) {
+      const r = (ARMY.recs || loRecs())[i]; if (!r) return;
+      const los = loState(); let slot = los.findIndex(l => !loSpace(l.units) && !(l.uaps || []).length && !(l.heroes || []).length); if (slot < 0) slot = 0;
+      los[slot] = { name: r.name, units: Object.assign({}, r.units), uaps: r.uaps.slice(), heroes: r.heroes.slice() };
+      saveState(); ARMY.tab = 'custom'; loEdit(slot);
+      showToast(`📋 “${r.name}” copiado para o Slot ${slot + 1} — ajuste e salve.`, '#00E5FF');
+    }
+
+    // =========================================================================
+    // k15 • AVATAR DINÂMICO DO NÚCLEO, EDITOR COM TOPO RECOLHÍVEL, RELATÓRIO DE INVASÃO COM RODAPÉ FIXO
+    // =========================================================================
+    // ---- Núcleo Clandestino de Kármenor: emblema que evolui com o nível (1–10) ----
+    const NM_AVATAR = {};
+    const NM_AV_TIERS = [
+      { n: 'Sucata Enferrujada',  rim: ['#7A3B1E', '#3b1d0e'], core: ['#ffb36b', '#c2410c', '#431407'], glow: '#f97316', bg: ['#2a160c', '#0d0704'] },
+      { n: 'Aço Magitek',         rim: ['#64748b', '#1e293b'], core: ['#a5f3fc', '#06b6d4', '#083344'], glow: '#00E5FF', bg: ['#0c2a33', '#05080b'] },
+      { n: 'Reator de Luz-Líquida', rim: ['#fbbf24', '#78350f'], core: ['#fff7cc', '#f59e0b', '#451a03'], glow: '#FFB800', bg: ['#33240a', '#0b0703'] },
+      { n: 'Quartzo Abissal do Andar 89', rim: ['#a78bfa', '#2e1065'], core: ['#f5d0fe', '#a855f7', '#2e1065'], glow: '#c084fc', bg: ['#1f0d33', '#07030c'] },
+      { n: 'Espira do Deus-Máquina', rim: ['#fde68a', '#7c2d12'], core: ['#ffffff', '#22d3ee', '#3b0764'], glow: '#fef3c7', bg: ['#1a1030', '#050308'] }
+    ];
+    function renderCommandCoreAvatar(coreLevel) {
+      const L = Math.max(1, Math.min(10, coreLevel | 0 || 1));
+      if (NM_AVATAR[L]) return NM_AVATAR[L];
+      const S = 128, c = document.createElement('canvas'); c.width = c.height = S;
+      const g = c.getContext('2d'), T = NM_AV_TIERS[Math.floor((L - 1) / 2)], hi = L % 2 === 0, cx = S / 2, cy = S / 2 + 4;
+      const hex = (r, rot = 0) => { g.beginPath(); for (let i = 0; i < 6; i++) { const a = rot + i * Math.PI / 3 - Math.PI / 2; g[i ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * r, cy + Math.sin(a) * r); } g.closePath(); };
+      let gr = g.createRadialGradient(cx, cy - 10, 4, cx, cy, 80); gr.addColorStop(0, T.bg[0]); gr.addColorStop(1, T.bg[1]); g.fillStyle = gr; g.fillRect(0, 0, S, S);
+      // raios de fundo
+      g.save(); g.globalAlpha = 0.18 + L * 0.02; g.strokeStyle = T.glow; g.lineWidth = 2;
+      for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; g.beginPath(); g.moveTo(cx + Math.cos(a) * 30, cy + Math.sin(a) * 30); g.lineTo(cx + Math.cos(a) * 70, cy + Math.sin(a) * 70); g.stroke(); }
+      g.restore();
+      // aro hexagonal
+      hex(52); gr = g.createLinearGradient(0, 10, 0, S - 10); gr.addColorStop(0, T.rim[0]); gr.addColorStop(1, T.rim[1]); g.fillStyle = gr; g.fill();
+      g.lineWidth = 3; g.strokeStyle = '#0b0806'; g.stroke();
+      hex(42); g.fillStyle = '#0b0806'; g.fill();
+      // rebites (mais a cada nível)
+      const bolts = 6 + (hi ? 6 : 0);
+      for (let i = 0; i < bolts; i++) { const a = i * Math.PI * 2 / bolts - Math.PI / 2, x = cx + Math.cos(a) * 47, y = cy + Math.sin(a) * 47; g.beginPath(); g.arc(x, y, 2.6, 0, 7); g.fillStyle = '#d6d3d1'; g.fill(); g.strokeStyle = '#1c1917'; g.lineWidth = 1; g.stroke(); }
+      // conduítes de Éter (nível 3+)
+      if (L >= 3) { g.save(); g.strokeStyle = T.glow; g.shadowColor = T.glow; g.shadowBlur = 8; g.lineWidth = 2.5;
+        for (let i = 0; i < 3; i++) { const a = i * Math.PI * 2 / 3 + Math.PI / 6; g.beginPath(); g.moveTo(cx + Math.cos(a) * 18, cy + Math.sin(a) * 18); g.lineTo(cx + Math.cos(a) * 40, cy + Math.sin(a) * 40); g.stroke(); }
+        g.restore(); }
+      // anel orbital (5+)
+      if (L >= 5) { g.save(); g.strokeStyle = T.glow; g.globalAlpha = 0.85; g.lineWidth = 2; g.beginPath(); g.ellipse(cx, cy, 34, 12, -0.35, 0, 7); g.stroke(); if (hi) { g.beginPath(); g.ellipse(cx, cy, 34, 12, 0.35, 0, 7); g.stroke(); } g.restore(); }
+      // cristais de quartzo (7+)
+      if (L >= 7) { g.save(); g.fillStyle = T.core[1]; g.globalAlpha = 0.9;
+        for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4, x = cx + Math.cos(a) * 30, y = cy + Math.sin(a) * 30; g.beginPath(); g.moveTo(x, y - 9); g.lineTo(x + 4, y); g.lineTo(x, y + 6); g.lineTo(x - 4, y); g.closePath(); g.fill(); }
+        g.restore(); }
+      // orbe do núcleo
+      const rr = 15 + Math.min(5, L * 0.5);
+      g.save(); g.shadowColor = T.glow; g.shadowBlur = 10 + L * 2;
+      gr = g.createRadialGradient(cx - 4, cy - 5, 2, cx, cy, rr); gr.addColorStop(0, T.core[0]); gr.addColorStop(0.55, T.core[1]); gr.addColorStop(1, T.core[2]);
+      g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, rr, 0, 7); g.fill(); g.restore();
+      if (L <= 2) { g.fillStyle = '#fed7aa'; g.globalAlpha = 0.9; g.beginPath(); g.arc(cx + 22, cy - 26, 3, 0, 7); g.fill(); g.globalAlpha = 1; } // luz-piloto laranja
+      // coroa do Deus-Máquina (9–10)
+      if (L >= 9) { g.save(); g.fillStyle = '#fde68a'; g.strokeStyle = '#78350f'; g.lineWidth = 1.5; g.shadowColor = '#fef3c7'; g.shadowBlur = 8;
+        g.beginPath(); const by = cy - 46; g.moveTo(cx - 22, by + 10);
+        [[-16, -8], [-8, 4], [0, -14], [8, 4], [16, -8]].forEach(([dx, dy]) => g.lineTo(cx + dx, by + dy));
+        g.lineTo(cx + 22, by + 10); g.closePath(); g.fill(); g.stroke(); g.restore();
+        g.fillStyle = '#fff'; g.beginPath(); g.moveTo(cx, cy - 62); g.lineTo(cx + 3, cy - 52); g.lineTo(cx - 3, cy - 52); g.closePath(); g.fill(); }
+      // placa de nível
+      g.font = '900 15px Orbitron, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillStyle = 'rgba(0,0,0,.7)'; g.fillRect(cx - 18, S - 20, 36, 16); g.strokeStyle = T.glow; g.lineWidth = 1; g.strokeRect(cx - 18, S - 20, 36, 16);
+      g.fillStyle = '#fff'; g.fillText('N' + L, cx, S - 12);
+      return (NM_AVATAR[L] = c.toDataURL('image/png'));
+    }
+    function nmAvatarApply() {
+      const L = getNexusLevel();
+      document.querySelectorAll('.id-portrait').forEach(el => {
+        if (el.dataset.core === String(L)) return;
+        el.dataset.core = String(L); el.classList.add('has-core');
+        el.innerHTML = `<img src="${renderCommandCoreAvatar(L)}" alt="Núcleo Clandestino Nv. ${L}" draggable="false">`;
+        el.title = `Núcleo Clandestino Nv. ${L} • ${NM_AV_TIERS[Math.floor((L - 1) / 2)].n}`;
+      });
+    }
+    setInterval(nmAvatarApply, 1000);
+    { const _rp = renderProfile; renderProfile = function () { const r = _rp.apply(this, arguments); try { nmAvatarApply(); } catch (e) { } return r; }; }
+
+    // ---- editor de layouts: recolher o topo ----
+    function nmLeToggleTop(force) {
+      const on = force != null ? force : !document.body.classList.contains('le-top-hid');
+      document.body.classList.toggle('le-top-hid', on); nmLePlacePill();
+    }
+    function nmLePlacePill() {
+      const pill = document.getElementById('leTopPill'), top = document.getElementById('leTop'); if (!pill || !top) return;
+      const vis = document.body.classList.contains('nm-le') && !top.classList.contains('hidden');
+      pill.classList.toggle('hidden', !vis); if (!vis) return;
+      const hid = document.body.classList.contains('le-top-hid');
+      pill.innerHTML = hid ? '▼ Mostrar Topo' : '▲ Recolher Topo';
+      pill.style.top = hid ? 'max(4px, env(safe-area-inset-top))' : (top.getBoundingClientRect().bottom + 6) + 'px';
+    }
+    setInterval(nmLePlacePill, 400);
+    { const _lx = leExit; leExit = function () { const r = _lx.apply(this, arguments); document.body.classList.remove('le-top-hid'); nmLePlacePill(); return r; }; }
+
+    // ---- Relatório de Invasão: três zonas (cabeçalho fixo + corpo rolável + rodapé fixo) ----
+    let NM_SUM_NEXT = 0;
+    { const _ft = finishTacticalRaid; finishTacticalRaid = function (pct, stars) {
+        const ended = raidEnded, st = (typeof CAMP !== 'undefined' && CAMP.active) || null, xp0 = state.xp || 0, tr0 = state.trophies || 0;
+        const deployed = Object.values(state.armyRoster || {}).reduce((a, b) => a + b, 0) - Object.values(raidInventory || {}).reduce((a, b) => a + b, 0);
+        const alive = (activeUnits || []).filter(u => u.hp > 0 && !u.isHero).length;
+        const friendly = ENC_FRIENDLY, ranked = !!(typeof PVP !== 'undefined' && PVP.active && PVP.active.owner);
+        const r = _ft.apply(this, arguments);
+        if (ended) return r;
+        if (friendly) {
+          encFriendlyRestore();
+          const t = document.getElementById('summaryTitle'); if (t) t.innerText = stars > 0 ? `DESAFIO VENCIDO: ${friendly.name.toUpperCase()}` : `DESAFIO: ${friendly.name.toUpperCase()} RESISTIU`;
+          [['summaryLootCrypto', 'Hash Credits'], ['summaryLootNutrient', 'Nutrientes Básicos'], ['summaryLootQuantum', 'Quantum Core'], ['summaryLootNanites', 'Nanites']].forEach(([id, l]) => { const el = document.getElementById(id); if (el) el.innerText = `+0 ${l}`; });
+        }
+        NM_SUM_NEXT = st && stars > 0 && typeof campStage === 'function' && campStage(st.id + 1) ? st.id + 1 : 0;
+        const nx = document.getElementById('nmSumNext'); if (nx) nx.classList.toggle('hidden', !NM_SUM_NEXT);
+        const ex = document.getElementById('nmSumStats');
+        if (ex) {
+          const dx = (state.xp || 0) - xp0, dt = (state.trophies || 0) - tr0;
+          ex.innerHTML = [
+            friendly ? '<div class="nm-sum-st is-w">🤝 Desafio amistoso do Enclave: sem troféus, sem saque e tropas devolvidas.</div>' : '',
+            `<div class="nm-sum-st"><span>🏆 Troféus</span><b>${dt ? (dt > 0 ? '+' : '') + dt : friendly ? '0 (amistoso)' : st ? '0 (campanha)' : ranked ? 'calculando no servidor…' : '0 (treino)'}</b></div>`,
+            `<div class="nm-sum-st"><span>✨ XP</span><b>+${Math.max(0, dx)}</b></div>`,
+            `<div class="nm-sum-st"><span>🤖 Tropas implantadas</span><b>${Math.max(0, deployed)}</b></div>`,
+            `<div class="nm-sum-st"><span>❤️ Sobreviventes</span><b>${alive}</b></div>`
+          ].join('');
+        }
+        const camp = document.getElementById('campSummaryExtra'), body = document.querySelector('#raidSummaryModal .nm-sum-body');
+        if (camp && body && camp.parentNode !== body) body.appendChild(camp);
+        if (body) body.scrollTop = 0;
+        return r;
+      }; }
+    { const _cr = confirmReturnToColony; confirmReturnToColony = function () {
+        const m = document.getElementById('raidSummaryModal'); if (m) m.classList.add('hidden');
+        if (ENC_FRIENDLY) encFriendlyRestore();
+        const r = _cr.apply(this, arguments);
+        try { ladders = []; activeZones = []; projectiles = []; airstrikes = []; shockwaves = []; } catch (e) { }
+        try { camHome = null; camAnchor = null; } catch (e) { }
+        try { centerCamera(); } catch (e) { }
+        try { saveState(); cloudSoon && cloudSoon(true); } catch (e) { }
+        return r;
+      }; }
+    function nmSumNext() {
+      const id = NM_SUM_NEXT; confirmReturnToColony();
+      if (id) setTimeout(() => { try { openBattleHub('campaign'); campOpenRadio(id); } catch (e) { } }, 280);
+    }
+    { const _sb = switchToBaseMode; switchToBaseMode = function () { const r = _sb.apply(this, arguments); if (ENC_FRIENDLY) encFriendlyRestore(); return r; }; }
+
+    try { if (gameMode === 'BASE') nmBalVillage(); } catch (e) { console.warn('k15 bal', e); }
 
     function loop(now) {
       requestAnimationFrame(loop);

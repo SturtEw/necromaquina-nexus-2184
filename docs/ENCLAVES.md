@@ -1,0 +1,23 @@
+# Enclaves (clãs) — 1.7.0
+
+- **Torre de Transmissão do Enclave** (`tpl: ENCLAVE`, 3×3): criada sozinha no perímetro.
+  - Nível 0 = danificada.
+  - Reconstrução a partir do Núcleo Nv.4.
+  - Capacidade de reforços: 10 + 5 por nível (máx. 30 espaços).
+- **Servidor:** `supabase/enclaves.sql` (também incluído no fim do `schema.sql`). As tabelas `enclaves`, `enclave_members` e `enclave_msgs` ficam fechadas e são acessadas só pelas funções abaixo.
+  - `nx_enclave_mine()` — meu enclave e membros.
+  - `nx_enclave_list(q)` — lista ou busca enclaves.
+  - `nx_enclave_members(id)` — inspeciona os membros de um enclave.
+  - `nx_enclave_create(nome, tag, emblema, min)` — funda um enclave (requer base publicada e Núcleo ≥ 4).
+  - `nx_enclave_join(id)` — entra (requer Núcleo ≥ 4, troféus mínimos e vaga; máx. 30 membros).
+  - `nx_enclave_leave()` — sai. A liderança passa ao membro mais antigo e o enclave vazio é apagado.
+  - `nx_enclave_post(kind, texto, body)` — publica `text`, `req` (pedido de reforço; 1 aberto por jogador, intervalo de 30 s) ou `challenge` (layout).
+  - `nx_enclave_feed(after)` — novas mensagens e pedidos abertos.
+  - `nx_enclave_donate(msg, tropa)` — o espaço de cada tropa é calculado no servidor; máx. 8 doações por pedido.
+  - `nx_enclave_claim()` — entrega as tropas doadas pendentes.
+- **Cliente:** o chat é consultado a cada 3 s com a gaveta aberta e a cada 15 s com ela fechada (contador de não lidas).
+  - As tropas recebidas ficam em `state.enclave.pod`.
+  - Na invasão, viram a carta **📦 Cápsula Orbital**.
+- **Desafio amistoso:** usa a mesma rota das invasões de layout.
+  - Antes de começar, guarda exército, recursos, UAPs e HP dos heróis.
+  - Ao terminar, restaura tudo (sem troféus nem saque).

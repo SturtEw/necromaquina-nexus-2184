@@ -1,3 +1,46 @@
+## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.7.0
+
+### 📡 Torre de Transmissão do Enclave + Chat de Clã
+- Toda colônia ganha a **Torre de Transmissão do Enclave** (3×3) no perímetro. Do Núcleo Nv.1 ao 3 ela fica danificada (**🔒 Requer Núcleo Nv. 4 para Reconstruir**). No Nv.4 um drone a reconstrói.
+- **Enclaves:** procure por nome ou TAG, veja os membros (troféus e divisão) antes de entrar ou funde o seu com emblema, TAG e troféus mínimos (até 30 membros).
+- **Gaveta de chat** colada na borda central-esquerda (💬 + contador de não lidas). Ela tem:
+  - mensagens com codinome, brasão da divisão e horário;
+  - atalhos táticos;
+  - **🆘 Pedir Reforços** com barra `X/Y Espaços` e botão **[ + Doar Tropa ]**;
+  - **⚔️ Desafiar Layout** (amistoso: sem troféus, sem saque e as tropas voltam).
+- Os reforços doados ficam na Torre e entram na invasão numa **📦 Cápsula Orbital**, que despeja todas as tropas de uma vez.
+- No servidor, as tabelas são fechadas e tudo passa por funções que validam membro, espaço e limite de 8 doações por pedido.
+
+### ⚖️ Balanceamento de combate (PvP)
+- Toda carta de tropa, herói e defesa mostra **HP Total**, **Dano por Ataque**, **Tempo entre Ataques**, **DPS Efetivo** e alvo favorito/multiplicador.
+- Valores base do Nv.1 conforme a especificação: Autômato 110/16/0,8s, Atirador Rail 95/36/1,5s (2 espaços, alcance 5), Rato-Coletor 75/14 (28 em recursos), Demolidor Térmico 120 (480 em muralhas, área 1,3), Colosso 680/48/1,6s, Conjurador 210/68/1,4s, VTOL 540/95/2,2s (área), Torre Cinética 620/22/0,8s, Torre-Trilho 560/24/1,0s (terra e ar), Morteiro 580/65/3,2s (área 1,8), Muralha 450 e Núcleo 1.800.
+- Curva única de **+12% por nível** para tropas, heróis, defesas, muralhas e estruturas.
+- Mais defesas por Núcleo e a **Rede Defensiva do Núcleo** (+7% de dano por nível do Núcleo) acompanham o alojamento, que cresce ~10× do Nv.1 ao Nv.10.
+- Nas simulações contra bases compartimentadas do mesmo nível, o spam de tropas terrestres fica em ~55–75% de destruição.
+
+### 🛠️ Exército: Minhas Predefinições + Formações Indicadas
+- 3 slots personalizados com tropas (passos +/− com toque longo), UAPs (respeitando os slots do Hangar) e heróis (Kael Nv.5+, Valeria Nv.6+, Lyr Nv.8+).
+- **⚡ Mobilizar Esquadrão** monta o exército, equipa os UAPs e deixa os heróis prontos (Standby) num toque.
+- **⭐ Formações Indicadas** geradas para o seu Núcleo, alojamento, slots de UAP e heróis, sempre preenchendo 100% do alojamento.
+- Cada formação tem os botões **⚡ Mobilizar Agora** e **📋 Copiar para Editar**.
+
+### 💠 Avatar do Núcleo Clandestino
+- O retrato do HUD e do Perfil é um emblema que evolui com o Núcleo:
+  - sucata enferrujada;
+  - aço Magitek;
+  - reator de Luz-Líquida;
+  - quartzo abissal;
+  - Espira coroada do Deus-Máquina.
+
+### 🖼️ Interface
+- Moldura de Kármenor colada nas 4 bordas (0 px, mesmo com recorte da câmera), com listras de risco e rebites.
+- Editor de Layouts com **▲ Recolher Topo / ▼ Mostrar Topo**.
+- Relatório de Invasão em 3 zonas:
+  - cabeçalho fixo;
+  - corpo rolável;
+  - rodapé fixo com **🏭 SAIR / VOLTAR PARA A COLÔNIA** sempre visível e **▶ PRÓXIMA FASE** na campanha.
+- O botão Voltar do Android e o Esc também saem do relatório.
+
 ## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.6.0
 
 ### 📱 Desempenho em celulares de até 4 GB

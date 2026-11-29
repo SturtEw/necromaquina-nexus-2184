@@ -1,12 +1,13 @@
 {
-  "version": "1.6.0",
+  "version": "1.7.0",
   "minClientVersion": "1.0.0",
   "patchNotesPT": [
-    "📱 Celulares de 4 GB: Ultra Leve automático, pixels reais limitados (até 9x menos trabalho por quadro), sem shadowBlur e gradientes reaproveitados.",
-    "👤 Perfil do Comandante unificado: Perfil & Conta • Conquistas • Configurações (gráficos, áudio, introdução, atualizações e Resetar Vila).",
-    "☁️ Conta da Resistência: crie conta com e-mail e senha ou use o Código de Sincronização para levar a vila para outro aparelho.",
-    "🛡️ Molduras de Kármenor na tela e em todas as janelas.",
-    "📲 App Android: confere atualizações sempre que abre e limpa o cache ao mudar de versão."
+    "📡 Torre de Transmissão do Enclave: reconstrua no Núcleo Nv.4 e funde ou entre em Enclaves (clãs) com emblema, TAG e troféus mínimos.",
+    "💬 Chat do Enclave na borda esquerda: mensagens, atalhos táticos, pedidos e doações de tropas (Cápsula Orbital na invasão) e desafios amistosos de layout.",
+    "⚖️ Balanceamento PvP completo: HP, Dano por Ataque, Tempo entre Ataques e DPS Efetivo em todas as cartas; curva única de +12% por nível.",
+    "🛠️ Exército: 3 predefinições completas (tropas + UAPs + heróis) e Formações Indicadas que se adaptam ao seu Núcleo.",
+    "💠 Avatar do Comandante evolui com o Núcleo Clandestino (Nv.1–10).",
+    "🖼️ Moldura colada nas 4 bordas, topo recolhível no Editor de Layouts e Relatório de Invasão com botão Sair sempre visível (também no Voltar do Android)."
   ],
   "balanceOverridesUrl": "https://raw.githubusercontent.com/SturtEw/necromaquina-nexus-2184/main/patches/balance_v1.json",
   "maintenanceMode": false,
