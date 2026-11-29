@@ -80,9 +80,9 @@ jobs:
           if [ "${{ steps.key.outputs.signed }}" = "true" ]; then
             ./gradlew --no-daemon assembleRelease bundleRelease packageWebUpdate
           else
-            # sem a chave oficial: publica só o conteúdo do jogo (www-bundle.zip + update.json).
-            # Um APK com outra assinatura não instalaria por cima do app dos jogadores.
-            ./gradlew --no-daemon packageWebUpdate
+            # sem a chave oficial: compila o app (debug, só para validar o código) e publica apenas o conteúdo
+            # do jogo (www-bundle.zip + update.json). Um APK com outra assinatura não instalaria por cima do app dos jogadores.
+            ./gradlew --no-daemon assembleDebug packageWebUpdate
           fi
 
       - name: Verificar assinatura (APK + AAB)
