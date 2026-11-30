@@ -1,3 +1,26 @@
+## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.12.1
+
+### 🐞 Correção: travamento na abertura com Qualidade Máxima
+- No celular, com o preset **Qualidade Máxima** salvo, o primeiro redimensionamento da tela usava uma variável ainda não inicializada (`NM_MOBILE`).
+- Com isso o jogo parava na tela de carregamento e só abria pelo **Modo seguro**. Corrigido.
+
+### 🌍 Biomas sem quedas de FPS
+- Antes, cada quadro desenhava de 10 a 20 blocos de paisagem de 1024².
+- No Android, quando o cache de texturas da GPU enchia (por exemplo, após trocar de bioma algumas vezes), esses blocos eram reenviados à GPU a cada quadro. Resultado: 7 FPS, mesmo no modo Turbo.
+- Agora a paisagem é composta numa **única imagem do tamanho da tela**:
+  - ela só é refeita ao arrastar além da margem ou quando o zoom para;
+  - durante a pinça, a última composição é reaproveitada escalada.
+
+### ⚡ Qualidade Máxima mais leve (zero efeitos removidos)
+- **Barreiras de Luz-Líquida:** painel, trilhos duplos/triplos e linha de varredura num único quadro pré-desenhado (12 fases).
+  - Cada segmento custa 1 imagem por quadro, contra 3–5 traços antes.
+  - As faíscas continuam, mais frequentes em muros danificados.
+  - No máximo 6 montagens por quadro, para evitar engasgos.
+- **Círculos repetidos** (fumaça, rebites, fauna, LEDs) viram sprites por cor e tamanho real em pixels. Cores animadas continuam vetoriais.
+- Na base de teste (muralhas nível 4/7/10, bioma ativo, preset Máximo):
+  - fill+stroke+arc caíram de 741 para 444 por quadro (−40%);
+  - o tempo de desenho caiu 31%.
+
 ## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.12.0
 
 ### ⚡ Muralhas instantâneas & nova economia
