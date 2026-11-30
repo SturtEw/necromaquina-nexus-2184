@@ -1,3 +1,18 @@
+## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.12.7
+
+### 🖼 Camadas de tela cheia residentes na GPU
+- **O que o perfil mostrou:** o perfil foi feito no Chrome DevTools de um notebook com GPU AMD integrada, emulando a tela do POCO F7 (853×394 a 2,1x; canvas de 1793×827).
+  - A cada quadro, o jogo desenhava dois `<canvas>` grandes: o chão em cache (~2400×1450) e a névoa/vinheta (tamanho da tela).
+- **O problema:** no Android, canvas grandes podem ficar sem aceleração e ser reenviados à GPU a cada quadro. Foi o mesmo problema das folhas de sprites na 1.12.5.
+- **A correção:** os dois viram `ImageBitmap` assim que ficam estáveis.
+  - Toda escrita no chão em cache marca a imagem como suja; enquanto ela estiver suja, o jogo usa o canvas, como antes.
+  - Com o chão estável por 200 ms, gera-se uma nova imagem.
+- **Limite do cache de desenhos:** ajustado de ~3 para ~4 ms por quadro.
+
+### 📊 Resultado (notebook, resolução do POCO F7, Qualidade Máxima)
+- **Parado:** 60 FPS, p95 de 17 ms.
+- **Arrastando o mapa:** 60 FPS, com 1 quadro acima de 25 ms (antes eram 11).
+
 ## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.12.6
 
 ### 🎯 Menos travadinhas (p95)

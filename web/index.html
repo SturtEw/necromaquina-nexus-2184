@@ -10476,7 +10476,7 @@ inherits: false;
     // k9 • PRÉ-CARREGADOR PROGRESSIVO (estilo Clash of Clans) + OTA via GitHub
     // 5 etapas sequenciais com pausas de quadro: nada pesado é criado ao mesmo tempo.
     // =========================================================================
-    const NM_CLIENT_VERSION = '1.12.6';
+    const NM_CLIENT_VERSION = '1.12.7';
     const NM_REPO = 'SturtEw/necromaquina-nexus-2184';
     const NM_OTA_URL = `https://raw.githubusercontent.com/${NM_REPO}/main/version.json`;
     const NM_RELEASES_URL = `https://github.com/${NM_REPO}/releases/latest`;
@@ -15513,10 +15513,48 @@ inherits: false;
     const NMVB = { fr: -1, ms: 0, skipped: 0 };
     { const _vb24 = nmVcBuild; nmVcBuild = function () {
         if (NMVB.fr !== NMZ.frames) { NMVB.fr = NMZ.frames; NMVB.ms = 0; }
-        const lim = NMVC.budget >= 20 ? 1e9 : (GFX.preset === 'perf' ? 2 : 3);   // composições de fundo (orçamento 40) não são limitadas
+        const lim = NMVC.budget >= 20 ? 1e9 : (GFX.preset === 'perf' ? 3 : 4);   // composições de fundo (orçamento 40) não são limitadas
         if (NMVB.ms >= lim) { NMVB.skipped++; return null; }
         const t0 = performance.now();
         try { return _vb24.apply(this, arguments); } finally { NMVB.ms += performance.now() - t0; }
+      }; }
+
+    // ---------- camadas de tela cheia como ImageBitmap (1.12.6b) ----------
+    // Perfil no notebook (GPU integrada, resolução do POCO F7): a cada quadro o jogo desenha dois <canvas> grandes,
+    // o chão em cache (NMB, ~2400×1450) e a névoa/vinheta (hazeCache, tamanho da tela). No Android um canvas grande
+    // pode ficar sem aceleração e ser reenviado à GPU a cada quadro. Viram ImageBitmap (texturas estáticas) assim que
+    // ficam prontos; enquanto isso, o canvas segue sendo usado como antes.
+    const NMSB = { hazeReq: null, ground: null, gDirty: 0, gReq: -1, gAt: 0 };
+    { const _da24 = drawAtmosphere; drawAtmosphere = function () {
+        const r = _da24.apply(this, arguments);
+        try {
+          if (hazeCache && typeof HTMLCanvasElement !== 'undefined' && hazeCache instanceof HTMLCanvasElement && NMSB.hazeReq !== hazeCache && window.createImageBitmap) {
+            const src = hazeCache, key = hazeKey; NMSB.hazeReq = src;
+            createImageBitmap(src).then(bm => { if (hazeCache === src && hazeKey === key) { hazeCache = bm; src.width = src.height = 0; } else { try { bm.close(); } catch (e) { } } }, () => { });
+          }
+        } catch (e) { }
+        return r;
+      }; }
+    { const _bg24 = nmBlitGround; nmBlitGround = function () {
+        const c = NMB.c;
+        if (c && !c.__nm24) {                                    // toda escrita no chão em cache passa por getContext: marca como “sujo”
+          c.__nm24 = true; const gc = c.getContext.bind(c);
+          c.getContext = function () { NMSB.gDirty++; return gc.apply(null, arguments); };
+        }
+        const now = performance.now(), g = NMSB.ground;
+        if (g && g.dirty === NMSB.gDirty && g.w === c.width && g.h === c.height) {
+          NMB.c = g.bm; try { return _bg24.apply(this, arguments); } finally { NMB.c = c; }
+        }
+        // sujo: usa o canvas; com o chão estável por 200 ms, gera o bitmap (uma vez por versão)
+        if (NMSB.gReq !== NMSB.gDirty) { NMSB.gReq = NMSB.gDirty; NMSB.gAt = now; NMSB.gPending = false; }
+        if (!NMSB.gPending && now - NMSB.gAt > 200 && window.createImageBitmap && c) {
+          NMSB.gPending = true; const dirty = NMSB.gDirty, w = c.width, h = c.height;
+          createImageBitmap(c).then(bm => {
+            if (dirty === NMSB.gDirty && NMB.c && NMB.c.width === w) { if (NMSB.ground) try { NMSB.ground.bm.close(); } catch (e) { } NMSB.ground = { bm, dirty, w, h }; }
+            else { try { bm.close(); } catch (e) { } }
+          }, () => { });
+        }
+        return _bg24.apply(this, arguments);
       }; }
 
     function loop(now) {

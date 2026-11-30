@@ -1,10 +1,10 @@
 {
-  "version": "1.12.6",
+  "version": "1.12.7",
   "minClientVersion": "1.0.0",
   "patchNotesPT": [
-    "🎯 Menos travadinhas: a montagem de desenhos novos no cache tem limite de ~3 ms por quadro. O que não cabe é adiado para os quadros seguintes.",
-    "🌍 Bioma: a recomposição da paisagem é feita em pedaços, ao longo de vários quadros, e descartada se a câmera se mexer no meio.",
-    "📈 O relatório ganhou o campo cache_adiado."
+    "🖼 Chão em cache e névoa/vinheta agora são imagens estáticas na GPU. Antes eram canvas grandes, que no Android podiam ser reenviados à GPU a cada quadro.",
+    "🎯 Limite de montagem do cache de desenhos ajustado para ~4 ms por quadro.",
+    "📊 Medido no notebook com GPU integrada, na resolução do POCO F7: 60 FPS parado e 60 FPS arrastando, com 1 quadro lento contra 11 antes."
   ],
   "balanceOverridesUrl": "https://raw.githubusercontent.com/SturtEw/necromaquina-nexus-2184/main/patches/balance_v1.json",
   "maintenanceMode": false,
