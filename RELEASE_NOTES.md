@@ -1,3 +1,15 @@
+## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.12.6
+
+### 🎯 Menos travadinhas (p95)
+- No Teste A/B da 1.12.5, a Qualidade Máxima já rodava a 45–55 FPS, com quadro mediano de 17 ms (o limite de 60 Hz).
+  - O que sobrava eram picos: p95 de 33–50 ms.
+- **Cache de desenhos:** o limite por quantidade (2 montagens por quadro, mais 6 de barreiras) virou limite por **tempo**: ~3 ms por quadro.
+  - O que passa disso é desenhado ao vivo naquele quadro e montado nos seguintes.
+  - O relatório mostra quantas montagens foram adiadas (`cache_adiado`).
+- **Bioma:** a recomposição com a câmera parada é feita em pedaços de ~4 ms.
+  - Cada bloco de paisagem é desenhado em 2×2 partes.
+  - Se a câmera se mexer no meio, o trabalho é descartado e recomeça quando ela parar.
+
 ## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.12.5
 
 ### 🖼 Atlas de sprites residentes na GPU
