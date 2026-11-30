@@ -10476,7 +10476,7 @@ inherits: false;
     // k9 • PRÉ-CARREGADOR PROGRESSIVO (estilo Clash of Clans) + OTA via GitHub
     // 5 etapas sequenciais com pausas de quadro: nada pesado é criado ao mesmo tempo.
     // =========================================================================
-    const NM_CLIENT_VERSION = '1.12.7';
+    const NM_CLIENT_VERSION = '1.13.0';
     const NM_REPO = 'SturtEw/necromaquina-nexus-2184';
     const NM_OTA_URL = `https://raw.githubusercontent.com/${NM_REPO}/main/version.json`;
     const NM_RELEASES_URL = `https://github.com/${NM_REPO}/releases/latest`;
@@ -15556,6 +15556,106 @@ inherits: false;
         }
         return _bg24.apply(this, arguments);
       }; }
+
+    // =========================================================================
+    // k25 • 1.13.0 — ZONAS, REFLEXOS DE NEON E NÚCLEO EM DESTAQUE (sem custo de FPS)
+    // • Zonas por cor: mancha suave no piso em volta de cada categoria (industrial âmbar, bio verde-água,
+    //   militar vermelho, ciência roxo, logística ciano). Tudo numa única imagem do tamanho da base,
+    //   refeita só quando um prédio é construído/movido/removido → 1 desenho por quadro.
+    // • Reflexo de neon: poça de luz colorida sob prédios emissores, numa 2ª imagem somada à cena,
+    //   com “respiração” lenta pela opacidade (sem redesenhar nada).
+    // • Núcleo de Comando: anel no chão, anel tracejado girando e onda de pulso a cada ~2,8 s.
+    // =========================================================================
+    const NMZN_COL = {
+      CORE: '255,196,72',
+      RESOURCE_CRYPTO: '255,138,36', STORAGE_CRYPTO: '255,138,36',              // industrial (Hash)
+      RESOURCE_NUTRIENT: '38,222,168', STORAGE_NUTRIENT: '38,222,168',          // bio (Nutrientes)
+      DEFENSE: '232,52,52', HERO_DOCK: '232,60,92', HERO_BASTION: '232,60,92',  // militar
+      TRAINING: '176,92,255', UAP_HANGAR: '176,92,255',                         // ciência
+      DRONE_BAY: '0,200,255', PAD: '0,200,255', ENCLAVE: '0,229,255'            // logística / habitacional
+    };
+    // prédios que “acendem” o chão (reflexo de neon)
+    const NMZN_GLOW = { CORE: 1, RESOURCE_CRYPTO: 0.8, RESOURCE_NUTRIENT: 0.8, STORAGE_CRYPTO: 0.55, STORAGE_NUTRIENT: 0.55, DEFENSE: 0.6, TRAINING: 1, UAP_HANGAR: 0.8, DRONE_BAY: 0.6, ENCLAVE: 0.7, HERO_BASTION: 0.7 };
+    const NMZN = { sig: '', fr: -99, tint: null, glow: null, x0: 0, y0: 0, s: 0.5, w: 0, h: 0, off: false, builds: 0 };
+    function nmZnSig() {
+      let s = GRID_SIZE + '|' + gameMode + '|';
+      for (const b of state.buildings) if (b.hp > 0 && NMZN_COL[b.category]) s += b.category.charCodeAt(0) + b.category.length + ':' + b.gx.toFixed(1) + ',' + b.gy.toFixed(1) + ',' + b.size + ';';
+      return s;
+    }
+    function nmZnBuild() {
+      const G = GRID_SIZE, m = 3, pts = [gp(-m, -m), gp(G + m, -m), gp(-m, G + m), gp(G + m, G + m)];
+      const x0 = Math.min(...pts.map(p => p[0])), x1 = Math.max(...pts.map(p => p[0])), y0 = Math.min(...pts.map(p => p[1])), y1 = Math.max(...pts.map(p => p[1]));
+      let s = 0.5; while ((x1 - x0) * s > 2048 || (y1 - y0) * s > 2048) s *= 0.8;
+      const W = Math.ceil((x1 - x0) * s), H = Math.ceil((y1 - y0) * s);
+      const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
+      const tc = mk(), gc = mk(), t = tc.getContext('2d'), g = gc.getContext('2d');
+      const blob = (ctx2, b, rTiles, rgb, a0, a1) => {
+        const p = gp(b.gx, b.gy), rx = rTiles * TILE_W / 2;
+        ctx2.save(); ctx2.translate((p[0] - x0) * s, (p[1] - y0) * s); ctx2.scale(s, s * 0.5);
+        const gr = ctx2.createRadialGradient(0, 0, 0, 0, 0, rx);
+        gr.addColorStop(0, `rgba(${rgb},${a0})`); gr.addColorStop(0.55, `rgba(${rgb},${a1})`); gr.addColorStop(1, `rgba(${rgb},0)`);
+        ctx2.fillStyle = gr; ctx2.beginPath(); ctx2.arc(0, 0, rx, 0, Math.PI * 2); ctx2.fill(); ctx2.restore();
+      };
+      for (const b of state.buildings) {
+        if (b.hp <= 0) continue;
+        const rgb = NMZN_COL[b.category]; if (!rgb) continue;
+        const sz = b.size || 1;
+        if (b.category !== 'CORE') blob(t, b, sz + 2.6, rgb, 0.26, 0.13);          // zona: halo largo e discreto
+        const k = NMZN_GLOW[b.category]; if (k) blob(g, b, sz * 0.95 + 0.6, rgb, 0.42 * k, 0.14 * k); // reflexo: poça curta e intensa
+      }
+      const core = state.buildings.find(b => b.category === 'CORE' && b.hp > 0);
+      if (core) blob(t, core, (core.size || 3) + 3.4, '255,196,72', 0.16, 0.08);
+      Object.assign(NMZN, { x0, y0, s, w: W, h: H, tint: tc, glow: gc }); NMZN.builds++;
+      // vira textura estática (mesmo cuidado das camadas grandes da 1.12.5–1.12.7)
+      if (window.createImageBitmap) for (const [k, c] of [['tint', tc], ['glow', gc]]) createImageBitmap(c).then(bm => { if (NMZN[k] === c) { NMZN[k] = bm; c.width = c.height = 0; } else { try { bm.close(); } catch (e) { } } }, () => { });
+    }
+    function nmZnDraw() {
+      if (NMZN.off || GFX.preset === 'turbo' || !state || !state.buildings) return;
+      if (NMZ.frames - NMZN.fr >= 20 || !NMZN.tint) {                       // confere mudanças a cada 20 quadros
+        NMZN.fr = NMZ.frames; const sig = nmZnSig();
+        if (sig !== NMZN.sig) { NMZN.sig = sig; try { nmZnBuild(); } catch (e) { NMZN.tint = NMZN.glow = null; } }
+      }
+      if (!NMZN.tint) return;
+      const W = NMZN.w / NMZN.s, H = NMZN.h / NMZN.s;
+      ctx.save();
+      ctx.drawImage(NMZN.tint, NMZN.x0, NMZN.y0, W, H);
+      if (GFX.preset !== 'perf') {
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = 0.78 + 0.22 * Math.sin(performance.now() / 1400);   // respiração lenta da luz
+        ctx.drawImage(NMZN.glow, NMZN.x0, NMZN.y0, W, H);
+      }
+      ctx.restore();
+    }
+    { const _dtl25 = drawTerrainLayer; drawTerrainLayer = function () {
+        const r = _dtl25.apply(this, arguments);
+        if (ctx.canvas === canvas && !NMBC.inBake) { try { nmZnDraw(); } catch (e) { } }
+        return r;
+      }; }
+
+    // ---------- Núcleo de Comando em destaque ----------
+    function nmCoreAura(b) {
+      const p = gp(b.gx, b.gy), t = performance.now() / 1000, R = ((b.size || 3) * 0.5 + 0.9) * TILE_W / 2;
+      ctx.save(); ctx.translate(p[0], p[1]); ctx.scale(1, 0.5);
+      // anel fixo dourado
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.lineWidth = 2.2; ctx.strokeStyle = 'rgba(255,196,72,.55)';
+      ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.stroke();
+      // anel tracejado girando
+      if (GFX.preset !== 'perf') {
+        ctx.save(); ctx.rotate(t * 0.35); ctx.setLineDash([R * 0.22, R * 0.14]); ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(0,229,255,.45)';
+        ctx.beginPath(); ctx.arc(0, 0, R * 1.16, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+      }
+      // onda de pulso
+      const ph = (t % 2.8) / 2.8;
+      ctx.lineWidth = 3 * (1 - ph) + 0.5; ctx.strokeStyle = `rgba(255,214,120,${(0.55 * (1 - ph)).toFixed(3)})`;
+      ctx.beginPath(); ctx.arc(0, 0, R * (1 + ph * 1.1), 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+    { const _dsb25 = drawSalvageBuilding; drawSalvageBuilding = function (b) {
+        if (b && b.category === 'CORE' && b.hp > 0 && ctx.canvas === canvas && GFX.preset !== 'turbo') { try { nmCoreAura(b); } catch (e) { } }
+        return _dsb25.apply(this, arguments);
+      }; }
+    window.NMZN = NMZN;
 
     function loop(now) {
       requestAnimationFrame(loop);
