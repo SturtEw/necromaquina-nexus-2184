@@ -1,3 +1,28 @@
+## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.13.0
+
+### 🎨 Leitura visual da base
+- **Zonas por cor:** um halo suave no piso em volta de cada categoria de prédio, para a base deixar de ser toda marrom.
+  - industrial âmbar (Hash);
+  - bio verde-água (Nutrientes);
+  - militar vermelho (defesas, Doca e Bastião);
+  - ciência roxo (Laboratório Neural, Hangar);
+  - logística ciano (Drones, Plataforma, Enclave).
+- **Reflexo de neon:** poça de luz colorida no chão sob prédios que emitem luz, com uma respiração lenta na intensidade.
+- **Núcleo de Comando em destaque:**
+  - anel dourado no chão;
+  - anel tracejado ciano girando;
+  - onda de pulso a cada ~2,8 s.
+  - O olhar vai direto para o coração da base.
+
+### ⚡ Sem custo de desempenho
+- Zonas e reflexos são **duas imagens estáticas** (ImageBitmap) do tamanho da base.
+  - São refeitas só quando um prédio é construído, movido ou destruído.
+  - Na tela, custam 2 desenhos de imagem por quadro.
+  - A respiração da luz é só a opacidade da imagem.
+- O destaque do Núcleo custa 3 traços por quadro.
+- No preset Turbo, os efeitos ficam desligados. No Desempenho, ficam só as zonas, sem reflexos nem anel girando.
+- Medido no notebook com GPU integrada, na resolução do POCO F7 em Qualidade Máxima: 60 FPS com e sem os efeitos.
+
 ## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.12.7
 
 ### 🖼 Camadas de tela cheia residentes na GPU

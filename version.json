@@ -1,10 +1,11 @@
 {
-  "version": "1.12.7",
+  "version": "1.13.0",
   "minClientVersion": "1.0.0",
   "patchNotesPT": [
-    "🖼 Chão em cache e névoa/vinheta agora são imagens estáticas na GPU. Antes eram canvas grandes, que no Android podiam ser reenviados à GPU a cada quadro.",
-    "🎯 Limite de montagem do cache de desenhos ajustado para ~4 ms por quadro.",
-    "📊 Medido no notebook com GPU integrada, na resolução do POCO F7: 60 FPS parado e 60 FPS arrastando, com 1 quadro lento contra 11 antes."
+    "🎨 Zonas por cor no piso: industrial âmbar (Hash), bio verde-água (Nutrientes), militar vermelho, ciência roxo e logística ciano.",
+    "💡 Reflexo de neon: poças de luz colorida sob geradores, laboratório, torres e Núcleo, com respiração lenta.",
+    "👑 Núcleo de Comando em destaque: anel dourado no chão, anel tracejado girando e onda de pulso.",
+    "⚡ Sem custo de FPS: zonas e reflexos são duas imagens estáticas, refeitas só quando a base muda."
   ],
   "balanceOverridesUrl": "https://raw.githubusercontent.com/SturtEw/necromaquina-nexus-2184/main/patches/balance_v1.json",
   "maintenanceMode": false,
