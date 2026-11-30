@@ -1,13 +1,15 @@
 {
-  "version": "1.11.0",
+  "version": "1.12.0",
   "minClientVersion": "1.0.0",
   "patchNotesPT": [
+    "⚡ Muralhas evoluem na hora: individual ou em lote, sem drone e sem tempo de obra — a seleção continua pronta para o próximo nível.",
+    "💰 Novo custo das muralhas: 1.000 → 65.000 Hash por nível, com sobretaxa de Quantum Core nos níveis 8–10.",
+    "🧱 Muralhas com visual próprio em cada um dos 10 níveis (sucata rebitada → blindagem com trilhos duplos → bastião com pilones triplos e topo dourado); barreiras mais fortes e coloridas por fase.",
+    "🔍 Mais nitidez: canvas alinhado à densidade da tela, Qualidade Máxima em resolução nativa e suavização de alta qualidade (sem serrilhado ao aproximar ou afastar).",
+    "🎵 Novo tema 64-bit da Colônia: “A Descida a Kármenor”, em loop contínuo sem cortes.",
     "🌍 Biomas: cada paisagem virou um pacote pré-renderizado (Deserto de Ferrugem, Aço Terracota, Quartzo do Crepúsculo, Oásis de Âmbar). Baixe em 🎨 Paisagem no Núcleo e aplique — o jogo reinicia com o bioma.",
     "⚡ Com um bioma instalado, o chão e o cenário nunca são redesenhados: arrastar e dar zoom ficam lisos, sem o “redesenho” visível ao abrir o zoom.",
-    "⚡ Corrigido o travamento de vários segundos (e os engasgos ao arrastar ou dar zoom) nos temas Quartzo do Crepúsculo, Aço Terracota e Oásis de Âmbar.",
-    "🔍 Zoom fluido: durante a pinça, o chão é escalado do cache e só é refeito quando o zoom para.",
-    "📉 Resolução dinâmica e Turbo automático só reagem à lentidão contínua (não mais a um engasgo isolado) e a resolução nunca cai abaixo de 70%.",
-    "📈 Novo Diagnóstico de Desempenho em Perfil › Configurações, com botão para copiar o relatório."
+    "⚡ Corrigido o travamento de vários segundos (e os engasgos ao arrastar ou dar zoom) nos temas Quartzo do Crepúsculo, Aço Terracota e Oásis de Âmbar."
   ],
   "balanceOverridesUrl": "https://raw.githubusercontent.com/SturtEw/necromaquina-nexus-2184/main/patches/balance_v1.json",
   "maintenanceMode": false,

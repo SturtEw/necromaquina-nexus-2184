@@ -67,7 +67,7 @@ def build(scale, out, KB):
     man['atlas_b'] = {}
     for arch in sorted(set(k.rsplit('_', 1)[0] for k in bmeta)):
         for L in range(1, 11):
-            src = '%s_%d' % (arch, TIER_OF(L))
+            src = '%s_%d' % (arch, L) if '%s_%d' % (arch, L) in bmeta else '%s_%d' % (arch, TIER_OF(L))   # muralhas têm os 10 níveis
             if src not in bmeta: continue
             dst = '%s_%d' % (arch, L)
             man['buildings'][dst] = bmeta[src]

@@ -3,31 +3,31 @@
  "packs": [
   {
    "id": "sprites_hd",
-   "ver": 1,
+   "ver": 2,
    "kind": "sprites",
    "icon": "🛠️",
    "name": "Modelos HD (2x)",
    "desc": "Atlas em dobro de resolução de todas as construções, tropas e heróis (modelos detalhados do Blender). Fica nítido no zoom aproximado e em telas de alta densidade.",
-   "base": "packs/sprites_hd_v1/",
+   "base": "packs/sprites_hd_v2/",
    "files": [
     {
      "p": "manifest.json",
-     "b": 201628,
+     "b": 200905,
      "t": "application/json"
     },
     {
      "p": "nm_b_0.webp",
-     "b": 531602,
+     "b": 533728,
      "t": "image/webp"
     },
     {
      "p": "nm_b_1.webp",
-     "b": 794756,
+     "b": 769212,
      "t": "image/webp"
     },
     {
      "p": "nm_b_2.webp",
-     "b": 2176,
+     "b": 68766,
      "t": "image/webp"
     },
     {

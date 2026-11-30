@@ -1,3 +1,44 @@
+## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.12.0
+
+### ⚡ Muralhas instantâneas & nova economia
+- A evolução de muralhas é **instantânea**, tanto de um muro quanto em lote:
+  - não precisa de drone nem tem tempo de obra;
+  - nível, HP e SFX são aplicados na hora (um único som para o lote);
+  - a seleção continua ativa para evoluir o próximo nível em sequência.
+- **Custo por muro (próximo nível):**
+
+  | Nível | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+  |---|---|---|---|---|---|---|---|---|---|
+  | Hash | 1.000 | 2.200 | 4.500 | 8.000 | 13.000 | 20.000 | 30.000 | 45.000 | 65.000 |
+  | Quantum Core | — | — | — | — | — | — | 5 | 10 | 20 |
+
+- O que faltar pode ser completado com Nanites: 1 Nanite a cada 25 Hash e 5 Nanites por Quantum.
+
+### 🧱 Muralhas com visual por nível
+- Novos modelos no Blender, um para cada um dos 10 níveis:
+  - **1–3:** blocos de sucata rebitados, com placa de base aparafusada e conduíte de baixa energia;
+  - **4–6:** blindagem chanfrada, saia larga e trilhos emissores duplos/triplos;
+  - **7–9:** bastião de fortaleza com contrafortes, pilones gêmeos/triplos e nós Magitek;
+  - **10:** bastião ápice dourado com halo.
+- As barreiras de Luz-Líquida ganham cor e intensidade por fase (ciano tênue → ciano intenso → violeta → ouro), com trilhos duplos ou triplos.
+
+### 🔍 Nitidez
+- O canvas usa a razão exata entre os pixels reais e os da tela, então o navegador não aplica mais escala fracionária.
+- **Qualidade Máxima** renderiza na densidade nativa da tela (até 3x). **Equilibrado** vai até 1,75x no celular e 2x no PC, com escala 0,9.
+- A suavização fica em *high* (mipmaps), sem serrilhado ao afastar ou aproximar, e cai para *medium* só quando a resolução dinâmica está sob pressão.
+
+### 🎵 Tema 64-bit — “A Descida a Kármenor”
+- Loop de 32 compassos em Ré menor a 92 BPM (~83 s):
+  - pads de serra e coro em wavetable;
+  - baixo FM e sub;
+  - lead “Éter” com eco e reverberação de cripta;
+  - sinos FM nos arpejos e bigornas inarmônicas;
+  - o “boom” do Deus-Máquina a cada 8 compassos.
+- O loop é contínuo, sem clique nem silêncio, e respeita o volume e o mudo da trilha. A música de batalha continua a mesma.
+
+### 📦 Dados Extras HD
+- O pacote **Modelos HD v2** traz as novas muralhas.
+
 ## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.11.0
 
 ### 🌍 Biomas pré-renderizados

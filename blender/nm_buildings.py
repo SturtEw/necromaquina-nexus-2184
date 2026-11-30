@@ -262,13 +262,69 @@ def b_DRONE_BAY(t):
     return B
 
 def b_WALL(t):
+    """Muralha por NÍVEL (1–10): cada nível fica visivelmente mais pesado.
+    1–3 sucata rebitada + placas de base • 4–6 blindagem chanfrada + trilhos emissores duplos
+    7–9 bastião de fortaleza com pilones gêmeos/triplos e nós Magitek • 10 bastião ápice dourado."""
     B, T, M = new_b('WALL', t)
-    z = plinth(B, 0.32, 0.1, T, segs=8)
-    cyl('post', 0.16, 0.5 + 0.08 * (t >= 7), T['body'], B['root'], loc=(0, 0, z), r2=0.13, segs=16)
-    torus('band', 0.15, 0.025, T['trim'], B['root'], loc=(0, 0, z + 0.25), segs=20, rsegs=6)
-    top = z + 0.5 + 0.08 * (t >= 7)
-    sph('emitter', 0.11, T['glow2'] if t < 10 else M['goldE'], B['root'], loc=(0, 0, top + 0.06))
-    if t >= 7: crystal('wcr', 0.05, 0.2, M['quartz'], B['root'], loc=(0, 0, top + 0.12))
+    L = max(1, min(10, int(t)))
+    Htop = (15 + 2.5 * (L - 1)) / 35.355 + 0.06          # topo do emissor ≈ altura da barreira no jogo
+    # ---- base: placa aterrada que alarga a cada fase
+    bw = 0.56 + 0.03 * L
+    rbox('base', bw, bw, 0.07 + 0.01 * L, T['dark'], B['root'], bevel=0.02)
+    zb = 0.07 + 0.01 * L
+    if L >= 2:
+        for sx, sy in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
+            cyl('bolt%d%d' % (sx, sy), 0.035, 0.03, M['steel'], B['root'], loc=(sx * bw * 0.38, sy * bw * 0.38, zb), segs=8, bevel=0.01)
+    if L <= 3:
+        # bloco de sucata rebitado
+        hb = Htop - zb - 0.12
+        rbox('block', 0.42, 0.42, hb, T['body'], B['root'], loc=(0, 0, zb), bevel=0.03)
+        if L >= 2:
+            for k, (dx, dy) in enumerate(((0.215, 0), (0, -0.215))):
+                rbox('plate%d' % k, 0.03 if dx else 0.3, 0.3 if dx else 0.03, hb * 0.7, T['trim'], B['root'], loc=(dx, dy, zb + hb * 0.15), bevel=0.008)
+        if L >= 3:
+            torus('conduit', 0.25, 0.022, T['glow2'], B['root'], loc=(0, 0, zb + hb * 0.55), segs=24, rsegs=6)
+        ztop = zb + hb
+        cyl('cap', 0.17, 0.05, T['trim'], B['root'], loc=(0, 0, ztop), segs=12)
+        sph('emitter', 0.08 + 0.01 * L, T['glow2'], B['root'], loc=(0, 0, ztop + 0.1))
+    elif L <= 6:
+        # blindagem chanfrada + trilhos emissores duplos
+        hb = Htop - zb - 0.14
+        rbox('skirt', 0.62 + 0.02 * L, 0.62 + 0.02 * L, 0.1, T['trim'], B['root'], loc=(0, 0, zb), bevel=0.03, taper=0.9)
+        rbox('armor', 0.48 + 0.01 * L, 0.48 + 0.01 * L, hb - 0.1, T['body'], B['root'], loc=(0, 0, zb + 0.1), bevel=0.06, taper=0.86)
+        for k, (dx, dy) in enumerate(((0.2, 0.2), (-0.2, -0.2)) if L < 6 else ((0.2, 0.2), (-0.2, -0.2), (0.2, -0.2))):
+            cyl('rail%d' % k, 0.035, hb + 0.06, M['steel'], B['root'], loc=(dx, dy, zb + 0.06), segs=10)
+            cyl('railg%d' % k, 0.02, hb * 0.8, T['glow2'], B['root'], loc=(dx * 1.12, dy * 1.12, zb + 0.12), segs=8, bevel=0.0)
+        if L >= 5:
+            for k in range(2): torus('band%d' % k, 0.3, 0.02, T['glow2'], B['root'], loc=(0, 0, zb + 0.2 + k * hb * 0.35), segs=28, rsegs=6)
+        ztop = zb + hb
+        cyl('cap', 0.22, 0.07, T['trim'], B['root'], loc=(0, 0, ztop - 0.02), segs=16, r2=0.17)
+        sph('emitter', 0.11 + 0.008 * L, T['glow2'], B['root'], loc=(0, 0, ztop + 0.12))
+    else:
+        # bastião de fortaleza: torre afunilada, contrafortes e pilones gêmeos/triplos
+        hb = Htop - zb - 0.12
+        rbox('foot', 0.78, 0.78, 0.12, T['trim'], B['root'], loc=(0, 0, zb), bevel=0.035, taper=0.92)
+        rbox('tower', 0.56, 0.56, hb - 0.12, T['body'], B['root'], loc=(0, 0, zb + 0.12), bevel=0.06, taper=0.72)
+        for k in range(4):
+            a = math.pi / 4 + k * math.pi / 2
+            rbox('butt%d' % k, 0.1, 0.22, hb * 0.55, T['dark'], B['root'], loc=(math.cos(a) * 0.32, math.sin(a) * 0.32, zb + 0.1), rot=(0, 0, a), bevel=0.02, taper=0.5)
+        npy = 2 if L < 9 else 3
+        for k in range(npy):
+            a = -math.pi / 4 + (k - (npy - 1) / 2) * 1.15 + math.pi / 2
+            x, y = math.cos(a) * 0.31, math.sin(a) * 0.31
+            cyl('pylon%d' % k, 0.045, hb + 0.18, M['steel'] if L < 10 else M['gold'], B['root'], loc=(x, y, zb + 0.05), segs=10, r2=0.032)
+            crystal('pnode%d' % k, 0.05, 0.16, T['glow'], B['root'], loc=(x, y, zb + hb + 0.2))
+        if L >= 8:
+            for k in range(6):
+                a = k / 6 * math.tau
+                sph('mnode%d' % k, 0.035, T['glow2'], B['root'], loc=(math.cos(a) * 0.3, math.sin(a) * 0.3, zb + hb * 0.45))
+            torus('mring', 0.31, 0.018, T['trim'], B['root'], loc=(0, 0, zb + hb * 0.45), segs=32, rsegs=6)
+        ztop = zb + hb
+        cyl('capb', 0.26, 0.08, T['trim'], B['root'], loc=(0, 0, ztop - 0.03), segs=8, r2=0.2, rot=(0, 0, math.pi / 8))
+        if L >= 10:
+            torus('halo', 0.2, 0.02, M['goldE'], B['root'], loc=(0, 0, ztop + 0.24), segs=28, rsegs=6)
+        sph('emitter', 0.13 + 0.006 * L, T['glow2'] if L < 10 else M['goldE'], B['root'], loc=(0, 0, ztop + 0.13))
+        if L >= 7: crystal('wcr', 0.05, 0.2 + 0.03 * (L - 7), M['quartz'], B['root'], loc=(0, 0, ztop + 0.2))
     return B
 
 def b_BASTION(t):
