@@ -1,5 +1,5 @@
 {
-  "version": "1.9.0",
+  "version": "1.9.1",
   "minClientVersion": "1.0.0",
   "patchNotesPT": [
     "⚡ Desempenho: corrigida a causa da queda de FPS no Android (camada de hardware da WebView); cenário, destroços e barreiras de Luz-Líquida agora são desenhados a partir de bitmaps em cache.",

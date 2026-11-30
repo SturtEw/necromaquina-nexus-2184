@@ -1,4 +1,6 @@
-## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.9.0
+## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.9.1
+
+A 1.9.0 publicada só trazia o Zoom LOD. A 1.9.1 inclui também o ícone oficial e a auditoria de desempenho.
 
 ### 🛡️ Novo ícone
 - O selo de ferrugem e Éter de Kármenor é o novo ícone do app:
