@@ -10476,7 +10476,7 @@ inherits: false;
     // k9 • PRÉ-CARREGADOR PROGRESSIVO (estilo Clash of Clans) + OTA via GitHub
     // 5 etapas sequenciais com pausas de quadro: nada pesado é criado ao mesmo tempo.
     // =========================================================================
-    const NM_CLIENT_VERSION = '1.12.4';
+    const NM_CLIENT_VERSION = '1.12.5';
     const NM_REPO = 'SturtEw/necromaquina-nexus-2184';
     const NM_OTA_URL = `https://raw.githubusercontent.com/${NM_REPO}/main/version.json`;
     const NM_RELEASES_URL = `https://github.com/${NM_REPO}/releases/latest`;
@@ -15390,8 +15390,8 @@ inherits: false;
 
     // ---------- 🧪 A/B de desempenho (Perfil › Configurações › Diagnóstico) ----------
     // Desliga partes da cena em tempo real, só nesta sessão, para achar no próprio aparelho o que pesa na GPU.
-    const NMAB = { bio: 0, hlb: 0, glow: 0, ash: 0, atmo: 0, sweep: 0, smoke: 0, wild: 0, fx: 0, shadow: 0, dpr1: 0 };
-    const NMAB_L = [['bio', 'Paisagem em imagem única (bioma)'], ['hlb', 'Barreiras de Luz-Líquida'], ['glow', 'Brilhos aditivos'], ['ash', 'Cinzas / poeira'],
+    const NMAB = { hud: 0, bio: 0, hlb: 0, glow: 0, ash: 0, atmo: 0, sweep: 0, smoke: 0, wild: 0, fx: 0, shadow: 0, dpr1: 0 };
+    const NMAB_L = [['hud', '📊 Mostrar FPS na tela (não desliga nada)'], ['bio', 'Paisagem em imagem única (bioma)'], ['hlb', 'Barreiras de Luz-Líquida'], ['glow', 'Brilhos aditivos'], ['ash', 'Cinzas / poeira'],
       ['atmo', 'Atmosfera / névoa'], ['sweep', 'Varredura de luz'], ['smoke', 'Fumaça'], ['wild', 'Fauna'], ['fx', 'Efeitos dos prédios'], ['shadow', 'Sombras de contato'], ['dpr1', 'Forçar resolução 1x']];
     window.NMAB = NMAB;
     {
@@ -15423,7 +15423,7 @@ inherits: false;
       return { fps: Math.round((t.length - 1) * 1000 / (t[t.length - 1] - t[0])), med: Math.round(d[d.length >> 1]), p95: Math.round(d[Math.floor(d.length * 0.95)]) };
     }
     { const _pr24b = window.nmPerfReport; window.nmPerfReport = function () {
-        const r = _pr24b.apply(this, arguments), s = nmAbStats(), off = NMAB_L.filter(([k]) => NMAB[k]).map(([k]) => k);
+        const r = _pr24b.apply(this, arguments), s = nmAbStats(), off = NMAB_L.filter(([k]) => NMAB[k] && k !== 'hud').map(([k]) => k);
         if (s) r.fps_2s = s.fps + ' fps • mediana ' + s.med + ' ms • p95 ' + s.p95 + ' ms';
         r.ab_desligados = off.length ? off.join(',') : 'nenhum';
         return r;
@@ -15436,7 +15436,7 @@ inherits: false;
           d.innerHTML = `<div class="k-kicker" style="margin-bottom:4px">🧪 TESTE A/B — marque para DESLIGAR um item por vez e veja o FPS</div>
             <div id="nmABfps" style="font:700 14px/1.3 ui-monospace,monospace;color:#00E5FF;margin:4px 0 8px">medindo…</div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 10px">${NMAB_L.map(([k, l]) => `<label style="display:flex;gap:6px;align-items:center;font-size:12px"><input type="checkbox" data-k="${k}" ${NMAB[k] ? 'checked' : ''}> ${l}</label>`).join('')}</div>
-            <div class="nmp-sub" style="font-size:11px;opacity:.75;margin-top:6px">Só vale nesta sessão (volta ao normal ao reiniciar). Marcado = desligado. Feche este painel para medir sem a interface por cima.</div>`;
+            <div class="nmp-sub" style="font-size:11px;opacity:.75;margin-top:6px">Só vale nesta sessão (volta ao normal ao reiniciar). Marcado = desligado. Marque “Mostrar FPS na tela” e feche este painel para medir sem a interface por cima.</div>`;
           box.appendChild(d);
           d.querySelectorAll('input[data-k]').forEach(i => i.onchange = () => nmAbSet(i.dataset.k, i.checked));
           NMABF.t = []; if (!NMABF.on) { NMABF.on = true; requestAnimationFrame(nmAbTick); }
@@ -15446,6 +15446,46 @@ inherits: false;
       }; }
     // o medidor continua rodando depois de fechar o painel, para o relatório copiado depois ter o fps_2s
     NMABF.on = true; requestAnimationFrame(nmAbTick);
+
+    // ---------- atlas de sprites como ImageBitmap (texturas estáticas, enviadas à GPU uma vez) ----------
+    // Depois do pré-assado de contorno, cada página do atlas virava um <canvas> grande (até 4096², no pacote HD).
+    // No Android, canvas grandes podem ficar sem aceleração; aí cada página usada era reenviada à GPU a cada quadro,
+    // um custo fixo que não muda com a resolução nem com os efeitos. Agora as páginas viram ImageBitmap.
+    const NMATL = { conv: 0, busy: false };
+    function nmAtlasBitmaps() {
+      if (NMATL.busy || !window.createImageBitmap || !NMS || !NMS.img) return;
+      const jobs = [];
+      for (const grp of ['b', 'u', 's']) {
+        (NMS.img[grp] || []).forEach((im, i) => { if (im && typeof HTMLCanvasElement !== 'undefined' && im instanceof HTMLCanvasElement && im.width > 0) jobs.push(['img', grp, i, im]); });
+        ((NMS.half && NMS.half[grp]) || []).forEach((im, i) => { if (im && im instanceof HTMLCanvasElement && im.width > 0) jobs.push(['half', grp, i, im]); });
+      }
+      if (!jobs.length) return;
+      NMATL.busy = true;
+      const next = () => {
+        const j = jobs.shift(); if (!j) { NMATL.busy = false; return; }
+        const [kind, grp, i, c] = j, tab = kind === 'img' ? NMS.img : NMS.half;
+        createImageBitmap(c).then(bm => {
+          if (tab[grp] && tab[grp][i] === c) { tab[grp][i] = bm; NMATL.conv++; c.width = c.height = 0; } else { try { bm.close(); } catch (x) { } }
+          setTimeout(next, 30);
+        }, () => setTimeout(next, 30));
+      };
+      next();
+    }
+    setInterval(() => { try { if (NMZ.rimDone) nmAtlasBitmaps(); } catch (e) { } }, 1500);
+    { const _pr24c = window.nmPerfReport; window.nmPerfReport = function () {
+        const r = _pr24c.apply(this, arguments);
+        try {
+          const pages = []; for (const grp of ['b', 'u']) (NMS.img[grp] || []).forEach(im => { if (im) pages.push(grp + ':' + (im.naturalWidth || im.width) + (im instanceof ImageBitmap ? 'B' : im instanceof HTMLCanvasElement ? 'C' : 'I')); });
+          r.sprites = (window.NM_PACKS_ACTIVE && NM_PACKS_ACTIVE.includes('sprites_hd') ? 'HD' : 'padrão') + ' • ' + pages.join(' ');
+        } catch (e) { }
+        return r;
+      }; }
+
+    // ---------- FPS na tela (para medir com o painel fechado) ----------
+    { const o = document.createElement('div'); o.id = 'nmFpsHud';
+      o.style.cssText = 'position:fixed;left:50%;top:4px;transform:translateX(-50%);z-index:99999;pointer-events:none;font:700 12px/1.2 ui-monospace,monospace;color:#00E5FF;background:rgba(0,0,0,.55);padding:2px 8px;border-radius:6px;display:none';
+      document.body.appendChild(o);
+      setInterval(() => { if (!NMAB.hud) { o.style.display = 'none'; return; } o.style.display = 'block'; const s = nmAbStats(); o.textContent = s ? `${s.fps} FPS • ${s.med} ms • p95 ${s.p95}` : '…'; }, 500); }
 
     function loop(now) {
       requestAnimationFrame(loop);

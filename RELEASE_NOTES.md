@@ -1,3 +1,16 @@
+## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.12.5
+
+### 🖼 Atlas de sprites residentes na GPU
+- No Teste A/B feito no POCO F7, nenhum interruptor alterou o FPS (8 FPS, ~120 ms por quadro). Nem a resolução 1x, que reduz os pixels em 4×.
+  - Conclusão: o custo é fixo por quadro e não vem dos efeitos.
+- Suspeita principal: depois do pré-assado de contorno, cada página do atlas virava um `<canvas>` grande, de até 4096² no pacote HD.
+  - No Android, um canvas grande pode ficar sem aceleração e ser reenviado à GPU toda vez que é desenhado.
+- Agora as páginas viram `ImageBitmap` (texturas estáticas), enviadas à GPU uma única vez.
+
+### 📊 Diagnóstico
+- Teste A/B: nova opção **Mostrar FPS na tela**, para medir com o painel fechado.
+- Relatório: novo campo `sprites`, com o pacote (HD ou padrão) e o formato de cada página (B = bitmap, C = canvas, I = imagem).
+
 ## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.12.4
 
 ### 🧪 Teste A/B de desempenho (Perfil › Configurações › Diagnóstico)

@@ -1,8 +1,10 @@
 {
-  "version": "1.12.4",
+  "version": "1.12.5",
   "minClientVersion": "1.0.0",
   "patchNotesPT": [
-    "🧪 Diagnóstico: Teste A/B em Perfil › Configurações. Desliga um item por vez (paisagem, barreiras, brilhos, cinzas, atmosfera, varredura, fumaça, fauna, efeitos, sombras, resolução 1x) e mostra o FPS real ao vivo. Tudo volta ao normal ao reiniciar."
+    "🖼 Atlas de sprites como imagens estáticas na GPU: deixam de ser canvas grandes reenviados a cada quadro, um custo fixo que não mudava com resolução nem efeitos.",
+    "📊 Teste A/B: nova opção 'Mostrar FPS na tela', para medir com o painel fechado.",
+    "📈 O relatório agora mostra o tipo de sprites (HD/padrão) e o formato das páginas do atlas."
   ],
   "balanceOverridesUrl": "https://raw.githubusercontent.com/SturtEw/necromaquina-nexus-2184/main/patches/balance_v1.json",
   "maintenanceMode": false,
