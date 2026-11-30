@@ -1,3 +1,19 @@
+## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.10.1
+
+### ⚡ Correção dos travamentos (causa raiz)
+- **Temas com correção de cor** (Quartzo do Crepúsculo, Aço Terracota, Oásis de Âmbar): cada objeto do cenário era desenhado no cache do chão com `ctx.filter`. Com isso, o navegador cria uma camada do tamanho do cache inteiro e a filtra a cada traço.
+  - No teste com CPU 4x mais lenta, um único re-bake levava **11 a 30 s**. Isso acontecia ao trocar de tema, ao mudar a resolução, ao arrastar além da margem e ao terminar um zoom.
+  - Agora o cenário vai para uma camada separada e recebe o filtro **uma vez**. Objetos e decoração do tema viram bitmaps em cache, e a decoração fora da tela não é desenhada.
+  - O mesmo re-bake caiu para ~0,3 s no teste. Os quadros normais ficam em 5–12 ms.
+- **Zoom:** durante a pinça ou a animação, o chão é escalado a partir do cache. Ele só é refeito quando o zoom para. A margem do cache passou de 110 px para 150 px, então arrastar a câmera exige menos re-bakes.
+- **Automáticos estáveis:**
+  - a resolução dinâmica e o Turbo automático usam a **mediana** dos últimos 90 quadros, então um engasgo isolado não derruba mais a qualidade em cascata;
+  - a resolução dinâmica nunca fica abaixo de 70%;
+  - há um período de carência ao trocar tema ou preset.
+
+### 📈 Diagnóstico de desempenho
+- Em **Perfil › Configurações** aparecem FPS, tempo de quadro (mediana e p95), tempo de JS, resolução, DPR, último bake, cache de bitmaps, tema, grade e memória. O botão **Copiar relatório** facilita enviar os números.
+
 ## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.10.0
 
 ### 🛠️ Novos modelos (pipeline Blender)

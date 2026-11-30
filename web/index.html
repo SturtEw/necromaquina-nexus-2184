@@ -10466,7 +10466,7 @@ inherits: false;
     // k9 • PRÉ-CARREGADOR PROGRESSIVO (estilo Clash of Clans) + OTA via GitHub
     // 5 etapas sequenciais com pausas de quadro: nada pesado é criado ao mesmo tempo.
     // =========================================================================
-    const NM_CLIENT_VERSION = '1.10.0';
+    const NM_CLIENT_VERSION = '1.10.1';
     const NM_REPO = 'SturtEw/necromaquina-nexus-2184';
     const NM_OTA_URL = `https://raw.githubusercontent.com/${NM_REPO}/main/version.json`;
     const NM_RELEASES_URL = `https://github.com/${NM_REPO}/releases/latest`;
@@ -11118,7 +11118,7 @@ inherits: false;
     drawTerrainLayer = function () {
       if (!terrainTex) buildTerrainTexture();
       if (!desertTile) buildDesertTile();
-      const d = RENDER_DPR, pad = Math.round(110 * d), now = performance.now();
+      const d = RENDER_DPR, pad = Math.round(150 * d), now = performance.now();
       const W = canvas.width + pad * 2, H = canvas.height + pad * 2;
       if (!NMB.c) { NMB.c = document.createElement('canvas'); groundCache = null; }
       if (NMB.c.width !== W || NMB.c.height !== H) { NMB.c.width = W; NMB.c.height = H; NMB.key = ''; }
@@ -11150,10 +11150,10 @@ inherits: false;
         if (zoomStill && statics.length) {
           const real = ctx;
           try {
-            ctx = g; g.setTransform(Z, 0, 0, Z, d * camX + pad, d * camY + pad);
+            const lg = nmBakeLayer(); ctx = lg; lg.setTransform(Z, 0, 0, Z, d * camX + pad, d * camY + pad);
             const ex = 520 * camZoom + 60 + e;
             for (const p of statics) { const w = gridToScreen(p.x, p.y), sx = w.x * camZoom + camX, sy = w.y * camZoom + camY; if (sx < -ex || sy < -ex || sx > width + ex || sy > height + ex) continue; drawSceneProp(p); }
-            NMB.propsBaked = true;
+            nmBakeLayerFlush(g); NMB.propsBaked = true;
           } catch (err) { NMB.propsBaked = false; }
           finally { ctx = real; g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
         }
@@ -11210,8 +11210,10 @@ inherits: false;
       const now = performance.now();
       if (document.hidden || (window.NMBOOT && NMBOOT.active)) { NMT.low = 0; NMT.grace = Math.max(NMT.grace, now + 6000); return; }
       if (now < NMT.grace || !NMT.auto || GFX.preset === 'turbo' || !nmHeavierThanTurbo()) { NMT.low = 0; return; }
-      const stalled = now - gfxLastFrame > 400;                 // quadro travado também conta como lento
-      if (gfxFpsEma < 24 || stalled) NMT.low += 0.5; else NMT.low = Math.max(0, NMT.low - 0.5);
+      // k21: mediana dos quadros (um engasgo isolado — bake, troca de tema, GC — não liga o Turbo)
+      const med = nmFrameP(0.5);
+      if (now - gfxLastFrame > 400) return;
+      if (med ? med > 1000 / 22 : gfxFpsEma < 22) NMT.low += 0.5; else NMT.low = Math.max(0, NMT.low - 0.5);
       if (NMT.low >= 3) nmEnterTurbo(true);
     }, 500);
     // fauna (vfx 0) e fumaça desligadas no Turbo
@@ -14527,7 +14529,7 @@ inherits: false;
         nmBootLog && console.info(`[NM] resolução dinâmica ${Math.round(k * 100)}% (FPS ${Math.round(f)}/${cap})`);
       }
     }
-    setInterval(nmDynResTick, 500);
+    setInterval(() => nmDynResTick(), 500);
     { const _r19 = render; render = function () {
         NMVC.budget = GFX.preset === 'perf' ? 1 : 2;
         const t = performance.now(), r = _r19.apply(this, arguments);
@@ -14729,6 +14731,130 @@ inherits: false;
         };
       });
     }
+
+    // =========================================================================
+    // k21 • DESEMPENHO II — bake do chão sem filtro por objeto, zoom sem re-bake, resolução dinâmica estável
+    // Causa raiz dos travamentos de vários segundos: nos temas com correção de cor (ex.: Quartzo do
+    // Crepúsculo) cada objeto do cenário assado era desenhado com ctx.filter — o navegador cria uma
+    // camada do tamanho do cache INTEIRO e filtra a cada traço. Agora o cenário vai para uma camada
+    // separada e recebe o filtro UMA vez; objetos e decoração viram bitmaps em cache (NMVC).
+    // =========================================================================
+    const NMK = { layer: null, lg: null, zMove: 0, lastZ: 0, skips: 0, bakeMs: 0 };
+    function nmBakeLayer() {
+      if (!NMK.layer) { NMK.layer = document.createElement('canvas'); NMK.lg = NMK.layer.getContext('2d'); }
+      const W = NMB.c.width, H = NMB.c.height;
+      if (NMK.layer.width !== W || NMK.layer.height !== H) { NMK.layer.width = W; NMK.layer.height = H; }
+      NMK.lg.setTransform(1, 0, 0, 1, 0, 0); NMK.lg.clearRect(0, 0, W, H);
+      if (typeof nmzSmoothing === 'function') nmzSmoothing(NMK.lg);
+      return NMK.lg;
+    }
+    function nmBakeLayerFlush(g) {
+      const T = typeof nmTheme === 'function' ? nmTheme() : null;
+      g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+      if (T && T.filter && 'filter' in g) g.filter = T.filter;     // um único passe de filtro para todo o cenário
+      g.drawImage(NMK.layer, 0, 0);
+      g.restore();
+    }
+    // objetos assados no cache também viram bitmap (antes: dezenas de traços vetoriais por objeto a cada re-bake)
+    { const _dsp = drawSceneProp; drawSceneProp = function (pr) {
+        if (pr && NMK.layer && ctx.canvas === NMK.layer && NMVC_T[pr.t] && !NMVC.off && !NMVC.bake) {
+          const id = pr.__vc || (pr.__vc = ++NMVC.seq), a = gp(pr.x, pr.y);
+          const box = pr.t === 'mesa' || pr.t === 'cliff' ? [-170, -200, 170, 90] : [-70, -110, 70, 40];
+          const saved = NMVC.budget; NMVC.budget = Math.max(NMVC.budget, 40);          // no bake vale montar vários de uma vez
+          const ok = nmVcDraw('S' + id, a[0], a[1], box, () => _dsp.call(this, pr), true);
+          NMVC.budget = Math.min(saved, NMVC.budget);
+          if (ok) return;
+        }
+        return _dsp.apply(this, arguments);
+      }; }
+    // decoração do tema: só o que está perto da tela, e como bitmap
+    if (typeof nmDrawDecor === 'function') { const _dd = nmDrawDecor; nmDrawDecor = function (p) {
+        if (NMVC.off || NMVC.bake) return _dd.apply(this, arguments);
+        const a = gp(p.x, p.y), s = (p.s || 1), b = p.t === 'ship' ? [-120 * s, -90 * s, 120 * s, 50 * s] : [-70 * s, -90 * s, 70 * s, 40 * s];
+        // corte por visibilidade (coordenadas de mundo → tela)
+        const sx = a[0] * camZoom + camX, sy = a[1] * camZoom + camY, m = 260 * camZoom + 140;
+        if (sx < -m || sy < -m || sx > width + m || sy > height + m) return;
+        const id = p.__vc || (p.__vc = ++NMVC.seq);
+        const saved = NMVC.budget; NMVC.budget = Math.max(NMVC.budget, 40);
+        const ok = nmVcDraw('K' + id + '|' + nmThemeId(), a[0], a[1], b, () => _dd.call(this, p), true);
+        NMVC.budget = Math.min(saved, NMVC.budget);
+        if (!ok) return _dd.apply(this, arguments);
+      }; }
+
+    // ---------- zoom (pinça/roda/animação): reaproveita o cache escalado e só re-assa quando o zoom para ----------
+    { const _dtl = drawTerrainLayer; drawTerrainLayer = function () {
+        const now = performance.now();
+        if (camZoom !== NMK.lastZ) { NMK.lastZ = camZoom; NMK.zMove = now; }
+        const z0 = NMB.zoom, ok = NMB.c && z0 && NMB.key && camZoom !== z0 && Math.abs(camZoom / z0 - 1) < 0.6 && NMB.c.width === canvas.width + NMB.pad * 2;
+        if (ok && now - NMK.zMove < 160) {
+          const d = RENDER_DPR, s = camZoom / z0;
+          ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.drawImage(NMB.c, -s * (NMB.pad + d * NMB.bx) + d * camX, -s * (NMB.pad + d * NMB.by) + d * camY, NMB.c.width * s, NMB.c.height * s);
+          ctx.restore(); NMK.skips++;
+          return;
+        }
+        const t = performance.now(), b0 = NMB.bakes, r = _dtl.apply(this, arguments);
+        if (NMB.bakes !== b0) NMK.bakeMs = performance.now() - t;
+        return r;
+      }; }
+
+    // ---------- resolução dinâmica estável: ignora picos (bake, GC, troca de tela), nunca abaixo de 70% ----------
+    const NMK_FT = new Float32Array(90); let NMK_fi = 0, NMK_lastT = 0;
+    { const _r21 = render; render = function () {
+        const now = performance.now();
+        if (NMK_lastT) { NMK_FT[NMK_fi % 90] = now - NMK_lastT; NMK_fi++; }
+        NMK_lastT = now;
+        return _r21.apply(this, arguments);
+      }; }
+    function nmFrameP(q) {   // percentil dos últimos quadros, em ms (sem alocar)
+      const n = Math.min(90, NMK_fi); if (n < 30) return 0;
+      const a = nmFrameP.tmp || (nmFrameP.tmp = new Float32Array(90));
+      for (let i = 0; i < n; i++) a[i] = NMK_FT[i]; const v = a.subarray(0, n); v.sort();
+      return v[Math.min(n - 1, Math.floor(n * q))];
+    }
+    nmDynResTick = function () {
+      const now = performance.now();
+      if (!NMDR.on || document.hidden || (window.NMBOOT && NMBOOT.active) || now - NMDR.at < 4000 || now - NMK_lastT > 400) { NMDR.low = NMDR.high = 0; return; }
+      const cap = GFX.fps || 60, budget = 1000 / cap, med = nmFrameP(0.5);   // mediana: um engasgo isolado não derruba a resolução
+      if (!med) return;
+      if (med > budget * 1.35) NMDR.low++; else NMDR.low = 0;
+      if (med < budget * 1.08 && NMDR.rMs < budget * 0.45 && NMDR.k < 1) NMDR.high++; else NMDR.high = 0;
+      let k = NMDR.k;
+      if (NMDR.low >= 6 && k > 0.71) k = Math.max(0.7, k * 0.88);
+      else if (NMDR.high >= 16) k = Math.min(1, k * 1.1);
+      if (k !== NMDR.k) { NMDR.k = k; NMDR.at = now; NMDR.low = NMDR.high = 0; try { resize(); } catch (e) { } }
+    };
+    // a resolução dinâmica nunca começa abaixo de 70% (quem já estava em 55% volta)
+    NMDR.k = Math.max(NMDR.k, 0.7);
+
+    // ---------- painel de diagnóstico (Perfil › Configurações) ----------
+    window.nmPerfReport = function () {
+      const p = q => Math.round(nmFrameP(q));
+      return {
+        versao: NM_CLIENT_VERSION, fps: Math.round(gfxFpsEma), quadro_ms_mediana: p(0.5), quadro_ms_p95: p(0.95), render_js_ms: +NMDR.rMs.toFixed(1),
+        resolucao: Math.round(NMDR.k * 100) + '%', dpr: +RENDER_DPR.toFixed(2), canvas: canvas.width + 'x' + canvas.height, preset: GFX.preset,
+        ultimo_bake_ms: Math.round(NMK.bakeMs), bakes: NMB.bakes, zoom_sem_rebake: NMK.skips, cache_bitmaps: NMVC.m.size, cache_mb: +(NMVC.px * 4 / 1e6).toFixed(1),
+        tema: state.theme || 'classic', grade: GRID_SIZE, predios: state.buildings.length, mem_gb: navigator.deviceMemory || '?', ua: navigator.userAgent.slice(0, 90)
+      };
+    };
+    { const _rp21 = renderProfile; renderProfile = function () {
+        const r = _rp21.apply(this, arguments);
+        if (profileTab === 'settings') {
+          const host = document.querySelector('#profBody .k10-set');
+          if (host && !document.getElementById('nmPerfBox')) {
+            const d = document.createElement('div'); d.id = 'nmPerfBox'; d.className = 'nmp-box';
+            d.innerHTML = `<div class="nmp-head"><span class="k-kicker">📈 DIAGNÓSTICO DE DESEMPENHO</span><button type="button" class="nmp-b ghost" id="nmPerfCopy">📋 Copiar relatório</button></div><pre id="nmPerfTxt" class="nmp-sub" style="white-space:pre-wrap;margin:8px 0 0;font:12px/1.35 ui-monospace,monospace"></pre>`;
+            host.appendChild(d);
+            const paint = () => { const el = document.getElementById('nmPerfTxt'); if (!el) { clearInterval(tm); return; } const o = nmPerfReport(); el.textContent = Object.entries(o).filter(([k]) => k !== 'ua').map(([k, v]) => k + ': ' + v).join('  •  '); };
+            const tm = setInterval(paint, 1000); paint();
+            d.querySelector('#nmPerfCopy').onclick = () => { const t = JSON.stringify(nmPerfReport(), null, 1); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => showToast('📋 Relatório copiado — cole na conversa.', '#00E5FF'), () => prompt('Copie o relatório:', t)); };
+          }
+        }
+        return r;
+      }; }
+    // troca de tema/preset: período de carência para os automáticos (Turbo e resolução dinâmica)
+    { const _ag21 = applyGfx; applyGfx = function () { NMT.grace = Math.max(NMT.grace || 0, performance.now() + 6000); NMDR.at = performance.now(); return _ag21.apply(this, arguments); }; }
+    if (typeof nmApplyTheme === 'function') { const _at21 = nmApplyTheme; nmApplyTheme = function () { NMT.grace = Math.max(NMT.grace || 0, performance.now() + 8000); NMDR.at = performance.now(); return _at21.apply(this, arguments); }; }
 
     function loop(now) {
       requestAnimationFrame(loop);

@@ -1,15 +1,14 @@
 {
-  "version": "1.10.0",
+  "version": "1.10.1",
   "minClientVersion": "1.0.0",
   "patchNotesPT": [
+    "⚡ Corrigido o travamento de vários segundos (e os engasgos ao arrastar ou dar zoom) nos temas Quartzo do Crepúsculo, Aço Terracota e Oásis de Âmbar.",
+    "🔍 Zoom fluido: durante a pinça, o chão é escalado do cache e só é refeito quando o zoom para.",
+    "📉 Resolução dinâmica e Turbo automático só reagem à lentidão contínua (não mais a um engasgo isolado) e a resolução nunca cai abaixo de 70%.",
+    "📈 Novo Diagnóstico de Desempenho em Perfil › Configurações, com botão para copiar o relatório.",
     "🛠️ Novos modelos 3D de todas as construções, tropas e heróis: rebites, placas, juntas, respiros e LEDs, renderizados no Blender para a câmera do jogo.",
     "📦 Dados Extras HD: em Perfil › Configurações, baixe o pacote “Modelos HD (2x)” (~6,6 MB). Ele fica salvo no aparelho e é carregado localmente nas próximas aberturas.",
-    "🪶 Instalação mais leve: os atlas padrão ficaram menores e o pacote base perdeu ~3 MB.",
-    "⚡ Desempenho: corrigida a causa da queda de FPS no Android (camada de hardware da WebView); cenário, destroços e barreiras de Luz-Líquida agora são desenhados a partir de bitmaps em cache.",
-    "📉 Resolução dinâmica: se o FPS cair, o jogo reduz os pixels reais em degraus e volta ao normal quando sobrar folga.",
-    "🚀 Carregamento blindado: fontes embutidas (sem depender do Google Fonts), etapas com prazo e um aviso com “Entrar mesmo assim”, “Modo seguro” ou “Recarregar” se algo travar.",
-    "🐛 Corrigido: o HUD da colônia aparecia por cima da invasão (a sincronização do HUD parava num botão removido).",
-    "🛡️ Novo ícone do jogo: o selo de ferrugem e Éter de Kármenor (ícone adaptativo e tema monocromático do Android 13+)."
+    "🪶 Instalação mais leve: os atlas padrão ficaram menores e o pacote base perdeu ~3 MB."
   ],
   "balanceOverridesUrl": "https://raw.githubusercontent.com/SturtEw/necromaquina-nexus-2184/main/patches/balance_v1.json",
   "maintenanceMode": false,
