@@ -25,9 +25,6 @@
   - removidas as funções `idbPut`/`idbGet` duplicadas, que eram código morto;
   - removida do pacote uma imagem de 1,3 MB que não era usada.
 
-### 🎨 Ícone oficial
-- O emblema de Kármenor virou o ícone do app (adaptativo, redondo, monocromático para o Android 13+, PWA e favicon).
-
 ### 🔍 Zoom Fidelity & LOD visual
 - **3 estados de zoom:**
   - afastado (< 0,72);
