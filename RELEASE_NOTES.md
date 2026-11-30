@@ -1,3 +1,22 @@
+## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.10.0
+
+### 🛠️ Novos modelos (pipeline Blender)
+- Todas as 18 construções (Lv 1/4/7/10) e as 12 tropas e heróis (tiers 1/5/9) foram remodeladas no Blender. Um passe de detalhe procedural acrescenta rebites, placas, juntas, respiros, LEDs e cabos.
+- O bake é feito na câmera do jogo (ortográfica, 30°), com 5 direções × idle, walk e attack para as tropas. As construções têm cabeças de torre em 8 direções e 8 quadros de animação.
+- Os scripts ficam em `blender/` no repositório.
+
+### 📦 Dados Extras HD
+- Novo painel em **Perfil › Configurações**. O pacote **Modelos HD (2x)** (~6,6 MB):
+  - é baixado uma vez e guardado no aparelho (IndexedDB, com pedido de armazenamento persistente);
+  - é carregado localmente nas próximas aberturas;
+  - pode ser pausado e retomado de onde parou, ativado/desativado ou removido;
+  - o painel mostra o espaço usado no aparelho.
+- Fica desligado automaticamente em aparelhos com menos de 6 GB de RAM ou no preset Ultra Leve. Se faltar algum arquivo, o jogo volta ao atlas padrão.
+- A nuvem continua guardando só a conta e o progresso. Os pacotes moram em `packs/` (fora do APK).
+
+### 🪶 Instalação mais leve
+- Os atlas padrão caíram de ~6 MB para ~3,9 MB (três atlas a menos).
+
 ## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.9.1
 
 A 1.9.0 publicada só trazia o Zoom LOD. A 1.9.1 inclui também o ícone oficial e a auditoria de desempenho.

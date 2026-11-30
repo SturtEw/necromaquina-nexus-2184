@@ -1,0 +1,68 @@
+{
+ "v": 1,
+ "packs": [
+  {
+   "id": "sprites_hd",
+   "ver": 1,
+   "kind": "sprites",
+   "icon": "🛠️",
+   "name": "Modelos HD (2x)",
+   "desc": "Atlas em dobro de resolução de todas as construções, tropas e heróis (modelos detalhados do Blender). Fica nítido no zoom aproximado e em telas de alta densidade.",
+   "base": "packs/sprites_hd_v1/",
+   "files": [
+    {
+     "p": "manifest.json",
+     "b": 201628,
+     "t": "application/json"
+    },
+    {
+     "p": "nm_b_0.webp",
+     "b": 531602,
+     "t": "image/webp"
+    },
+    {
+     "p": "nm_b_1.webp",
+     "b": 794756,
+     "t": "image/webp"
+    },
+    {
+     "p": "nm_b_2.webp",
+     "b": 2176,
+     "t": "image/webp"
+    },
+    {
+     "p": "nm_u_0.webp",
+     "b": 743326,
+     "t": "image/webp"
+    },
+    {
+     "p": "nm_u_1.webp",
+     "b": 903516,
+     "t": "image/webp"
+    },
+    {
+     "p": "nm_u_2.webp",
+     "b": 883290,
+     "t": "image/webp"
+    },
+    {
+     "p": "nm_u_3.webp",
+     "b": 861148,
+     "t": "image/webp"
+    },
+    {
+     "p": "nm_u_4.webp",
+     "b": 1006920,
+     "t": "image/webp"
+    },
+    {
+     "p": "nm_u_5.webp",
+     "b": 688634,
+     "t": "image/webp"
+    }
+   ],
+   "minMemGB": 6,
+   "minClient": "1.10.0"
+  }
+ ]
+}
