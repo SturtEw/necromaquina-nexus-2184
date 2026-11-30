@@ -1,10 +1,8 @@
 {
-  "version": "1.12.3",
+  "version": "1.12.4",
   "minClientVersion": "1.0.0",
   "patchNotesPT": [
-    "🌍 Bioma: com a câmera parada, a paisagem vira uma imagem enviada à GPU uma única vez. Na 1.12.2 ela podia ser recopiada a cada quadro (138 ms por quadro).",
-    "🎥 Ao arrastar ou dar zoom, a paisagem é desenhada direto, como na 1.12.0, e recomposta quando a câmera para.",
-    "📈 Diagnóstico: bioma_cache indica se o modo offscreen está ativo."
+    "🧪 Diagnóstico: Teste A/B em Perfil › Configurações. Desliga um item por vez (paisagem, barreiras, brilhos, cinzas, atmosfera, varredura, fumaça, fauna, efeitos, sombras, resolução 1x) e mostra o FPS real ao vivo. Tudo volta ao normal ao reiniciar."
   ],
   "balanceOverridesUrl": "https://raw.githubusercontent.com/SturtEw/necromaquina-nexus-2184/main/patches/balance_v1.json",
   "maintenanceMode": false,

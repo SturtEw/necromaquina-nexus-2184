@@ -1,3 +1,14 @@
+## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.12.4
+
+### 🧪 Teste A/B de desempenho (Perfil › Configurações › Diagnóstico)
+- Interruptores que desligam, **só nesta sessão**, um item da cena por vez:
+  - paisagem em imagem única, barreiras de Luz-Líquida, brilhos aditivos;
+  - cinzas, atmosfera, varredura de luz, fumaça, fauna;
+  - efeitos dos prédios, sombras de contato e resolução 1x.
+- O painel mostra o FPS real medido pelo `requestAnimationFrame`, já incluindo a espera pela GPU: FPS, quadro mediano e p95 dos últimos 2 s.
+- O relatório copiado ganhou os campos `fps_2s` e `ab_desligados`.
+- Objetivo: descobrir no próprio aparelho o que pesa na GPU, sem nenhuma mudança permanente.
+
 ## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.12.3
 
 ### 🌍 Bioma: imagem residente na GPU

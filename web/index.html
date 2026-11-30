@@ -10476,7 +10476,7 @@ inherits: false;
     // k9 • PRÉ-CARREGADOR PROGRESSIVO (estilo Clash of Clans) + OTA via GitHub
     // 5 etapas sequenciais com pausas de quadro: nada pesado é criado ao mesmo tempo.
     // =========================================================================
-    const NM_CLIENT_VERSION = '1.12.3';
+    const NM_CLIENT_VERSION = '1.12.4';
     const NM_REPO = 'SturtEw/necromaquina-nexus-2184';
     const NM_OTA_URL = `https://raw.githubusercontent.com/${NM_REPO}/main/version.json`;
     const NM_RELEASES_URL = `https://github.com/${NM_REPO}/releases/latest`;
@@ -15387,6 +15387,65 @@ inherits: false;
         r.bioma_cache = NMBC.bm ? NMBC.rebakes + ' recomposições' + (typeof OffscreenCanvas !== 'undefined' ? ' (offscreen)' : '') : (NMBIO && NMBIO.active ? 'aguardando' : 'desligado');
         return r;
       }; }
+
+    // ---------- 🧪 A/B de desempenho (Perfil › Configurações › Diagnóstico) ----------
+    // Desliga partes da cena em tempo real, só nesta sessão, para achar no próprio aparelho o que pesa na GPU.
+    const NMAB = { bio: 0, hlb: 0, glow: 0, ash: 0, atmo: 0, sweep: 0, smoke: 0, wild: 0, fx: 0, shadow: 0, dpr1: 0 };
+    const NMAB_L = [['bio', 'Paisagem em imagem única (bioma)'], ['hlb', 'Barreiras de Luz-Líquida'], ['glow', 'Brilhos aditivos'], ['ash', 'Cinzas / poeira'],
+      ['atmo', 'Atmosfera / névoa'], ['sweep', 'Varredura de luz'], ['smoke', 'Fumaça'], ['wild', 'Fauna'], ['fx', 'Efeitos dos prédios'], ['shadow', 'Sombras de contato'], ['dpr1', 'Forçar resolução 1x']];
+    window.NMAB = NMAB;
+    {
+      try { const f = drawAshMotes; drawAshMotes = function () { if (NMAB.ash) return; return f.apply(this, arguments); }; } catch (e) { }
+      try { const f = drawAtmosphere; drawAtmosphere = function () { if (NMAB.atmo) return; return f.apply(this, arguments); }; } catch (e) { }
+      try { const f = drawLightSweep; drawLightSweep = function () { if (NMAB.sweep) return; return f.apply(this, arguments); }; } catch (e) { }
+      try { const f = drawSceneSmoke; drawSceneSmoke = function () { if (NMAB.smoke) return; return f.apply(this, arguments); }; } catch (e) { }
+      try { const f = drawWild; drawWild = function () { if (NMAB.wild) return; return f.apply(this, arguments); }; } catch (e) { }
+      try { const f = nmsBuildingFx; nmsBuildingFx = function () { if (NMAB.fx) return; return f.apply(this, arguments); }; } catch (e) { }
+      try { const f = drawHardLightBarrier; drawHardLightBarrier = function () { if (NMAB.hlb) return; return f.apply(this, arguments); }; } catch (e) { }
+      try { const f = gglow; gglow = function () { if (NMAB.glow) return; return f.apply(this, arguments); }; } catch (e) { }
+      try { const f = gshadow; gshadow = function () { if (NMAB.shadow) return; return f.apply(this, arguments); }; } catch (e) { }
+      try { const f = nmDprCap; nmDprCap = function () { return NMAB.dpr1 ? 1 : f.apply(this, arguments); }; } catch (e) { }
+    }
+    function nmAbSet(k, v) {
+      NMAB[k] = v ? 1 : 0;
+      if (k === 'bio') NMBC.off = !!v;
+      try { NMT.grace = Math.max(NMT.grace || 0, performance.now() + 15000); NMDR.at = performance.now(); } catch (e) { }
+      if (k === 'dpr1') { try { resize(); } catch (e) { } }
+      try { if (typeof nmVcReset === 'function' && (k === 'dpr1')) nmVcReset(); } catch (e) { }
+    }
+    window.nmAbSet = nmAbSet;
+    // FPS real medido pelo rAF (inclui a espera pela GPU), janela de 2 s
+    const NMABF = { t: [], on: false };
+    function nmAbTick(now) { if (!NMABF.on) return; NMABF.t.push(now); while (NMABF.t.length && now - NMABF.t[0] > 2000) NMABF.t.shift(); requestAnimationFrame(nmAbTick); }
+    function nmAbStats() {
+      const t = NMABF.t; if (t.length < 3) return null;
+      const d = []; for (let i = 1; i < t.length; i++) d.push(t[i] - t[i - 1]); d.sort((a, b) => a - b);
+      return { fps: Math.round((t.length - 1) * 1000 / (t[t.length - 1] - t[0])), med: Math.round(d[d.length >> 1]), p95: Math.round(d[Math.floor(d.length * 0.95)]) };
+    }
+    { const _pr24b = window.nmPerfReport; window.nmPerfReport = function () {
+        const r = _pr24b.apply(this, arguments), s = nmAbStats(), off = NMAB_L.filter(([k]) => NMAB[k]).map(([k]) => k);
+        if (s) r.fps_2s = s.fps + ' fps • mediana ' + s.med + ' ms • p95 ' + s.p95 + ' ms';
+        r.ab_desligados = off.length ? off.join(',') : 'nenhum';
+        return r;
+      }; }
+    { const _rp24 = renderProfile; renderProfile = function () {
+        const r = _rp24.apply(this, arguments);
+        const box = document.getElementById('nmPerfBox');
+        if (box && !document.getElementById('nmAB')) {
+          const d = document.createElement('div'); d.id = 'nmAB'; d.style.cssText = 'margin-top:10px;border-top:1px solid rgba(0,229,255,.18);padding-top:8px';
+          d.innerHTML = `<div class="k-kicker" style="margin-bottom:4px">🧪 TESTE A/B — marque para DESLIGAR um item por vez e veja o FPS</div>
+            <div id="nmABfps" style="font:700 14px/1.3 ui-monospace,monospace;color:#00E5FF;margin:4px 0 8px">medindo…</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 10px">${NMAB_L.map(([k, l]) => `<label style="display:flex;gap:6px;align-items:center;font-size:12px"><input type="checkbox" data-k="${k}" ${NMAB[k] ? 'checked' : ''}> ${l}</label>`).join('')}</div>
+            <div class="nmp-sub" style="font-size:11px;opacity:.75;margin-top:6px">Só vale nesta sessão (volta ao normal ao reiniciar). Marcado = desligado. Feche este painel para medir sem a interface por cima.</div>`;
+          box.appendChild(d);
+          d.querySelectorAll('input[data-k]').forEach(i => i.onchange = () => nmAbSet(i.dataset.k, i.checked));
+          NMABF.t = []; if (!NMABF.on) { NMABF.on = true; requestAnimationFrame(nmAbTick); }
+          const tm = setInterval(() => { const el = document.getElementById('nmABfps'); if (!el) { clearInterval(tm); return; } const s = nmAbStats(); el.textContent = s ? `${s.fps} FPS • quadro mediano ${s.med} ms • p95 ${s.p95} ms` : 'medindo…'; }, 500);
+        }
+        return r;
+      }; }
+    // o medidor continua rodando depois de fechar o painel, para o relatório copiado depois ter o fps_2s
+    NMABF.on = true; requestAnimationFrame(nmAbTick);
 
     function loop(now) {
       requestAnimationFrame(loop);
