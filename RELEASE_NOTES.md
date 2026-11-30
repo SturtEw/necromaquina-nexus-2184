@@ -1,3 +1,21 @@
+## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.11.0
+
+### 🌍 Biomas pré-renderizados
+- O botão **🎨 Paisagem**, no Núcleo, abriu uma loja de biomas. Cada paisagem é um pacote próprio de imagens pré-renderizadas (chão, cenário distante e decoração):
+
+  | Bioma | Tamanho |
+  |---|---|
+  | Deserto de Ferrugem (original) | 5,7 MB |
+  | Aço Terracota | 13,5 MB |
+  | Quartzo do Crepúsculo | 11,3 MB |
+  | Oásis de Âmbar | 13,5 MB |
+
+- **Baixar → Aplicar e reiniciar:** o pacote fica salvo no aparelho (IndexedDB) e o jogo reinicia já com o bioma.
+- O pacote cobre todas as fases da colônia (grades 28, 34 e 40) e as invasões (grade 18). Cada grade carrega sob demanda, e no máximo 2 ficam na memória. Aparelhos com menos de 6 GB de RAM decodificam os blocos em meia resolução.
+- **Desempenho:** com o bioma ativo, o chão e o cenário são só blocos de imagem desenhados pela GPU. Não há re-bake ao arrastar, ao dar zoom ou ao mudar a resolução, nem filtro de cor em tempo real. No teste com CPU 4x mais lenta, a mediana ficou em 6 ms por quadro ao arrastar e ao dar zoom, com pior quadro de 21–24 ms. Antes, o pior quadro ia de 100 a 170 ms, e o re-bake ficava visível.
+- Nas invasões, o bioma é usado quando o defensor tem a mesma paisagem. Fora isso, vale o modo procedural.
+- **Voltar ao modo procedural:** há um link no próprio modal.
+
 ## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.10.1
 
 ### ⚡ Correção dos travamentos (causa raiz)

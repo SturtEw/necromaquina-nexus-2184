@@ -63,6 +63,1362 @@
    ],
    "minMemGB": 6,
    "minClient": "1.10.0"
+  },
+  {
+   "id": "biome_classic",
+   "ver": 1,
+   "kind": "biome",
+   "theme": "classic",
+   "icon": "🏜️",
+   "name": "Bioma: Deserto de Ferrugem (original)",
+   "desc": "Paisagem pré-renderizada (chão, cenário e decoração) para todas as fases da colônia e para as invasões. Aplicar reinicia o jogo.",
+   "base": "packs/biome_classic_v1/",
+   "files": [
+    {
+     "p": "meta.json",
+     "b": 2799,
+     "t": "application/json"
+    },
+    {
+     "p": "g18_f_0.webp",
+     "b": 161534,
+     "t": "image/webp"
+    },
+    {
+     "p": "g18_f_1.webp",
+     "b": 155820,
+     "t": "image/webp"
+    },
+    {
+     "p": "g18_f_2.webp",
+     "b": 85192,
+     "t": "image/webp"
+    },
+    {
+     "p": "g18_f_3.webp",
+     "b": 65434,
+     "t": "image/webp"
+    },
+    {
+     "p": "g18_f_4.webp",
+     "b": 63468,
+     "t": "image/webp"
+    },
+    {
+     "p": "g18_f_5.webp",
+     "b": 33040,
+     "t": "image/webp"
+    },
+    {
+     "p": "g18_n_0.webp",
+     "b": 120176,
+     "t": "image/webp"
+    },
+    {
+     "p": "g18_n_1.webp",
+     "b": 132708,
+     "t": "image/webp"
+    },
+    {
+     "p": "g18_n_2.webp",
+     "b": 66812,
+     "t": "image/webp"
+    },
+    {
+     "p": "g18_n_3.webp",
+     "b": 71272,
+     "t": "image/webp"
+    },
+    {
+     "p": "g18_n_4.webp",
+     "b": 76114,
+     "t": "image/webp"
+    },
+    {
+     "p": "g18_n_5.webp",
+     "b": 38998,
+     "t": "image/webp"
+    },
+    {
+     "p": "g28_f_0.webp",
+     "b": 158650,
+     "t": "image/webp"
+    },
+    {
+     "p": "g28_f_1.webp",
+     "b": 160630,
+     "t": "image/webp"
+    },
+    {
+     "p": "g28_f_2.webp",
+     "b": 126838,
+     "t": "image/webp"
+    },
+    {
+     "p": "g28_f_3.webp",
+     "b": 87726,
+     "t": "image/webp"
+    },
+    {
+     "p": "g28_f_4.webp",
+     "b": 83028,
+     "t": "image/webp"
+    },
+    {
+     "p": "g28_f_5.webp",
+     "b": 64848,
+     "t": "image/webp"
+    },
+    {
+     "p": "g28_n_0.webp",
+     "b": 109488,
+     "t": "image/webp"
+    },
+    {
+     "p": "g28_n_1.webp",
+     "b": 113338,
+     "t": "image/webp"
+    },
+    {
+     "p": "g28_n_2.webp",
+     "b": 121896,
+     "t": "image/webp"
+    },
+    {
+     "p": "g28_n_3.webp",
+     "b": 23270,
+     "t": "image/webp"
+    },
+    {
+     "p": "g28_n_4.webp",
+     "b": 113970,
+     "t": "image/webp"
+    },
+    {
+     "p": "g28_n_5.webp",
+     "b": 108394,
+     "t": "image/webp"
+    },
+    {
+     "p": "g28_n_6.webp",
+     "b": 114774,
+     "t": "image/webp"
+    },
+    {
+     "p": "g28_n_7.webp",
+     "b": 22584,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_f_0.webp",
+     "b": 168732,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_f_1.webp",
+     "b": 140320,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_f_2.webp",
+     "b": 145894,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_f_3.webp",
+     "b": 96338,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_f_4.webp",
+     "b": 90216,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_f_5.webp",
+     "b": 86884,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_n_0.webp",
+     "b": 120880,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_n_1.webp",
+     "b": 103914,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_n_10.webp",
+     "b": 14670,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_n_11.webp",
+     "b": 6596,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_n_2.webp",
+     "b": 106670,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_n_3.webp",
+     "b": 71638,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_n_4.webp",
+     "b": 118568,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_n_5.webp",
+     "b": 106442,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_n_6.webp",
+     "b": 92606,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_n_7.webp",
+     "b": 65152,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_n_8.webp",
+     "b": 16282,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_n_9.webp",
+     "b": 15600,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_f_0.webp",
+     "b": 164110,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_f_1.webp",
+     "b": 128666,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_f_2.webp",
+     "b": 149472,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_f_3.webp",
+     "b": 5098,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_f_4.webp",
+     "b": 97950,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_f_5.webp",
+     "b": 89978,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_f_6.webp",
+     "b": 108190,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_f_7.webp",
+     "b": 3804,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_n_0.webp",
+     "b": 111682,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_n_1.webp",
+     "b": 93588,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_n_10.webp",
+     "b": 33342,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_n_11.webp",
+     "b": 33148,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_n_2.webp",
+     "b": 97876,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_n_3.webp",
+     "b": 107270,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_n_4.webp",
+     "b": 109850,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_n_5.webp",
+     "b": 76426,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_n_6.webp",
+     "b": 74236,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_n_7.webp",
+     "b": 100622,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_n_8.webp",
+     "b": 36804,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_n_9.webp",
+     "b": 37010,
+     "t": "image/webp"
+    }
+   ],
+   "minMemGB": 0,
+   "minClient": "1.11.0"
+  },
+  {
+   "id": "biome_terracotta_steel",
+   "ver": 1,
+   "kind": "biome",
+   "theme": "terracotta_steel",
+   "icon": "🧱",
+   "name": "Bioma: Aço Terracota",
+   "desc": "Paisagem pré-renderizada (chão, cenário e decoração) para todas as fases da colônia e para as invasões. Aplicar reinicia o jogo.",
+   "base": "packs/biome_terracotta_steel_v1/",
+   "files": [
+    {
+     "p": "meta.json",
+     "b": 2808,
+     "t": "application/json"
+    },
+    {
+     "p": "g18_f_0.webp",
+     "b": 400390,
+     "t": "image/webp"
+    },
+    {
+     "p": "g18_f_1.webp",
+     "b": 375958,
+     "t": "image/webp"
+    },
+    {
+     "p": "g18_f_2.webp",
+     "b": 197276,
+     "t": "image/webp"
+    },
+    {
+     "p": "g18_f_3.webp",
+     "b": 151886,
+     "t": "image/webp"
+    },
+    {
+     "p": "g18_f_4.webp",
+     "b": 149032,
+     "t": "image/webp"
+    },
+    {
+     "p": "g18_f_5.webp",
+     "b": 76752,
+     "t": "image/webp"
+    },
+    {
+     "p": "g18_n_0.webp",
+     "b": 297536,
+     "t": "image/webp"
+    },
+    {
+     "p": "g18_n_1.webp",
+     "b": 269602,
+     "t": "image/webp"
+    },
+    {
+     "p": "g18_n_2.webp",
+     "b": 176624,
+     "t": "image/webp"
+    },
+    {
+     "p": "g18_n_3.webp",
+     "b": 186184,
+     "t": "image/webp"
+    },
+    {
+     "p": "g18_n_4.webp",
+     "b": 169786,
+     "t": "image/webp"
+    },
+    {
+     "p": "g18_n_5.webp",
+     "b": 97374,
+     "t": "image/webp"
+    },
+    {
+     "p": "g28_f_0.webp",
+     "b": 394652,
+     "t": "image/webp"
+    },
+    {
+     "p": "g28_f_1.webp",
+     "b": 346600,
+     "t": "image/webp"
+    },
+    {
+     "p": "g28_f_2.webp",
+     "b": 289900,
+     "t": "image/webp"
+    },
+    {
+     "p": "g28_f_3.webp",
+     "b": 200548,
+     "t": "image/webp"
+    },
+    {
+     "p": "g28_f_4.webp",
+     "b": 198730,
+     "t": "image/webp"
+    },
+    {
+     "p": "g28_f_5.webp",
+     "b": 148428,
+     "t": "image/webp"
+    },
+    {
+     "p": "g28_n_0.webp",
+     "b": 290796,
+     "t": "image/webp"
+    },
+    {
+     "p": "g28_n_1.webp",
+     "b": 236482,
+     "t": "image/webp"
+    },
+    {
+     "p": "g28_n_2.webp",
+     "b": 296500,
+     "t": "image/webp"
+    },
+    {
+     "p": "g28_n_3.webp",
+     "b": 56200,
+     "t": "image/webp"
+    },
+    {
+     "p": "g28_n_4.webp",
+     "b": 278320,
+     "t": "image/webp"
+    },
+    {
+     "p": "g28_n_5.webp",
+     "b": 184324,
+     "t": "image/webp"
+    },
+    {
+     "p": "g28_n_6.webp",
+     "b": 251096,
+     "t": "image/webp"
+    },
+    {
+     "p": "g28_n_7.webp",
+     "b": 53154,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_f_0.webp",
+     "b": 389604,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_f_1.webp",
+     "b": 331860,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_f_2.webp",
+     "b": 344248,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_f_3.webp",
+     "b": 231654,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_f_4.webp",
+     "b": 224386,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_f_5.webp",
+     "b": 203940,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_n_0.webp",
+     "b": 298068,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_n_1.webp",
+     "b": 247176,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_n_10.webp",
+     "b": 33810,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_n_11.webp",
+     "b": 16872,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_n_2.webp",
+     "b": 277578,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_n_3.webp",
+     "b": 173438,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_n_4.webp",
+     "b": 296054,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_n_5.webp",
+     "b": 174180,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_n_6.webp",
+     "b": 212754,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_n_7.webp",
+     "b": 173968,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_n_8.webp",
+     "b": 39428,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_n_9.webp",
+     "b": 34774,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_f_0.webp",
+     "b": 374754,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_f_1.webp",
+     "b": 306800,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_f_2.webp",
+     "b": 369188,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_f_3.webp",
+     "b": 10254,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_f_4.webp",
+     "b": 249810,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_f_5.webp",
+     "b": 228268,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_f_6.webp",
+     "b": 251612,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_f_7.webp",
+     "b": 7790,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_n_0.webp",
+     "b": 298814,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_n_1.webp",
+     "b": 239170,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_n_10.webp",
+     "b": 81396,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_n_11.webp",
+     "b": 83272,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_n_2.webp",
+     "b": 251298,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_n_3.webp",
+     "b": 257948,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_n_4.webp",
+     "b": 271708,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_n_5.webp",
+     "b": 125652,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_n_6.webp",
+     "b": 138770,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_n_7.webp",
+     "b": 255630,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_n_8.webp",
+     "b": 91624,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_n_9.webp",
+     "b": 87086,
+     "t": "image/webp"
+    }
+   ],
+   "minMemGB": 0,
+   "minClient": "1.11.0"
+  },
+  {
+   "id": "biome_twilight_quartz",
+   "ver": 1,
+   "kind": "biome",
+   "theme": "twilight_quartz",
+   "icon": "🔮",
+   "name": "Bioma: Quartzo do Crepúsculo",
+   "desc": "Paisagem pré-renderizada (chão, cenário e decoração) para todas as fases da colônia e para as invasões. Aplicar reinicia o jogo.",
+   "base": "packs/biome_twilight_quartz_v1/",
+   "files": [
+    {
+     "p": "meta.json",
+     "b": 2807,
+     "t": "application/json"
+    },
+    {
+     "p": "g18_f_0.webp",
+     "b": 314308,
+     "t": "image/webp"
+    },
+    {
+     "p": "g18_f_1.webp",
+     "b": 297154,
+     "t": "image/webp"
+    },
+    {
+     "p": "g18_f_2.webp",
+     "b": 156060,
+     "t": "image/webp"
+    },
+    {
+     "p": "g18_f_3.webp",
+     "b": 122390,
+     "t": "image/webp"
+    },
+    {
+     "p": "g18_f_4.webp",
+     "b": 120072,
+     "t": "image/webp"
+    },
+    {
+     "p": "g18_f_5.webp",
+     "b": 62122,
+     "t": "image/webp"
+    },
+    {
+     "p": "g18_n_0.webp",
+     "b": 253716,
+     "t": "image/webp"
+    },
+    {
+     "p": "g18_n_1.webp",
+     "b": 234810,
+     "t": "image/webp"
+    },
+    {
+     "p": "g18_n_2.webp",
+     "b": 151654,
+     "t": "image/webp"
+    },
+    {
+     "p": "g18_n_3.webp",
+     "b": 160516,
+     "t": "image/webp"
+    },
+    {
+     "p": "g18_n_4.webp",
+     "b": 147950,
+     "t": "image/webp"
+    },
+    {
+     "p": "g18_n_5.webp",
+     "b": 84752,
+     "t": "image/webp"
+    },
+    {
+     "p": "g28_f_0.webp",
+     "b": 313020,
+     "t": "image/webp"
+    },
+    {
+     "p": "g28_f_1.webp",
+     "b": 280136,
+     "t": "image/webp"
+    },
+    {
+     "p": "g28_f_2.webp",
+     "b": 230230,
+     "t": "image/webp"
+    },
+    {
+     "p": "g28_f_3.webp",
+     "b": 163358,
+     "t": "image/webp"
+    },
+    {
+     "p": "g28_f_4.webp",
+     "b": 157166,
+     "t": "image/webp"
+    },
+    {
+     "p": "g28_f_5.webp",
+     "b": 121140,
+     "t": "image/webp"
+    },
+    {
+     "p": "g28_n_0.webp",
+     "b": 253142,
+     "t": "image/webp"
+    },
+    {
+     "p": "g28_n_1.webp",
+     "b": 207328,
+     "t": "image/webp"
+    },
+    {
+     "p": "g28_n_2.webp",
+     "b": 257990,
+     "t": "image/webp"
+    },
+    {
+     "p": "g28_n_3.webp",
+     "b": 49352,
+     "t": "image/webp"
+    },
+    {
+     "p": "g28_n_4.webp",
+     "b": 239644,
+     "t": "image/webp"
+    },
+    {
+     "p": "g28_n_5.webp",
+     "b": 170144,
+     "t": "image/webp"
+    },
+    {
+     "p": "g28_n_6.webp",
+     "b": 218790,
+     "t": "image/webp"
+    },
+    {
+     "p": "g28_n_7.webp",
+     "b": 45270,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_f_0.webp",
+     "b": 307020,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_f_1.webp",
+     "b": 267546,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_f_2.webp",
+     "b": 276678,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_f_3.webp",
+     "b": 182306,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_f_4.webp",
+     "b": 175970,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_f_5.webp",
+     "b": 160892,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_n_0.webp",
+     "b": 258594,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_n_1.webp",
+     "b": 217532,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_n_10.webp",
+     "b": 29830,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_n_11.webp",
+     "b": 14730,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_n_2.webp",
+     "b": 240092,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_n_3.webp",
+     "b": 149752,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_n_4.webp",
+     "b": 253800,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_n_5.webp",
+     "b": 161030,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_n_6.webp",
+     "b": 190300,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_n_7.webp",
+     "b": 146764,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_n_8.webp",
+     "b": 34242,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_n_9.webp",
+     "b": 31216,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_f_0.webp",
+     "b": 299482,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_f_1.webp",
+     "b": 252102,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_f_2.webp",
+     "b": 293240,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_f_3.webp",
+     "b": 8300,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_f_4.webp",
+     "b": 199550,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_f_5.webp",
+     "b": 184732,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_f_6.webp",
+     "b": 201068,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_f_7.webp",
+     "b": 6312,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_n_0.webp",
+     "b": 262988,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_n_1.webp",
+     "b": 208686,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_n_10.webp",
+     "b": 69928,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_n_11.webp",
+     "b": 71486,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_n_2.webp",
+     "b": 218244,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_n_3.webp",
+     "b": 222992,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_n_4.webp",
+     "b": 236054,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_n_5.webp",
+     "b": 116448,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_n_6.webp",
+     "b": 124230,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_n_7.webp",
+     "b": 219450,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_n_8.webp",
+     "b": 78020,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_n_9.webp",
+     "b": 72562,
+     "t": "image/webp"
+    }
+   ],
+   "minMemGB": 0,
+   "minClient": "1.11.0"
+  },
+  {
+   "id": "biome_amber_oasis",
+   "ver": 1,
+   "kind": "biome",
+   "theme": "amber_oasis",
+   "icon": "🌴",
+   "name": "Bioma: Oásis de Âmbar",
+   "desc": "Paisagem pré-renderizada (chão, cenário e decoração) para todas as fases da colônia e para as invasões. Aplicar reinicia o jogo.",
+   "base": "packs/biome_amber_oasis_v1/",
+   "files": [
+    {
+     "p": "meta.json",
+     "b": 2803,
+     "t": "application/json"
+    },
+    {
+     "p": "g18_f_0.webp",
+     "b": 399024,
+     "t": "image/webp"
+    },
+    {
+     "p": "g18_f_1.webp",
+     "b": 375538,
+     "t": "image/webp"
+    },
+    {
+     "p": "g18_f_2.webp",
+     "b": 201204,
+     "t": "image/webp"
+    },
+    {
+     "p": "g18_f_3.webp",
+     "b": 155578,
+     "t": "image/webp"
+    },
+    {
+     "p": "g18_f_4.webp",
+     "b": 153542,
+     "t": "image/webp"
+    },
+    {
+     "p": "g18_f_5.webp",
+     "b": 77418,
+     "t": "image/webp"
+    },
+    {
+     "p": "g18_n_0.webp",
+     "b": 297654,
+     "t": "image/webp"
+    },
+    {
+     "p": "g18_n_1.webp",
+     "b": 266200,
+     "t": "image/webp"
+    },
+    {
+     "p": "g18_n_2.webp",
+     "b": 178030,
+     "t": "image/webp"
+    },
+    {
+     "p": "g18_n_3.webp",
+     "b": 188776,
+     "t": "image/webp"
+    },
+    {
+     "p": "g18_n_4.webp",
+     "b": 171586,
+     "t": "image/webp"
+    },
+    {
+     "p": "g18_n_5.webp",
+     "b": 99996,
+     "t": "image/webp"
+    },
+    {
+     "p": "g28_f_0.webp",
+     "b": 402340,
+     "t": "image/webp"
+    },
+    {
+     "p": "g28_f_1.webp",
+     "b": 348450,
+     "t": "image/webp"
+    },
+    {
+     "p": "g28_f_2.webp",
+     "b": 295062,
+     "t": "image/webp"
+    },
+    {
+     "p": "g28_f_3.webp",
+     "b": 204668,
+     "t": "image/webp"
+    },
+    {
+     "p": "g28_f_4.webp",
+     "b": 203830,
+     "t": "image/webp"
+    },
+    {
+     "p": "g28_f_5.webp",
+     "b": 150694,
+     "t": "image/webp"
+    },
+    {
+     "p": "g28_n_0.webp",
+     "b": 292500,
+     "t": "image/webp"
+    },
+    {
+     "p": "g28_n_1.webp",
+     "b": 236480,
+     "t": "image/webp"
+    },
+    {
+     "p": "g28_n_2.webp",
+     "b": 297646,
+     "t": "image/webp"
+    },
+    {
+     "p": "g28_n_3.webp",
+     "b": 57552,
+     "t": "image/webp"
+    },
+    {
+     "p": "g28_n_4.webp",
+     "b": 274644,
+     "t": "image/webp"
+    },
+    {
+     "p": "g28_n_5.webp",
+     "b": 184442,
+     "t": "image/webp"
+    },
+    {
+     "p": "g28_n_6.webp",
+     "b": 250514,
+     "t": "image/webp"
+    },
+    {
+     "p": "g28_n_7.webp",
+     "b": 52602,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_f_0.webp",
+     "b": 392900,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_f_1.webp",
+     "b": 335244,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_f_2.webp",
+     "b": 348356,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_f_3.webp",
+     "b": 232454,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_f_4.webp",
+     "b": 227470,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_f_5.webp",
+     "b": 205256,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_n_0.webp",
+     "b": 297004,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_n_1.webp",
+     "b": 248700,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_n_10.webp",
+     "b": 34318,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_n_11.webp",
+     "b": 17026,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_n_2.webp",
+     "b": 279176,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_n_3.webp",
+     "b": 174578,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_n_4.webp",
+     "b": 294032,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_n_5.webp",
+     "b": 173190,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_n_6.webp",
+     "b": 213230,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_n_7.webp",
+     "b": 176566,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_n_8.webp",
+     "b": 39202,
+     "t": "image/webp"
+    },
+    {
+     "p": "g34_n_9.webp",
+     "b": 35312,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_f_0.webp",
+     "b": 372982,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_f_1.webp",
+     "b": 305548,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_f_2.webp",
+     "b": 381700,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_f_3.webp",
+     "b": 10166,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_f_4.webp",
+     "b": 255734,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_f_5.webp",
+     "b": 232526,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_f_6.webp",
+     "b": 256588,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_f_7.webp",
+     "b": 7652,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_n_0.webp",
+     "b": 301792,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_n_1.webp",
+     "b": 243342,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_n_10.webp",
+     "b": 81548,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_n_11.webp",
+     "b": 84358,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_n_2.webp",
+     "b": 253608,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_n_3.webp",
+     "b": 258714,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_n_4.webp",
+     "b": 272386,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_n_5.webp",
+     "b": 122890,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_n_6.webp",
+     "b": 134044,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_n_7.webp",
+     "b": 253524,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_n_8.webp",
+     "b": 91078,
+     "t": "image/webp"
+    },
+    {
+     "p": "g40_n_9.webp",
+     "b": 86098,
+     "t": "image/webp"
+    }
+   ],
+   "minMemGB": 0,
+   "minClient": "1.11.0"
   }
  ]
 }

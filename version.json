@@ -1,14 +1,13 @@
 {
-  "version": "1.10.1",
+  "version": "1.11.0",
   "minClientVersion": "1.0.0",
   "patchNotesPT": [
+    "🌍 Biomas: cada paisagem virou um pacote pré-renderizado (Deserto de Ferrugem, Aço Terracota, Quartzo do Crepúsculo, Oásis de Âmbar). Baixe em 🎨 Paisagem no Núcleo e aplique — o jogo reinicia com o bioma.",
+    "⚡ Com um bioma instalado, o chão e o cenário nunca são redesenhados: arrastar e dar zoom ficam lisos, sem o “redesenho” visível ao abrir o zoom.",
     "⚡ Corrigido o travamento de vários segundos (e os engasgos ao arrastar ou dar zoom) nos temas Quartzo do Crepúsculo, Aço Terracota e Oásis de Âmbar.",
     "🔍 Zoom fluido: durante a pinça, o chão é escalado do cache e só é refeito quando o zoom para.",
     "📉 Resolução dinâmica e Turbo automático só reagem à lentidão contínua (não mais a um engasgo isolado) e a resolução nunca cai abaixo de 70%.",
-    "📈 Novo Diagnóstico de Desempenho em Perfil › Configurações, com botão para copiar o relatório.",
-    "🛠️ Novos modelos 3D de todas as construções, tropas e heróis: rebites, placas, juntas, respiros e LEDs, renderizados no Blender para a câmera do jogo.",
-    "📦 Dados Extras HD: em Perfil › Configurações, baixe o pacote “Modelos HD (2x)” (~6,6 MB). Ele fica salvo no aparelho e é carregado localmente nas próximas aberturas.",
-    "🪶 Instalação mais leve: os atlas padrão ficaram menores e o pacote base perdeu ~3 MB."
+    "📈 Novo Diagnóstico de Desempenho em Perfil › Configurações, com botão para copiar o relatório."
   ],
   "balanceOverridesUrl": "https://raw.githubusercontent.com/SturtEw/necromaquina-nexus-2184/main/patches/balance_v1.json",
   "maintenanceMode": false,

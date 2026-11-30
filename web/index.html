@@ -2409,6 +2409,13 @@ inherits: false;
 <body class="relative w-screen h-screen overflow-hidden">
   <!-- ===================== k9 • TELA DE CARREGAMENTO (Kármenor) ===================== -->
   <style>
+    /* ===== k22 • biomas ===== */
+    #nmThemeModal .th-card { cursor: default; }
+    .th-acts { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+    .th-act { font: 700 12px Rajdhani, sans-serif; padding: 5px 9px; border-radius: 8px; border: 1px solid rgba(0, 229, 255, .45); background: rgba(0, 229, 255, .14); color: #cffafe; cursor: pointer; }
+    .th-act.go { border-color: rgba(0, 245, 160, .55); background: rgba(0, 245, 160, .16); color: #bbf7d0; }
+    .th-act.rm { border-color: rgba(244, 63, 94, .45); background: transparent; color: #fda4af; }
+    #nmThemeModal .nmp-bar { margin-top: 5px; }
     /* ===== k20 • Dados Extras HD ===== */
     .nmp-box { margin-top: 14px; padding: 12px; border-radius: 12px; border: 1px solid rgba(0, 229, 255, .22); background: linear-gradient(180deg, rgba(10, 18, 24, .78), rgba(14, 10, 8, .82)); }
     .nmp-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
@@ -9990,7 +9997,7 @@ inherits: false;
       if (type === 'VALKYRIE') { const p = [x + (flip ? 2 : -2) * sc * man.KU_BASE, y - 15 * sc * man.KU_BASE]; ctx.save(); ctx.globalCompositeOperation = 'lighter'; gglow(p[0], p[1], 9 * (scale / 1.25), Math.sin(t * 5) > 0 ? '#00E5FF' : '#FFB800', 0.45); ctx.restore(); }
       ctx.restore();
     };
-    nmPackBoot().then(nmsLoad, nmsLoad);   // k20: pacote HD local (se instalado) antes dos atlas
+    Promise.all([nmPackBoot(), nmBiomeBoot()]).then(nmsLoad, nmsLoad);   // k20: pacote HD local (se instalado) antes dos atlas
     // ---------- ponte Android Studio (WebView nativo: window.NexusAndroid) ----------
     const NM_ANDROID = !!window.NexusAndroid;
     if (NM_ANDROID) document.documentElement.classList.add('is-native');
@@ -10466,7 +10473,7 @@ inherits: false;
     // k9 • PRÉ-CARREGADOR PROGRESSIVO (estilo Clash of Clans) + OTA via GitHub
     // 5 etapas sequenciais com pausas de quadro: nada pesado é criado ao mesmo tempo.
     // =========================================================================
-    const NM_CLIENT_VERSION = '1.10.1';
+    const NM_CLIENT_VERSION = '1.11.0';
     const NM_REPO = 'SturtEw/necromaquina-nexus-2184';
     const NM_OTA_URL = `https://raw.githubusercontent.com/${NM_REPO}/main/version.json`;
     const NM_RELEASES_URL = `https://github.com/${NM_REPO}/releases/latest`;
@@ -14855,6 +14862,169 @@ inherits: false;
     // troca de tema/preset: período de carência para os automáticos (Turbo e resolução dinâmica)
     { const _ag21 = applyGfx; applyGfx = function () { NMT.grace = Math.max(NMT.grace || 0, performance.now() + 6000); NMDR.at = performance.now(); return _ag21.apply(this, arguments); }; }
     if (typeof nmApplyTheme === 'function') { const _at21 = nmApplyTheme; nmApplyTheme = function () { NMT.grace = Math.max(NMT.grace || 0, performance.now() + 8000); NMDR.at = performance.now(); return _at21.apply(this, arguments); }; }
+
+    // =========================================================================
+    // k22 • BIOMAS — cada paisagem é um pacote de imagens pré-renderizadas (baixado uma vez)
+    // Com o bioma instalado, o chão + cenário distante + decoração vêm prontos em blocos de imagem:
+    // nada de re-bake ao arrastar, ao dar zoom ou ao trocar a resolução, e nada de filtro de cor
+    // em tempo real. Aplicar um bioma reinicia o jogo. Sem o pacote, o caminho procedural continua.
+    // =========================================================================
+    const NMBIO = { active: null, ver: 0, meta: null, grids: {}, used: 0, lowMem: (navigator.deviceMemory || 8) < 6, err: '' };
+    function nmBioKey(theme) { return 'biome_' + theme; }
+    // abre o pacote do bioma ativo (só os metadados; os blocos de cada grade carregam sob demanda)
+    function nmBiomeBoot() {
+      return new Promise(res => {
+        let id = null; try { id = localStorage.getItem('nm_biome'); } catch (e) { }
+        if (!id || !window.indexedDB) return res();
+        const done = () => { clearTimeout(to); res(); }, to = setTimeout(done, 4000);
+        let rq; try { rq = indexedDB.open('nm_packs', 1); } catch (e) { return done(); }
+        rq.onupgradeneeded = () => { const db = rq.result; if (!db.objectStoreNames.contains('files')) db.createObjectStore('files'); if (!db.objectStoreNames.contains('meta')) db.createObjectStore('meta'); };
+        rq.onerror = done;
+        rq.onsuccess = () => {
+          const db = rq.result;
+          try {
+            const g = db.transaction('files', 'readonly').objectStore('files').get(nmBioKey(id) + '/meta.json');
+            g.onsuccess = () => { db.close(); if (!g.result) return done(); g.result.text().then(t => { NMBIO.meta = JSON.parse(t); NMBIO.active = id; try { window.nmBootLog && nmBootLog('bioma ativo: ' + id); } catch (e) { } done(); }).catch(done); };
+            g.onerror = () => { db.close(); done(); };
+          } catch (e) { try { db.close(); } catch (x) { } done(); }
+        };
+      });
+    }
+    function nmBioLoadGrid(G) {
+      const M = NMBIO.meta, gm = M && M.grids && M.grids[G]; if (!gm) return null;
+      let e = NMBIO.grids[G]; if (e) return e;
+      e = NMBIO.grids[G] = { state: 'loading', near: [], far: [], gm };
+      const parts = [['far', gm.far], ['near', gm.near]], k = NMBIO.lowMem ? 0.5 : 1;
+      const want = []; for (const [w, L] of parts) if (L) for (const t of L.tiles) want.push([w, L.S, t]);
+      nmpDb().then(db => new Promise(ok => {
+        const tx = db.transaction('files', 'readonly'), st = tx.objectStore('files'), blobs = [];
+        want.forEach((w, i) => { const q = st.get(nmBioKey(NMBIO.active) + '/' + w[2][0]); q.onsuccess = () => { blobs[i] = q.result; }; });
+        tx.oncomplete = () => { db.close(); ok(blobs); }; tx.onerror = () => { db.close(); ok([]); };
+      })).then(async blobs => {
+        if (blobs.length !== want.length || blobs.some(b => !b)) { e.state = 'fail'; return; }
+        for (let i = 0; i < want.length; i++) {
+          const [w, S, t] = want[i]; let img;
+          try {
+            img = window.createImageBitmap ? await createImageBitmap(blobs[i], k < 1 ? { resizeWidth: Math.max(1, Math.round(t[3] * S * k)), resizeHeight: Math.max(1, Math.round(t[4] * S * k)), resizeQuality: 'high' } : undefined)
+              : await new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = URL.createObjectURL(blobs[i]); });
+          } catch (err) { e.state = 'fail'; return; }
+          e[w].push({ img, x: t[1], y: t[2], w: t[3], h: t[4] });
+        }
+        if (e.near.length) e.nr = [Math.min(...e.near.map(t => t.x)), Math.min(...e.near.map(t => t.y)), Math.max(...e.near.map(t => t.x + t.w)), Math.max(...e.near.map(t => t.y + t.h))];
+        e.state = 'ready';
+        // mantém no máximo 2 grades na memória (a da colônia e a da invasão)
+        const keys = Object.keys(NMBIO.grids).filter(g => +g !== G && NMBIO.grids[g].state === 'ready');
+        if (keys.length > 1) { const old = keys.sort((a, b) => (NMBIO.grids[a].used || 0) - (NMBIO.grids[b].used || 0))[0]; const o = NMBIO.grids[old]; [...o.near, ...o.far].forEach(t => { try { t.img.close && t.img.close(); } catch (x) { } }); delete NMBIO.grids[old]; }
+      }).catch(() => { e.state = 'fail'; });
+      return e;
+    }
+    // bioma vale para o tema que está na tela (na invasão, o tema do defensor só se for o mesmo bioma instalado)
+    function nmBioReady() {
+      if (!NMBIO.active || !NMBIO.meta || NMBIO.meta.theme !== nmThemeId()) return null;
+      const e = NMBIO.grids[GRID_SIZE] || nmBioLoadGrid(GRID_SIZE);
+      return e && e.state === 'ready' ? e : null;
+    }
+    function nmBioDraw(e) {
+      const d = RENDER_DPR, Z = d * camZoom, o = gridToScreen(0, 0);
+      ctx.save(); ctx.setTransform(Z, 0, 0, Z, d * camX, d * camY);
+      const vx0 = -camX / camZoom, vy0 = -camY / camZoom, vx1 = vx0 + width / camZoom, vy1 = vy0 + height / camZoom;
+      const nr = e.nr, inNear = nr && vx0 >= o.x + nr[0] && vy0 >= o.y + nr[1] && vx1 <= o.x + nr[2] && vy1 <= o.y + nr[3];
+      for (let li = inNear ? 1 : 0; li < 2; li++) for (const t of (li ? e.near : e.far)) {
+        const x = o.x + t.x, y = o.y + t.y;
+        if (x > vx1 || y > vy1 || x + t.w < vx0 || y + t.h < vy0) continue;
+        if (!li && nr && t.x >= nr[0] && t.y >= nr[1] && t.x + t.w <= nr[2] && t.y + t.h <= nr[3]) continue;   // bloco distante escondido pelo próximo
+        ctx.drawImage(t.img, x, y, t.w + 0.6, t.h + 0.6);      // +0,6: sem frestas entre blocos
+      }
+      ctx.restore(); e.used = performance.now();
+    }
+    { const _dtl = drawTerrainLayer; drawTerrainLayer = function () {
+        const e = nmBioReady();
+        if (e) { nmBioDraw(e); NMBIO.used++; return; }
+        return _dtl.apply(this, arguments);
+      }; }
+
+    // ---------- loja de biomas (o modal 🎨 Paisagem) ----------
+    function nmBioPack(theme) { return nmpPacks().find(p => p.id === nmBioKey(theme)); }
+    function nmBioApply(theme) {
+      try { localStorage.setItem('nm_biome', theme); } catch (e) { }
+      state.theme = theme; try { lhEnsure(); if (state.layoutActive != null && state.layoutMeta[state.layoutActive]) state.layoutMeta[state.layoutActive].theme = theme; } catch (e) { }
+      saveState(); try { pvpStore.pubAt = 0; pvpPublish(false).catch(() => { }); } catch (e) { }
+      showToast('🌍 Bioma aplicado — reiniciando…', '#00E5FF');
+      setTimeout(() => location.reload(), 700);
+    }
+    function nmBioDisable() {
+      try { localStorage.removeItem('nm_biome'); } catch (e) { }
+      saveState(); showToast('↩ Biomas desligados — reiniciando no modo procedural…', '#a8a29e'); setTimeout(() => location.reload(), 700);
+    }
+    nmRenderThemeModal = function () {
+      const m = document.getElementById('nmThemeModal'); if (!m || m.classList.contains('hidden')) return;
+      const cur = state.theme || 'classic';
+      const cards = NM_THEME_ORDER.map((id, i) => {
+        const T = NM_THEMES[id], p = nmBioPack(id), meta = p && NMP.meta[p.id], inst = meta && meta.complete, dl = NMP.dl && p && NMP.dl.id === p.id;
+        const size = p ? p.files.reduce((a, f) => a + (f.b || 0), 0) : 0, active = NMBIO.active === id && cur === id;
+        let st, btn;
+        if (active) { st = '<em class="th-ok">✓ Bioma ativo</em>'; btn = ''; }
+        else if (dl) { st = `<span class="nmp-st part" id="nmpTxt_${p.id}">baixando…</span><div class="nmp-bar"><i id="nmpBar_${p.id}"></i></div>`; btn = `<span class="th-act" onclick="event.stopPropagation();nmpCancel()">⏸ Pausar</span>`; }
+        else if (inst) { st = `<span class="nmp-st ok">baixado • ${nmpFmt(meta.bytes)}</span>`; btn = `<span class="th-act go" onclick="event.stopPropagation();nmBioApply('${id}')">▶ Aplicar e reiniciar</span><span class="th-act rm" onclick="event.stopPropagation();nmpRemove('${p.id}').then(nmRenderThemeModal)">🗑</span>`; }
+        else if (p && p.files.length) { st = `<span class="nmp-st">não baixado • ${nmpFmt(size)}</span>`; btn = `<span class="th-act" onclick="event.stopPropagation();nmpDownload('${p.id}').then(nmRenderThemeModal)">⬇ Baixar bioma</span>`; }
+        else { st = '<span class="nmp-st soon">procurando pacote…</span>'; btn = ''; }
+        return `<div class="th-card ${active ? 'is-on' : ''}">
+          ${T.img ? `<img src="${T.img}" alt="" loading="lazy">` : `<div class="th-classic">🏜️</div>`}
+          <div class="th-info"><span class="th-n">${id === 'classic' ? 'ORIGINAL' : 'BIOMA ' + (i + 1)}</span><b>${T.name}</b><small>${T.sub}</small>
+          <span class="th-sw">${T.sw.map(c => `<i style="background:${c}"></i>`).join('')}</span><div class="nmp-sts">${st}</div><div class="th-acts">${btn}</div></div></div>`;
+      }).join('');
+      document.getElementById('nmThemeBody').innerHTML = `<div class="th-grid">${cards}</div>
+        <p class="th-note">Cada bioma é um pacote de imagens pré-renderizadas salvo no aparelho: o chão e o cenário não são redesenhados ao arrastar ou dar zoom. Ao aplicar, o jogo reinicia para carregar o novo bioma. ${NMBIO.active ? '<a href="#" onclick="event.preventDefault();nmBioDisable()">Voltar ao modo procedural</a>' : ''}</p>`;
+    };
+    nmOpenThemeModal = function () { document.getElementById('nmThemeModal').classList.remove('hidden'); nmRenderThemeModal(); nmpRefresh().then(nmRenderThemeModal); };
+
+    // ---------- exportador (usado offline para gerar os pacotes de bioma) ----------
+    window.nmBiomeExport = async function (opt) {
+      opt = Object.assign({ S: 1.25, SF: 0.5, nearPad: 12, farPad: 42, tile: 1024, q: 0.86 }, opt || {});
+      const G = GRID_SIZE, o = gridToScreen(0, 0), TW = TILE_W / 2, TH = TILE_H / 2;
+      // garante texturas do tema e o cenário estático da grade atual
+      if (!terrainTex) buildTerrainTexture(); if (!desertTile) buildDesertTile();
+      try { nmThemeRelief(); } catch (e) { }
+      const statics = nmStaticProps(), decor = (typeof nmDecorList === 'function' && nmTheme().decor) ? nmDecorList() : [];
+      const rectOf = pad => { const a = -pad, b = G + pad; return [o.x + (a - b) * TW, o.y + (a + a) * TH - 240, o.x + (b - a) * TW, o.y + (b + b) * TH + 40].map((v, i) => v - (i % 2 ? o.y : o.x)); };
+      const renderPart = async (pad, S) => {
+        const [rx0, ry0, rx1, ry1] = rectOf(pad), Wp = Math.ceil((rx1 - rx0) * S), Hp = Math.ceil((ry1 - ry0) * S), tiles = [];
+        for (let ty = 0; ty < Hp; ty += opt.tile) for (let tx = 0; tx < Wp; tx += opt.tile) {
+          const w = Math.min(opt.tile, Wp - tx), h = Math.min(opt.tile, Hp - ty);
+          const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
+          const wx0 = o.x + rx0 + tx / S, wy0 = o.y + ry0 + ty / S;          // canto do bloco em coordenadas de mundo
+          // chão: deserto + relevo + textura da colônia (no espaço da textura)
+          const k = 1 / TEX_PX;
+          const Mt = [S * TILE_W / 2 * k, S * TILE_H / 2 * k, -S * TILE_W / 2 * k, S * TILE_H / 2 * k, S * (o.x - wx0), S * (o.y - wy0)];
+          g.setTransform(...Mt);
+          if (!desertPattern) desertPattern = g.createPattern(desertTile, 'repeat');
+          const sc = DESERT_UNITS * TEX_PX / DESERT_TILE; g.save(); g.scale(sc, sc); g.fillStyle = desertPattern;
+          const gA = -pad - 60, gB = G + pad + 60; g.fillRect(gA * TEX_PX / sc, gA * TEX_PX / sc, (gB - gA) * TEX_PX / sc, (gB - gA) * TEX_PX / sc); g.restore();
+          if (reliefTex) g.drawImage(reliefTex, RELIEF_MIN * TEX_PX, RELIEF_MIN * TEX_PX, (RELIEF_MAX - RELIEF_MIN) * TEX_PX, (RELIEF_MAX - RELIEF_MIN) * TEX_PX);
+          g.drawImage(terrainTex, TEX_O * TEX_PX, TEX_O * TEX_PX);
+          if (typeof nmGroundCalm === 'function') nmGroundCalm(g, w, h);
+          // cenário estático (camada única com o filtro de cor do tema) + decoração
+          const L = document.createElement('canvas'); L.width = w; L.height = h; const lg = L.getContext('2d');
+          const real = ctx, Zs = [S, 0, 0, S, -S * wx0, -S * wy0];
+          try {
+            ctx = lg; lg.setTransform(...Zs); NMVC.off = true;
+            for (const p of statics) { const q = gp(p.x, p.y); if (q[0] < wx0 - 300 || q[1] < wy0 - 300 || q[0] > wx0 + w / S + 300 || q[1] > wy0 + h / S + 400) continue; drawSceneProp(p); }
+          } finally { ctx = real; NMVC.off = false; }
+          g.setTransform(1, 0, 0, 1, 0, 0); const T = nmTheme(); if (T.filter && 'filter' in g) g.filter = T.filter; g.drawImage(L, 0, 0); g.filter = 'none';
+          if (decor.length) {
+            try { ctx = g; g.setTransform(...Zs); NMVC.off = true; for (const p of decor) { const q = gp(p.x, p.y); if (q[0] < wx0 - 300 || q[1] < wy0 - 300 || q[0] > wx0 + w / S + 300 || q[1] > wy0 + h / S + 400) continue; nmDrawDecor(p); } }
+            finally { ctx = real; NMVC.off = false; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; }
+          }
+          const url = c.toDataURL('image/webp', opt.q);
+          tiles.push({ url, x: rx0 + tx / S, y: ry0 + ty / S, w: w / S, h: h / S });
+          await new Promise(r => setTimeout(r, 0));
+        }
+        return { S, tiles };
+      };
+      const near = await renderPart(opt.nearPad, opt.S), far = await renderPart(opt.farPad, opt.SF);
+      return { theme: nmThemeId(), G, near, far };
+    };
+    window.nmBioReady = nmBioReady; window.nmBioApply = nmBioApply; window.nmBioDisable = nmBioDisable; window.NMBIO = NMBIO;
 
     function loop(now) {
       requestAnimationFrame(loop);
