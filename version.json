@@ -2,15 +2,16 @@
   "version": "1.9.0",
   "minClientVersion": "1.0.0",
   "patchNotesPT": [
+    "⚡ Desempenho: corrigida a causa da queda de FPS no Android (camada de hardware da WebView); cenário, destroços e barreiras de Luz-Líquida agora são desenhados a partir de bitmaps em cache.",
+    "📉 Resolução dinâmica: se o FPS cair, o jogo reduz os pixels reais em degraus e volta ao normal quando sobrar folga.",
+    "🚀 Carregamento blindado: fontes embutidas (sem depender do Google Fonts), etapas com prazo e um aviso com “Entrar mesmo assim”, “Modo seguro” ou “Recarregar” se algo travar.",
+    "🐛 Corrigido: o HUD da colônia aparecia por cima da invasão (a sincronização do HUD parava num botão removido).",
     "🛡️ Novo ícone do jogo: o selo de ferrugem e Éter de Kármenor (ícone adaptativo e tema monocromático do Android 13+).",
     "🔍 Zoom com 3 níveis de detalhe: afastado (< 0,72), padrão e aproximado (> 1,25), com transição sem piscar.",
     "✨ Sprites mais nítidos no zoom aproximado e suavização ajustada ao preset gráfico; aparelhos de até 4 GB usam cache de sprites em meia resolução.",
     "🌫️ No zoom bem afastado, faíscas, efeitos e números flutuantes somem suavemente para limpar a leitura do mapa.",
     "🎯 Contorno suave separa prédios e tropas do chão; o chão ficou mais calmo e cada prédio ganhou um anel com a cor do seu tier (bronze, ciano, violeta, ouro).",
-    "🌑 Sombras de contato sob todos os prédios, muralhas, tropas e aeronaves, inclusive no Ultra Leve.",
-    "🐛 Corrigido: tropas virando para a esquerda agora aparecem espelhadas corretamente.",
-    "🎨 Paisagem de Kármenor: toque no Núcleo › 🎨 Paisagem e escolha Terracota Oxidada, Crepúsculo Arcano ou Deserto Âmbar (salva na base e no layout).",
-    "👆 Implantação por arrasto: segure e arraste na borda vermelha para soltar tropas em sequência (ou segure parado)."
+    "🌑 Sombras de contato sob todos os prédios, muralhas, tropas e aeronaves, inclusive no Ultra Leve."
   ],
   "balanceOverridesUrl": "https://raw.githubusercontent.com/SturtEw/necromaquina-nexus-2184/main/patches/balance_v1.json",
   "maintenanceMode": false,

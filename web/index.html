@@ -6,8 +6,65 @@
   <link rel="icon" type="image/png" href="assets/favicon.png" />
   <link rel="apple-touch-icon" href="assets/icon_192.png" />
   <title>PROTOCOL: NEXUS 2184 — Sucata & Neon</title>
+  <script>
+    // ===================== k19 • BLINDAGEM DO CARREGAMENTO =====================
+    // 1) armazenamento seguro: contextos que bloqueiam localStorage (SecurityError)
+    //    recebem um substituto em memória em vez de derrubar o script principal.
+    (function () {
+      function mem() {
+        const m = new Map();
+        return {
+          getItem: k => (m.has(String(k)) ? m.get(String(k)) : null), setItem: (k, v) => { m.set(String(k), String(v)); },
+          removeItem: k => { m.delete(String(k)); }, clear: () => m.clear(), key: i => Array.from(m.keys())[i] || null, get length() { return m.size; }
+        };
+      }
+      ['localStorage', 'sessionStorage'].forEach(n => {
+        let ok = false; try { const s = window[n]; s.getItem('__nm_probe'); ok = true; } catch (e) { }
+        if (!ok) { try { Object.defineProperty(window, n, { value: mem(), configurable: true }); window.NM_STORAGE_VOLATILE = true; } catch (e) { } }
+      });
+      // 2) marcos do carregamento no console + captura de erros enquanto a tela de carregamento está ativa
+      const t0 = performance.now();
+      window.NM_BOOT_LOG = []; window.NM_BOOT_ERR = [];
+      window.nmBootLog = function (msg) { const s = '[NM boot +' + Math.round(performance.now() - t0) + 'ms] ' + msg; NM_BOOT_LOG.push(s); try { console.info(s); } catch (e) { } };
+      addEventListener('error', e => { if (NM_BOOT_ERR.length < 20) NM_BOOT_ERR.push(String((e && (e.message || (e.error && e.error.message))) || 'erro') + (e && e.lineno ? ' (linha ' + e.lineno + ')' : '')); });
+      addEventListener('unhandledrejection', e => { if (NM_BOOT_ERR.length < 20) NM_BOOT_ERR.push('promessa: ' + String(e && e.reason && (e.reason.message || e.reason))); });
+      nmBootLog('documento iniciado');
+      // 3) cão de guarda: se o percentual parar (ou o motor nem começar), oferece saída em vez de congelar
+      let lastPct = -1, lastMove = performance.now(), shown = false;
+      function panel() {
+        const root = document.getElementById('nmBoot'); if (!root || shown) return; shown = true;
+        const B = window.NMBOOT || {}, err = (window.NM_BOOT_ERR || []).slice(-2).join(' • ');
+        const d = document.createElement('div'); d.className = 'nm-boot-panel'; d.id = 'nmBootWatch';
+        d.innerHTML = '<h3>⚠ CARREGAMENTO DEMORANDO</h3><p>Parou em <b>' + Math.floor(B.pct || 0) + '%</b>' + (B.stage ? ' — ' + B.stage : '') + '.</p>' +
+          (err ? '<p style="font-size:12px;opacity:.75">' + err.replace(/[<>&]/g, '') + '</p>' : '') +
+          '<div class="nm-btns">' + (typeof window.nmBootForce === 'function' ? '<button data-w="go">▶ Entrar mesmo assim</button>' : '') +
+          '<button data-w="safe">🛡 Modo seguro</button><button class="ghost" data-w="reload">↻ Recarregar</button></div>';
+        d.addEventListener('click', e => {
+          const b = e.target.closest('[data-w]'); if (!b) return; const w = b.dataset.w;
+          if (w === 'go') { d.remove(); shown = false; lastMove = performance.now() + 20000; try { window.nmBootForce(); } catch (x) { } }
+          else if (w === 'safe') { try { localStorage.setItem('protocol_nexus_2184_gfx_v1', JSON.stringify({ preset: 'perf', label: 'Ultra Leve (4GB RAM)', scale: 0.55, fps: 30, shadows: 0, vfx: 0, flat: true })); localStorage.setItem('nm_safe_boot', '1'); } catch (x) { } location.reload(); }
+          else location.reload();
+        });
+        root.appendChild(d);
+        nmBootLog('cão de guarda: carregamento parado em ' + Math.floor(B.pct || 0) + '% (' + (B.stage || 'sem etapa') + ')');
+      }
+      const wd = setInterval(() => {
+        const B = window.NMBOOT; if (!B || !B.active) { if (B && B.active === false) clearInterval(wd); return; }
+        if (document.hidden) { lastMove = performance.now(); return; }
+        if (document.querySelector('#nmBoot .nm-boot-panel:not(#nmBootWatch)')) { lastMove = performance.now(); return; }   // painel de manutenção/atualização esperando o jogador
+        if (B.pct !== lastPct) { lastPct = B.pct; lastMove = performance.now(); return; }
+        const idle = performance.now() - lastMove, limit = B.started ? 15000 : 12000;
+        if (idle > limit) panel();
+      }, 1000);
+    })();
+  </script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap');
+    @font-face{font-family:'Orbitron';font-style:normal;font-weight:500;font-display:swap;src:url(assets/fonts/orbitron-latin-500-normal.woff2) format('woff2')}
+    @font-face{font-family:'Orbitron';font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/orbitron-latin-700-normal.woff2) format('woff2')}
+    @font-face{font-family:'Orbitron';font-style:normal;font-weight:900;font-display:swap;src:url(assets/fonts/orbitron-latin-900-normal.woff2) format('woff2')}
+    @font-face{font-family:'Rajdhani';font-style:normal;font-weight:500;font-display:swap;src:url(assets/fonts/rajdhani-latin-500-normal.woff2) format('woff2')}
+    @font-face{font-family:'Rajdhani';font-style:normal;font-weight:600;font-display:swap;src:url(assets/fonts/rajdhani-latin-600-normal.woff2) format('woff2')}
+    @font-face{font-family:'Rajdhani';font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/rajdhani-latin-700-normal.woff2) format('woff2')}
     @layer theme, base, components, utilities;
 
     body {
@@ -7134,10 +7191,11 @@ inherits: false;
     let ctx = canvas.getContext('2d');
     let width, height;
 
+    var NMDR = { on: true, k: 1, low: 0, high: 0, at: 0, rMs: 0 };
     let RENDER_DPR = 1;
     function resize() {
       // Canvas nítido em telas de alta densidade: width/height continuam em pixels CSS (mesmas coordenadas da lógica)
-      RENDER_DPR = Math.max(0.35, Math.min(nmDprCap(), window.devicePixelRatio || 1) * (GFX.scale || 1));
+      RENDER_DPR = Math.max(0.35, Math.min(nmDprCap(), window.devicePixelRatio || 1) * (GFX.scale || 1) * (NMDR.k || 1));
       width = window.innerWidth;
       height = window.innerHeight;
       canvas.width = Math.round(width * RENDER_DPR);
@@ -8188,7 +8246,7 @@ inherits: false;
           const b0 = gp(pr.x, pr.y), t0 = [b0[0] + pr.lean * pr.h, b0[1] - pr.h];
           gline([b0[0] + SUN_V[0] * 2, b0[1]], [b0[0] + SUN_V[0] * pr.h * 0.9, b0[1] + SUN_V[1] * pr.h * 0.9], 'rgba(10,5,2,.45)', 2);
           gline(b0, t0, '#3a2416', 3); gline(b0, t0, '#8C3F19', 1.6);
-          gpoly([t0, [t0[0] + 7, t0[1] + 2 + Math.sin(performance.now() / 300 + pr.seed) * 1.5], [t0[0] + 1, t0[1] + 5]], '#b91c1c');
+          if (!NMVC.bake) gpoly([t0, [t0[0] + 7, t0[1] + 2 + Math.sin(performance.now() / 300 + pr.seed) * 1.5], [t0[0] + 1, t0[1] + 5]], '#b91c1c');
           break;
         }
         case 'block': {
@@ -8899,8 +8957,12 @@ inherits: false;
       for (const s2 of windStreaks) {
         s2.x += s2.spd * dt * cx * 1.6; s2.y += s2.spd * dt * cy * 1.6 * (width / Math.max(1, height));
         if (s2.x > 1.05 || s2.y > 1.05) { if (Math.random() < 0.5) { s2.x = -0.05; s2.y = Math.random(); } else { s2.x = Math.random(); s2.y = -0.05; } }
-        const X = s2.x * width, Y = s2.y * height;
-        ctx.globalAlpha = s2.a; ctx.strokeStyle = '#d6aa78'; ctx.lineWidth = s2.w; ctx.beginPath(); ctx.moveTo(X, Y); ctx.lineTo(X - cx * s2.len, Y - cy * s2.len); ctx.stroke();
+      }
+      ctx.strokeStyle = '#d6aa78';
+      for (let bk = 0; bk < 3; bk++) {
+        const lo = 0.1 + bk * 0.0834, hi = lo + 0.0834; ctx.globalAlpha = (lo + hi) / 2; ctx.lineWidth = 0.75 + bk * 0.3; ctx.beginPath();
+        for (const s2 of windStreaks) { if (s2.a < lo || (s2.a >= hi && bk < 2)) continue; const X = s2.x * width, Y = s2.y * height; ctx.moveTo(X, Y); ctx.lineTo(X - cx * s2.len, Y - cy * s2.len); }
+        ctx.stroke();
       }
       ctx.lineWidth = 1; ctx.strokeStyle = '#ffe2bd';
       for (const h of heatShimmer) {
@@ -9237,6 +9299,7 @@ inherits: false;
     const _rawPuffSmoke = puffSmoke; puffSmoke = function (x, y, z, dark, big) { if (GFX.vfx === 0 || (GFX.vfx === 1 && Math.random() < 0.5)) return; _rawPuffSmoke(x, y, z, dark, big); };
     const _rawDrawSceneProp = drawSceneProp; drawSceneProp = function (pr) { if (pr.wl) { drawWastelandProp(pr); return; } _rawDrawSceneProp(pr); };
 
+    var NMVC = { m: new Map(), seq: 0, budget: 0, px: 0, bake: false, off: false, hits: 0, builds: 0 };
     var NMZ = { z: 1, state: 'std', fxA: 1, labA: 1, crisp: false, q: 'medium', ox: 0, oy: 0, pad: [], padPool: [], pads: [], dp: null, df: null, halfOn: false, stats: { half: 0, full: 0 } };
     function render() {
       const nowR = performance.now(); renderDt = Math.min(0.05, (nowR - renderClock) / 1000); renderClock = nowR;
@@ -9506,12 +9569,7 @@ inherits: false;
     }
     document.addEventListener('keydown', e => { if (e.key === 'Escape') { const m = topOpenModal(); if (m) { e.preventDefault(); handleBackButton(); } } });
     // armazenamento: espelho em Preferences (nativo) / IndexedDB (web) + ganchos de nuvem do Google Play Games
-    function idbPut(key, val) {
-      try { const rq = indexedDB.open('nexus2184', 1); rq.onupgradeneeded = () => rq.result.createObjectStore('kv'); rq.onsuccess = () => { const tx = rq.result.transaction('kv', 'readwrite'); tx.objectStore('kv').put(val, key); }; } catch (e) { }
-    }
-    function idbGet(key) {
-      return new Promise(res => { try { const rq = indexedDB.open('nexus2184', 1); rq.onupgradeneeded = () => rq.result.createObjectStore('kv'); rq.onsuccess = () => { const g = rq.result.transaction('kv').objectStore('kv').get(key); g.onsuccess = () => res(g.result || null); g.onerror = () => res(null); }; rq.onerror = () => res(null); } catch (e) { res(null); } });
-    }
+    // (idbPut/idbGet: implementação única mais abaixo, banco 'necromaquina')
     let mirrorPending = null;
     const _k7SaveState = saveState;
     saveState = function () {
@@ -10410,7 +10468,7 @@ inherits: false;
     ];
     const nmCmpVer = (a, b) => { const pa = String(a || '0').split('.').map(Number), pb = String(b || '0').split('.').map(Number); for (let i = 0; i < 3; i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d) return Math.sign(d); } return 0; };
     const nmYield = () => new Promise(r => (window.requestIdleCallback ? requestIdleCallback(() => r(), { timeout: 80 }) : setTimeout(r, 16)));
-    const nmFrame = () => new Promise(r => requestAnimationFrame(() => r()));
+    const nmFrame = () => new Promise(r => { let done = false; const f = () => { if (!done) { done = true; r(); } }; requestAnimationFrame(f); setTimeout(f, 120); });
     const nmSleep = ms => new Promise(r => setTimeout(r, ms));
 
     // o motor não desenha nada enquanto o carregamento acontece (sem picos de RAM/GPU no boot)
@@ -10422,6 +10480,7 @@ inherits: false;
       if (f) f.style.width = NMBOOT.pct.toFixed(1) + '%';
       if (p) p.textContent = Math.floor(NMBOOT.pct) + '%';
       if (s && stage) s.textContent = stage;
+      if (stage && stage !== NMBOOT.stage) { NMBOOT.stage = stage; try { nmBootLog(Math.floor(NMBOOT.pct) + '% • ' + stage); } catch (e) { } }
       if (root) root.setAttribute('aria-valuenow', Math.floor(NMBOOT.pct));
     }
     // avança suavemente até `to` enquanto uma tarefa assíncrona roda
@@ -10525,25 +10584,26 @@ inherits: false;
       const tip = document.getElementById('nmBootTip'); let ti = Math.floor(Math.random() * NM_TIPS.length);
       const showTip = () => { if (!tip) return; tip.style.opacity = 0; setTimeout(() => { tip.innerHTML = NM_TIPS[ti++ % NM_TIPS.length]; tip.style.opacity = 1; }, 420); };
       showTip(); const tipTimer = setInterval(showTip, 3400);
-      const t0 = performance.now();
+      const t0 = performance.now(); NMBOOT.started = true;
       try {
         // 1) [0–20%] manifesto remoto + balanceamento OTA
         await nmOta();
         // 2) [20–45%] terreno árido, crateras, sucata (cada textura num quadro separado)
         nmBootSet(21, 'Gerando Texturas Áridas, Crateras da Ruptura e Sucata...');
         const terrainJobs = [
-          () => { try { buildDesertTile(); } catch (e) { } },
-          () => { try { buildTerrainTexture(); } catch (e) { } },
-          () => { try { ensureWorldForGrid(true); } catch (e) { } },
-          () => { try { buildWallIndex && buildWallIndex(); } catch (e) { } },
+          () => { try { buildDesertTile(); } catch (e) { nmBootLog('etapa do terreno falhou: ' + (e && e.message)); } },
+          () => { try { buildTerrainTexture(); } catch (e) { nmBootLog('etapa do terreno falhou: ' + (e && e.message)); } },
+          () => { try { ensureWorldForGrid(true); } catch (e) { nmBootLog('etapa do terreno falhou: ' + (e && e.message)); } },
+          () => { try { buildWallIndex && buildWallIndex(); } catch (e) { nmBootLog('etapa do terreno falhou: ' + (e && e.message)); } },
         ];
         for (let i = 0; i < terrainJobs.length; i++) { await nmYield(); terrainJobs[i](); nmBootSet(21 + 24 * (i + 1) / terrainJobs.length); await nmFrame(); }
         // 3) [45–70%] atlas dos modelos 3D/2.5D, um por vez (decodificação sequencial)
         nmBootSet(46, 'Montando Modelos 3D/2.5D de Construções, Tropas e Renegados...');
-        const limit = performance.now() + 30000;
+        const limit = performance.now() + 20000;
         while (!(NMS.ready || !window.NM_SPRITE_MANIFEST) && performance.now() < limit) {
           const tot = NMS.total || 1, got = NMS.loaded || 0; nmBootSet(46 + 24 * got / tot); await nmSleep(60);
         }
+        if (!NMS.ready && window.NM_SPRITE_MANIFEST) nmBootLog('atlas não terminaram em 20 s — seguindo com o desenho vetorial');
         nmBootSet(70);
         // 4) [70–90%] sintetizador 8-bit (ondas de pulso, LFSR) e banco de efeitos
         nmBootSet(71, 'Compilando Sintetizador 8-Bit e Efeitos Sonoros Táticos...');
@@ -10553,7 +10613,8 @@ inherits: false;
         nmBootSet(91, 'Estabelecendo Conexão com o Núcleo Clandestino...');
         NMBOOT.allowRender = true; await nmFrame(); await nmFrame(); await nmFrame();
         const minShow = 2400 - (performance.now() - t0); if (minShow > 0) { const st = nmCreep(91, 99, minShow); await nmSleep(minShow); st(); }
-      } catch (e) { console.warn('boot', e); }
+      } catch (e) { nmBootLog('erro no carregamento: ' + (e && e.message)); }
+      if (!NMBOOT.active) return;   // o jogador já entrou pelo cão de guarda
       nmBootSet(100, 'Conexão estabelecida. Bem-vindo de volta, Renegado.');
       await nmSleep(350);
       clearInterval(tipTimer);
@@ -11077,7 +11138,7 @@ inherits: false;
         }
       }
       ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.drawImage(NMB.c, Math.round(d * (camX - NMB.bx)) - NMB.pad, Math.round(d * (camY - NMB.by)) - NMB.pad);
+      nmBlitGround();
       ctx.restore();
       if (GFX.preset !== 'turbo') for (const p of PUDDLES) { if (gflick(p.x * 5 + p.y) < 0.5) continue; const c = gp(p.x, p.y); ctx.save(); ctx.translate(c[0], c[1]); ctx.scale(1, 0.5); gglow(0, 0, Math.max(p.rx, p.ry) * 30, p.c, 0.28); ctx.restore(); }
     };
@@ -13970,7 +14031,7 @@ inherits: false;
           try { ctx = g; g.setTransform(d * camZoom, 0, 0, d * camZoom, d * NMB.bx + NMB.pad, d * NMB.by + NMB.pad); nmDecorList().forEach(nmDrawDecor); }
           catch (e) { } finally { ctx = real; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; }
           // repinta o quadro atual com o cache atualizado
-          ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(NMB.c, Math.round(d * (camX - NMB.bx)) - NMB.pad, Math.round(d * (camY - NMB.by)) - NMB.pad); ctx.restore();
+          ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); nmBlitGround(); ctx.restore();
         }
         return r;
       }; }
@@ -14294,6 +14355,182 @@ inherits: false;
       }; }
     window.NMZ = NMZ;
 
+    // =========================================================================
+    // k19 • DESEMPENHO & ESTABILIDADE
+    // cache vetorial → bitmap (cenário estático, destroços, barreiras de Luz-Líquida),
+    // poeira atmosférica em meia resolução, resolução dinâmica, saída do carregamento garantida.
+    // =========================================================================
+
+    // ---------- cache de desenho vetorial (rasteriza uma vez por faixa de zoom, depois só blit) ----------
+    function nmVcZ() { const Z = Math.max(0.25, camZoom * RENDER_DPR); return Math.pow(2, Math.round(Math.log2(Z) * 4) / 4); }
+    function nmVcBuild(ax, ay, box, fn, world, Z) {
+      let b = box.slice();
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const W = Math.ceil((b[2] - b[0]) * Z) + 4, H = Math.ceil((b[3] - b[1]) * Z) + 4;
+        if (W * H > 3.2e6 || W < 1 || H < 1) return null;
+        const c = document.createElement('canvas'); c.width = W; c.height = H;
+        const g = c.getContext('2d', { willReadFrequently: true });
+        g.setTransform(Z, 0, 0, Z, 2 - b[0] * Z, 2 - b[1] * Z); if (world) g.translate(-ax, -ay);
+        const real = ctx; NMVC.bake = true;
+        try { ctx = g; fn(); } catch (err) { return null; } finally { ctx = real; NMVC.bake = false; }
+        const d = g.getImageData(0, 0, W, H).data; let x0 = W, y0 = H, x1 = -1, y1 = -1;
+        for (let y = 0; y < H; y += 2) { const row = y * W * 4; for (let x = 0; x < W; x += 2) if (d[row + x * 4 + 3] > 2) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
+        if (x1 < 0) return { c: null, Z, ox: 0, oy: 0, w: 0, h: 0, px: 1, used: 0 };
+        const touch = x0 <= 2 || y0 <= 2 || x1 >= W - 3 || y1 >= H - 3;
+        if (touch && attempt === 0) { const ew = (b[2] - b[0]) * 0.6, eh = (b[3] - b[1]) * 0.6; b = [b[0] - ew, b[1] - eh, b[2] + ew, b[3] + eh]; continue; }
+        x0 = Math.max(0, x0 - 2); y0 = Math.max(0, y0 - 2); x1 = Math.min(W - 1, x1 + 2); y1 = Math.min(H - 1, y1 + 2);
+        const tw = x1 - x0 + 1, th = y1 - y0 + 1, o = document.createElement('canvas'); o.width = tw; o.height = th;
+        o.getContext('2d').drawImage(c, x0, y0, tw, th, 0, 0, tw, th); c.width = c.height = 0;
+        return { c: o, Z, ox: (x0 - 2) / Z + b[0], oy: (y0 - 2) / Z + b[1], w: tw / Z, h: th / Z, px: tw * th, used: 0 };
+      }
+      return null;
+    }
+    function nmVcEvict() {
+      if (NMVC.px < 18e6) return;
+      const arr = []; NMVC.m.forEach((e, k) => arr.push([e.used, k, e])); arr.sort((a, b) => a[0] - b[0]);
+      for (const [, k, e] of arr) { if (NMVC.px < 12e6) break; NMVC.px -= e.px; if (e.c) e.c.width = e.c.height = 0; NMVC.m.delete(k); }
+    }
+    // desenha `key` no ponto (ax, ay) do mundo; devolve false se ainda não há bitmap (quem chamou desenha o vetor)
+    function nmVcDraw(key, ax, ay, box, fn, world) {
+      if (NMVC.off || NMVC.bake) return false;
+      const Z = nmVcZ(); let e = NMVC.m.get(key);
+      if (!e || (e.Z !== Z && performance.now() - NMB.zoomAt > 350)) {
+        if (NMVC.budget > 0) {
+          NMVC.budget--; NMVC.builds++;
+          const ne = nmVcBuild(ax, ay, box, fn, world, Z);
+          if (ne) { if (e) { NMVC.px -= e.px; if (e.c) e.c.width = e.c.height = 0; } e = ne; NMVC.m.set(key, e); NMVC.px += e.px; nmVcEvict(); }
+        }
+        if (!e) return false;
+      }
+      e.used = NMZ.frames; NMVC.hits++;
+      if (e.c) ctx.drawImage(e.c, ax + e.ox, ay + e.oy, e.w, e.h);
+      return true;
+    }
+    function nmVcReset() { NMVC.m.forEach(e => { if (e.c) e.c.width = e.c.height = 0; }); NMVC.m.clear(); NMVC.px = 0; }
+
+    // cenário estático dentro do mapa: vira bitmap (a bandeira das estacas continua tremulando ao vivo)
+    const NMVC_T = { block: 1, sign: 1, skull: 1, ribs: 1, hand: 1, gun: 1, cliff: 1, mesa: 1, scrap: 1, scrub: 1, tree: 1, stake: 1, plate: 1 };
+    { const _dsp = drawSceneProp; drawSceneProp = function (pr) {
+        if (!pr || ctx.canvas !== canvas || !NMVC_T[pr.t] || (pr.t === 'plate' && pr.neon) || NMVC.off) return _dsp.apply(this, arguments);
+        const id = pr.__vc || (pr.__vc = ++NMVC.seq), key = 'P' + id + '|' + nmThemeId();
+        const a = pr.x != null ? gp(pr.x, pr.y) : gp(pr.a[0], pr.a[1]);
+        const box = pr.t === 'plate' ? [-160, -120, 160, 90] : pr.t === 'mesa' || pr.t === 'cliff' ? [-170, -200, 170, 90] : [-70, -110, 70, 40];
+        if (!nmVcDraw(key, a[0], a[1], box, () => _dsp.call(this, pr), true)) return _dsp.apply(this, arguments);
+        if (pr.t === 'stake') {
+          const t0 = [a[0] + pr.lean * pr.h, a[1] - pr.h];
+          gpoly([t0, [t0[0] + 7, t0[1] + 2 + Math.sin(performance.now() / 300 + pr.seed) * 1.5], [t0[0] + 1, t0[1] + 5]], '#b91c1c');
+        }
+      }; }
+    // destroços (vetoriais) também viram bitmap
+    { const _dsa = drawStructureArt; drawStructureArt = function (b) {
+        if (b && b.category === 'DEBRIS' && ctx.canvas === canvas && !NMVC.off) {
+          const a = gp(b.gx, b.gy), s = (b.size || 1) * TILE_W;
+          if (nmVcDraw('D|' + b.id + '|' + (b.size || 1) + '|' + nmThemeId(), a[0], a[1], [-s, -s * 1.4 - 40, s, s * 0.7 + 10], () => _dsa.call(this, b), true)) return;
+        }
+        return _dsa.apply(this, arguments);
+      }; }
+
+    // ---------- barreira de Luz-Líquida: painel pré-rasterizado em 8 fases da onda ----------
+    function nmHlbPanel(dx, dy, hh, col, ph) {
+      const A0 = [0, 0], B0 = [dx, dy], A1 = [0, -hh], B1 = [dx, dy - hh], rgba = al => `rgba(${col},${al})`;
+      const gr = ctx.createLinearGradient(0, 0, 0, -hh); gr.addColorStop(0, rgba(0.28)); gr.addColorStop(1, rgba(0.06));
+      gpoly([A0, B0, B1, A1], gr);
+      const nU = 5, nV = 3;
+      for (let i = 0; i < nU; i++) for (let j = 0; j < nV; j++) {
+        const u = (i + 0.5 + (j % 2) * 0.5) / (nU + 0.5), v = (j + 0.5) / nV, wave = 0.5 + 0.5 * Math.sin(ph - i * 0.9 + j * 1.7);
+        const c = lerp2(lerp2(A0, B0, u), lerp2(A1, B1, u), v), rx = Math.abs(dx) / (nU * 2.2) + 1.5, ry = hh / (nV * 2.4);
+        ctx.strokeStyle = rgba(0.18 + 0.5 * wave * wave); ctx.lineWidth = 0.9; ctx.beginPath();
+        for (let k = 0; k <= 6; k++) { const an = Math.PI / 6 + k * Math.PI / 3, x = c[0] + Math.cos(an) * rx, y = c[1] + Math.sin(an) * ry; k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+        ctx.stroke(); if (wave > 0.93) gglow(c[0], c[1], 6, rgba(1), 0.5);
+      }
+      gline(A1, B1, rgba(0.9), 1.4); gline(A0, B0, rgba(0.5), 1);
+    }
+    { const _hlb = drawHardLightBarrier; drawHardLightBarrier = function (a, b, h) {
+        if (!nmsOK() || NMVC.off || ctx.canvas !== canvas) return _hlb.apply(this, arguments);
+        const t = performance.now() / 1000, seed = a.gx * 7 + a.gy * 3;
+        const A0 = gp(a.gx, a.gy, 4), B0 = gp(b.gx, b.gy, 4), dx = B0[0] - A0[0], dy = B0[1] - A0[1], hh = Math.round(h - 4);
+        const hpr = Math.min(a.hp / a.maxHp, b.hp / b.maxHp), fl = hpr < 0.5 ? gflick(seed) : 1, lv = Math.max(a.level || 1, b.level || 1), hot = lv >= 7;
+        const col = hot ? '255,149,0' : '0,240,255', TAU = Math.PI * 2, ph = (((t * 3 + seed) % TAU) + TAU) % TAU, fi = Math.floor(ph / TAU * 8) % 8;
+        const key = 'H|' + Math.round(dx) + '|' + Math.round(dy) + '|' + hh + '|' + (hot ? 1 : 0) + '|' + fi;
+        ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha *= 0.6 + 0.4 * fl;
+        const ok = nmVcDraw(key, A0[0], A0[1], [Math.min(0, dx) - 12, -hh - 14, Math.max(0, dx) + 12, Math.max(0, dy) + 12], () => nmHlbPanel(dx, dy, hh, col, fi / 8 * TAU), false);
+        if (!ok) { ctx.restore(); return _hlb.apply(this, arguments); }
+        const A1 = [A0[0], A0[1] - hh], B1 = [B0[0], B0[1] - hh], sv = (t * 0.55 + seed * 0.13) % 1;
+        gline(lerp2(A0, A1, sv), lerp2(B0, B1, sv), 'rgba(220,255,255,.7)', 1.2);
+        if (Math.random() < 0.12 + (1 - hpr) * 0.5) {
+          const z = Math.random(), p = lerp2(A0, A1, z), q = lerp2(B0, B1, z + (Math.random() - 0.5) * 0.3);
+          ctx.strokeStyle = '#e8ffff'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(p[0], p[1]);
+          for (let s = 1; s <= 6; s++) { const m = lerp2(p, q, s / 6); ctx.lineTo(m[0] + (Math.random() - 0.5) * 5, m[1] + (Math.random() - 0.5) * 6); }
+          ctx.stroke(); gglow(q[0], q[1], 7, `rgba(${col},1)`, 0.7);
+        }
+        ctx.restore();
+      }; }
+
+    // ---------- poeira, rajadas de vento e calor: camada em meia resolução (1 blit em vez de ~2 telas de preenchimento) ----------
+    { const _am = drawAshMotes; const L = { c: null, g: null };
+      drawAshMotes = function () {
+        if (NMVC.off) return _am.apply(this, arguments);
+        const k = 0.5, W = Math.max(1, Math.ceil(width * k)), H = Math.max(1, Math.ceil(height * k));
+        if (!L.c) { L.c = document.createElement('canvas'); L.g = L.c.getContext('2d'); }
+        if (L.c.width !== W || L.c.height !== H) { L.c.width = W; L.c.height = H; }
+        const g = L.g, real = ctx; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.setTransform(k, 0, 0, k, 0, 0);
+        try { ctx = g; _am.apply(this, arguments); } finally { ctx = real; }
+        ctx.drawImage(L.c, 0, 0, width, height);
+      }; }
+
+    // ---------- chão: copia só o pedaço visível do cache (antes a textura inteira com margem ia para a GPU) ----------
+    function nmBlitGround() {
+      const d = RENDER_DPR, sx = NMB.pad - Math.round(d * (camX - NMB.bx)), sy = NMB.pad - Math.round(d * (camY - NMB.by));
+      const cw = canvas.width, ch = canvas.height;
+      let x = sx, y = sy, dx = 0, dy = 0, w = cw, h = ch;
+      if (x < 0) { dx = -x; w += x; x = 0; } if (y < 0) { dy = -y; h += y; y = 0; }
+      w = Math.min(w, NMB.c.width - x); h = Math.min(h, NMB.c.height - y);
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+      if (w > 0 && h > 0) ctx.drawImage(NMB.c, x, y, w, h, dx, dy, w, h);
+      ctx.restore();
+    }
+
+    // ---------- resolução dinâmica: mantém o FPS-alvo reduzindo os pixels reais em degraus, sem tocar no preset ----------
+    function nmDynResTick() {
+      const now = performance.now();
+      if (!NMDR.on || document.hidden || (window.NMBOOT && NMBOOT.active) || now - NMDR.at < 2500) { NMDR.low = NMDR.high = 0; return; }
+      const cap = GFX.fps || 60, f = gfxFpsEma, budget = 1000 / cap;
+      if (f < cap * 0.78) NMDR.low++; else NMDR.low = 0;
+      if (f > cap * 0.95 && NMDR.rMs < budget * 0.45 && NMDR.k < 1) NMDR.high++; else NMDR.high = 0;
+      let k = NMDR.k;
+      if (NMDR.low >= 4 && k > 0.56) k = Math.max(0.55, k * 0.85);
+      else if (NMDR.high >= 20) k = Math.min(1, k * 1.12);
+      if (k !== NMDR.k) {
+        NMDR.k = k; NMDR.at = now; NMDR.low = NMDR.high = 0;
+        try { resize(); } catch (e) { }
+        nmBootLog && console.info(`[NM] resolução dinâmica ${Math.round(k * 100)}% (FPS ${Math.round(f)}/${cap})`);
+      }
+    }
+    setInterval(nmDynResTick, 500);
+    { const _r19 = render; render = function () {
+        NMVC.budget = GFX.preset === 'perf' ? 1 : 2;
+        const t = performance.now(), r = _r19.apply(this, arguments);
+        NMDR.rMs += (performance.now() - t - NMDR.rMs) * 0.1;
+        return r;
+      }; }
+    // troca de tema/preset: bitmaps antigos não servem mais
+    { const _ag = applyGfx; applyGfx = function () { nmVcReset(); return _ag.apply(this, arguments); }; }
+    if (typeof nmApplyTheme === 'function') { const _at = nmApplyTheme; nmApplyTheme = function () { nmVcReset(); return _at.apply(this, arguments); }; }
+
+    // ---------- carregamento: saída garantida pelo cão de guarda ----------
+    window.nmBootForce = function () {
+      if (!(window.NMBOOT && NMBOOT.active)) return;
+      nmBootLog('entrada forçada pelo jogador');
+      NMBOOT.allowRender = true; nmBootSet(100, 'Entrando...');
+      const root = document.getElementById('nmBoot'); if (root) root.classList.add('nm-out');
+      NMBOOT.active = false; try { nmaResume(); } catch (e) { }
+      setTimeout(() => { if (root) root.remove(); }, 1000);
+      try { nmPostBootNotices(); } catch (e) { }
+    };
+    // modo seguro pedido na tela de carregamento: avisa uma vez
+    try { if (localStorage.getItem('nm_safe_boot') === '1') { localStorage.removeItem('nm_safe_boot'); setTimeout(() => showToast('🛡 Modo seguro: preset Ultra Leve aplicado. Ajuste em Perfil › Configurações.', '#00E5FF'), 4500); } } catch (e) { }
+    window.NMVC = NMVC; window.NMDR = NMDR;
+
     function loop(now) {
       requestAnimationFrame(loop);
       // limitador de quadros (30/60 FPS) por ritmo de delta-time
@@ -14428,7 +14665,7 @@ inherits: false;
           const { usedSpace, maxSpace } = getArmyHousing(); setText($('armyPip'), String(usedSpace)); nmSetTitle($('armyPip'), `${usedSpace}/${maxSpace}`);
           const ach = achClaimable(); setText($('achPip'), String(ach)); $('achPip').classList.toggle('is-zero', !ach);
           $('archPip').classList.toggle('is-zero', !((state.chaptersSeen || 0) < unlockedChapters()));
-          setText($('drawerAudio').querySelector('.sq-ico'), audioEnabled ? '🔊' : '🔇');
+          { const da = $('drawerAudio'); if (da) setText(da.querySelector('.sq-ico'), audioEnabled ? '🔊' : '🔇'); }
           setText($('zoomPip'), camZoom.toFixed(1) + 'x');
           // inferior direito
           const busy = getBusyDronesCount(); setText($('droneTele'), `${Math.max(0, state.dronesOwned - busy)}/${state.dronesOwned}`); $('droneHirePlus').style.display = state.dronesOwned >= 4 ? 'none' : '';

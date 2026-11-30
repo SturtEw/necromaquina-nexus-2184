@@ -7,6 +7,27 @@
   - versões legadas (quadrado e redondo) em todas as densidades;
   - favicon e ícone 512 px para a loja.
 
+### ⚡ Desempenho & estabilidade (auditoria)
+- **Causa da queda de FPS no Android:** a WebView era forçada a usar uma camada de hardware extra (`LAYER_TYPE_HARDWARE`), que re-rasteriza a página inteira numa textura a cada quadro do canvas. Ela foi removida; a WebView já compõe na GPU. O console só vai para o logcat em builds de depuração ou quando é erro.
+- **Cache vetorial → bitmap:**
+  - o cenário estático dentro do mapa, os destroços e os painéis das barreiras de Luz-Líquida (pré-rasterizados em 8 fases da onda) passaram a ser bitmaps;
+  - os comandos de desenho caíram de ~1.900 para ~850 por quadro na base de teste (Núcleo 10).
+- **Poeira, vento e calor** numa camada de meia resolução, com as rajadas agrupadas em 3 traçados. **Chão:** só o pedaço visível do cache é copiado para a tela.
+- **Resolução dinâmica:** abaixo de 78% do FPS-alvo, os pixels reais caem em degraus de 15% (até 55%). Voltam a subir quando há folga, sem mexer no preset escolhido.
+- **Carregamento blindado:**
+  - fontes Orbitron/Rajdhani embutidas no jogo; o `@import` do Google Fonts bloqueava a primeira pintura e os scripts com a rede lenta ou ausente;
+  - os quadros de espera têm prazo, então o carregamento não congela mais com a janela minimizada ou a aba oculta;
+  - substituto em memória quando o `localStorage` é bloqueado;
+  - marcos `[NM boot]` no console;
+  - cão de guarda: se o percentual parar, aparece um painel com *Entrar mesmo assim*, *Modo seguro* (preset Ultra Leve) ou *Recarregar*.
+- **Bugs corrigidos:**
+  - a sincronização do HUD parava num botão de áudio removido em versões anteriores, e o HUD da colônia aparecia por cima da invasão (e a barra de construção e a seleção deixavam de atualizar);
+  - removidas as funções `idbPut`/`idbGet` duplicadas, que eram código morto;
+  - removida do pacote uma imagem de 1,3 MB que não era usada.
+
+### 🎨 Ícone oficial
+- O emblema de Kármenor virou o ícone do app (adaptativo, redondo, monocromático para o Android 13+, PWA e favicon).
+
 ### 🔍 Zoom Fidelity & LOD visual
 - **3 estados de zoom:**
   - afastado (< 0,72);

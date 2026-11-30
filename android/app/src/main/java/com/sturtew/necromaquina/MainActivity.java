@@ -68,7 +68,9 @@ public class MainActivity extends ComponentActivity implements Updater.Host {
 
         webView = new WebView(this);
         webView.setBackgroundColor(Color.parseColor("#1A0F0A"));
-        webView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
+        // sem camada de hardware extra: a WebView já compõe na GPU; LAYER_TYPE_HARDWARE forçava
+        // re-rasterizar a página inteira numa textura a cada quadro do canvas (FPS despencava)
+        webView.setLayerType(View.LAYER_TYPE_NONE, null);
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
         webView.setVerticalScrollBarEnabled(false);
         webView.setHorizontalScrollBarEnabled(false);
@@ -116,7 +118,11 @@ public class MainActivity extends ComponentActivity implements Updater.Host {
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
             public boolean onConsoleMessage(ConsoleMessage m) {
-                Log.d(TAG, m.message() + " (" + m.sourceId() + ":" + m.lineNumber() + ")");
+                // logcat só em build de depuração ou para erros (cada mensagem cruza a ponte JNI)
+                if (BuildConfig.DEBUG || m.messageLevel() == ConsoleMessage.MessageLevel.ERROR
+                        || m.message().startsWith("[NM boot")) {
+                    Log.d(TAG, m.message() + " (" + m.sourceId() + ":" + m.lineNumber() + ")");
+                }
                 return true;
             }
         });
