@@ -1,3 +1,13 @@
+## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.12.3
+
+### 🌍 Bioma: imagem residente na GPU
+- Na 1.12.2, a paisagem composta ficava num `<canvas>` comum.
+  - No Android, o jogo já usa centenas de canvases, então esse podia ficar sem aceleração.
+  - Nesse caso eram ~15 MB copiados para a GPU a cada quadro: 138 ms por quadro, mesmo com o JS em 17 ms.
+- Agora a composição é feita num `OffscreenCanvas` e vira um `ImageBitmap`, enviado à GPU **uma única vez**.
+- **Com a câmera parada:** 1 textura por quadro.
+- **Arrastando ou com zoom:** os blocos são desenhados direto, como na 1.12.0, e a paisagem é recomposta 150 ms depois que a câmera para.
+
 ## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.12.2
 
 ### ↩ Correção de regressão da 1.12.1

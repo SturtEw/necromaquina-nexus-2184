@@ -1,10 +1,10 @@
 {
-  "version": "1.12.2",
+  "version": "1.12.3",
   "minClientVersion": "1.0.0",
   "patchNotesPT": [
-    "↩ Revertido: o cache de círculos em imagens da 1.12.1. Na GPU do celular, cada imagem nova virava um envio de textura e o FPS caía.",
-    "✅ Mantidos: a correção da abertura com Qualidade Máxima, o bioma composto numa única imagem e as barreiras pré-desenhadas.",
-    "📈 Diagnóstico: o relatório agora mostra quantas vezes o bioma foi recomposto."
+    "🌍 Bioma: com a câmera parada, a paisagem vira uma imagem enviada à GPU uma única vez. Na 1.12.2 ela podia ser recopiada a cada quadro (138 ms por quadro).",
+    "🎥 Ao arrastar ou dar zoom, a paisagem é desenhada direto, como na 1.12.0, e recomposta quando a câmera para.",
+    "📈 Diagnóstico: bioma_cache indica se o modo offscreen está ativo."
   ],
   "balanceOverridesUrl": "https://raw.githubusercontent.com/SturtEw/necromaquina-nexus-2184/main/patches/balance_v1.json",
   "maintenanceMode": false,

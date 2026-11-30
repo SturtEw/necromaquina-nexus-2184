@@ -10476,7 +10476,7 @@ inherits: false;
     // k9 • PRÉ-CARREGADOR PROGRESSIVO (estilo Clash of Clans) + OTA via GitHub
     // 5 etapas sequenciais com pausas de quadro: nada pesado é criado ao mesmo tempo.
     // =========================================================================
-    const NM_CLIENT_VERSION = '1.12.2';
+    const NM_CLIENT_VERSION = '1.12.3';
     const NM_REPO = 'SturtEw/necromaquina-nexus-2184';
     const NM_OTA_URL = `https://raw.githubusercontent.com/${NM_REPO}/main/version.json`;
     const NM_RELEASES_URL = `https://github.com/${NM_REPO}/releases/latest`;
@@ -15321,33 +15321,42 @@ inherits: false;
     // (k24.1: o cache de círculos em sprites foi removido — na GPU do celular cada sprite novo era um upload de textura;
     //  círculos simples já são baratos na GPU, então voltam a ser vetoriais)
 
-    // ---------- bioma: composto numa única imagem do tamanho da tela (antes: 10–20 texturas 1024² por quadro) ----------
-    // No Android, quando o cache de texturas da GPU enche (ex.: depois de trocar de bioma), cada bloco era reenviado
-    // à GPU a cada quadro (quadros de 200 ms). Agora os blocos só são lidos ao recompor (pan além da margem / zoom parado).
-    const NMBC = { c: null, g: null, Z: 0, bx: 0, by: 0, pad: 0, e: null, n: 0, zAt: 0, lastZ: 0, rebakes: 0 };
+    // ---------- bioma: composto numa única imagem (ImageBitmap) quando a câmera está parada ----------
+    // • Parado (a maior parte do tempo): 1 textura do tamanho da tela, enviada à GPU uma única vez por composição.
+    //   Antes: 10–20 blocos 1024² por quadro; com o cache de texturas cheio, eram reenviados todo quadro.
+    // • Arrastando/zoom: desenha os blocos direto (como na 1.12.0) e recompõe quando a câmera para (150 ms).
+    // 1.12.2 usava um <canvas> comum; no Android ele podia ficar sem aceleração e ser copiado à GPU todo quadro.
+    const NMBC = { bm: null, Z: 0, bx: 0, by: 0, pad: 0, e: null, n: 0, rebakes: 0, mvAt: 0, lx: NaN, ly: NaN, lz: NaN, busy: false, gen: 0 };
+    function nmBcValid(e, Z, d) {
+      return NMBC.bm && NMBC.e === e && NMBC.n === e.near.length + e.far.length && NMBC.dpr === d && NMBC.w === canvas.width && NMBC.h === canvas.height && Math.abs(NMBC.Z - Z) < 1e-6;
+    }
     function nmBcBake(e, Z, d) {
       const pad = Math.round(170 * d), W = canvas.width + pad * 2, H = canvas.height + pad * 2;
-      if (W * H > 9e6) return false;
-      if (!NMBC.c) { NMBC.c = document.createElement('canvas'); NMBC.g = NMBC.c.getContext('2d'); }
-      const c = NMBC.c, g = NMBC.g;
-      if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
-      g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H);
+      if (W * H > 9e6) return;
+      let c, g;
+      try { if (typeof OffscreenCanvas !== 'undefined') { c = new OffscreenCanvas(W, H); g = c.getContext('2d'); } } catch (x) { c = null; }
+      if (!g) { c = document.createElement('canvas'); c.width = W; c.height = H; g = c.getContext('2d'); }
+      if (!g) return;
       g.imageSmoothingEnabled = true; try { g.imageSmoothingQuality = 'high'; } catch (x) { }
-      const real = ctx, cx = camX, cy = camY;
       g.setTransform(1, 0, 0, 1, pad, pad);
-      try { ctx = g; NMBC.inBake = true; nmBioDraw(e); } finally { ctx = real; NMBC.inBake = false; }
-      Object.assign(NMBC, { Z, bx: cx, by: cy, pad, e, n: e.near.length + e.far.length, dpr: d, w: canvas.width, h: canvas.height }); NMBC.rebakes++;
-      return true;
+      const real = ctx, meta = { Z, bx: camX, by: camY, pad, e, n: e.near.length + e.far.length, dpr: d, w: canvas.width, h: canvas.height };
+      try { ctx = g; NMBC.inBake = true; nmBioDraw(e); } catch (x) { return; } finally { ctx = real; NMBC.inBake = false; }
+      const gen = ++NMBC.gen, put = bm => {
+        if (gen !== NMBC.gen) { try { bm.close(); } catch (x) { } return; }
+        if (NMBC.bm) try { NMBC.bm.close(); } catch (x) { }
+        Object.assign(NMBC, meta, { bm }); NMBC.rebakes++; NMBC.busy = false;
+      };
+      if (c.transferToImageBitmap) { try { put(c.transferToImageBitmap()); return; } catch (x) { } }
+      if (window.createImageBitmap) { NMBC.busy = true; createImageBitmap(c).then(put, () => { NMBC.busy = false; }); }
     }
     const _nmBioDraw24 = nmBioDraw;
     nmBioDraw = function (e) {
-      if (NMBC.inBake) {                                       // dentro da composição: desenha os blocos com o transform do cache
-        const d = RENDER_DPR, Z = d * camZoom, o = gridToScreen(0, 0), M = ctx.getTransform();
+      if (NMBC.inBake) {                                       // dentro da composição: blocos com o transform do cache
+        const d = RENDER_DPR, Z = d * camZoom, o = gridToScreen(0, 0), M = ctx.getTransform(), pw = 175 / Math.max(0.05, camZoom);
         ctx.save(); ctx.setTransform(Z, 0, 0, Z, M.e + d * camX, M.f + d * camY);
-        const vx0 = -camX / camZoom - NMBC_PADW(), vy0 = -camY / camZoom - NMBC_PADW(), vx1 = (-camX + width) / camZoom + NMBC_PADW(), vy1 = (-camY + height) / camZoom + NMBC_PADW();
-        const nr = e.nr, inNear = nr && vx0 >= o.x + nr[0] && vy0 >= o.y + nr[1] && vx1 <= o.x + nr[2] && vy1 <= o.y + nr[3];
-        for (let li = inNear ? 1 : 0; li < 2; li++) for (const t of (li ? e.near : e.far)) {
-          const x = o.x + t.x, y = o.y + t.y;
+        const vx0 = -camX / camZoom - pw, vy0 = -camY / camZoom - pw, vx1 = (-camX + width) / camZoom + pw, vy1 = (-camY + height) / camZoom + pw;
+        for (let li = 0; li < 2; li++) for (const t of (li ? e.near : e.far)) {
+          const x = o.x + t.x, y = o.y + t.y, nr = e.nr;
           if (x > vx1 || y > vy1 || x + t.w < vx0 || y + t.h < vy0) continue;
           if (!li && nr && t.x >= nr[0] && t.y >= nr[1] && t.x + t.w <= nr[2] && t.y + t.h <= nr[3]) continue;
           ctx.drawImage(t.img, x, y, t.w + 0.6, t.h + 0.6);
@@ -15356,37 +15365,26 @@ inherits: false;
       }
       if (NMBC.off) return _nmBioDraw24(e);
       const d = RENDER_DPR, Z = d * camZoom, now = performance.now();
-      if (Math.abs(Z - NMBC.lastZ) > 1e-6) { NMBC.lastZ = Z; NMBC.zAt = now; }
-      const zooming = now - NMBC.zAt < 140;
-      const same = NMBC.c && NMBC.e === e && NMBC.n === e.near.length + e.far.length && NMBC.dpr === d && NMBC.w === canvas.width && NMBC.h === canvas.height;
-      if (same && Math.abs(NMBC.Z - Z) < 1e-6) {
-        let ox = Math.round(d * (camX - NMBC.bx)) - NMBC.pad, oy = Math.round(d * (camY - NMBC.by)) - NMBC.pad;
-        const m = Math.round(12 * d);
-        if (ox > -m || oy > -m || ox + NMBC.c.width < canvas.width + m || oy + NMBC.c.height < canvas.height + m) {   // saiu da margem: recompõe
-          if (!nmBcBake(e, Z, d)) return _nmBioDraw24(e);
-          ox = -NMBC.pad; oy = -NMBC.pad;
+      if (camX !== NMBC.lx || camY !== NMBC.ly || Z !== NMBC.lz) { NMBC.lx = camX; NMBC.ly = camY; NMBC.lz = Z; NMBC.mvAt = now; }
+      if (nmBcValid(e, Z, d)) {
+        const ox = Math.round(d * (camX - NMBC.bx)) - NMBC.pad, oy = Math.round(d * (camY - NMBC.by)) - NMBC.pad;
+        if (ox <= 0 && oy <= 0 && ox + NMBC.bm.width >= canvas.width && oy + NMBC.bm.height >= canvas.height) {
+          ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(NMBC.bm, ox, oy); ctx.restore(); e.used = now;
+          // perto da borda da margem e câmera parada: recompõe centrado (troca no próximo quadro)
+          const m = Math.round(40 * d);
+          if (!NMBC.busy && now - NMBC.mvAt > 150 && (ox > -m || oy > -m || ox + NMBC.bm.width < canvas.width + m || oy + NMBC.bm.height < canvas.height + m)) nmBcBake(e, Z, d);
+          return;
         }
-        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(NMBC.c, ox, oy); ctx.restore(); e.used = now; return;
       }
-      if (zooming) {                                            // pinça em andamento: reaproveita a última composição escalada
-        if (same && NMBC.Z > 0) {
-          const s = Z / NMBC.Z, x0 = s * (-NMBC.pad - d * NMBC.bx) + d * camX, y0 = s * (-NMBC.pad - d * NMBC.by) + d * camY;
-          if (x0 <= 0 && y0 <= 0 && x0 + NMBC.c.width * s >= canvas.width && y0 + NMBC.c.height * s >= canvas.height) {
-            ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(NMBC.c, x0, y0, NMBC.c.width * s, NMBC.c.height * s); ctx.restore(); e.used = now; return;
-          }
-        }
-        return _nmBioDraw24(e);
-      }
-      if (!nmBcBake(e, Z, d)) return _nmBioDraw24(e);
-      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(NMBC.c, -NMBC.pad, -NMBC.pad); ctx.restore(); e.used = now;
+      _nmBioDraw24(e);                                          // em movimento ou sem composição válida: caminho direto
+      if (!NMBC.busy && now - NMBC.mvAt > 150) nmBcBake(e, Z, d);
     };
-    function NMBC_PADW() { return 175 / Math.max(0.05, camZoom); }
     window.NMBC = NMBC;
 
     // diagnóstico: contadores das otimizações k24 no relatório
     { const _pr24 = window.nmPerfReport; window.nmPerfReport = function () {
         const r = _pr24.apply(this, arguments);
-        r.bioma_cache = NMBC.c ? NMBC.rebakes + ' recomposições' : (NMBIO && NMBIO.active ? 'aguardando' : 'desligado');
+        r.bioma_cache = NMBC.bm ? NMBC.rebakes + ' recomposições' + (typeof OffscreenCanvas !== 'undefined' ? ' (offscreen)' : '') : (NMBIO && NMBIO.active ? 'aguardando' : 'desligado');
         return r;
       }; }
 
