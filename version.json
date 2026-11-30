@@ -1,11 +1,11 @@
 {
-  "version": "1.13.0",
+  "version": "1.14.0",
   "minClientVersion": "1.0.0",
   "patchNotesPT": [
-    "🎨 Zonas por cor no piso: industrial âmbar (Hash), bio verde-água (Nutrientes), militar vermelho, ciência roxo e logística ciano.",
-    "💡 Reflexo de neon: poças de luz colorida sob geradores, laboratório, torres e Núcleo, com respiração lenta.",
-    "👑 Núcleo de Comando em destaque: anel dourado no chão, anel tracejado girando e onda de pulso.",
-    "⚡ Sem custo de FPS: zonas e reflexos são duas imagens estáticas, refeitas só quando a base muda."
+    "👑 Núcleo de Comando 6×6: novo modelo de cidadela (contrafortes, torres anexas, tambor com janelas de Éter, cúpula e orbe com anéis), 3× maior que antes.",
+    "🏗 Prédios que ficarem embaixo do novo Núcleo são reposicionados automaticamente ao redor, uma única vez.",
+    "🌀 Nova defesa: Torre de Interferência, com 4 níveis (Relé de Sucata, Emissor Magitek, Ressonador de Quartzo e Pináculo de Estase). Deixa lentas as tropas no campo e, no Nv. 4, também reduz a cadência delas.",
+    "📦 Dados Extras HD v3 já trazem o novo Núcleo e a Torre. Atualize em Perfil › Configurações."
   ],
   "balanceOverridesUrl": "https://raw.githubusercontent.com/SturtEw/necromaquina-nexus-2184/main/patches/balance_v1.json",
   "maintenanceMode": false,

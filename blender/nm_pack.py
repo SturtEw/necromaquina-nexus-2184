@@ -46,8 +46,11 @@ for jf in sorted(glob.glob(os.path.join(BAKE, 'u', 'units_*.json'))):
         for key, f in v['frames'].items():
             im, bb = crop(os.path.join(BAKE, 'u', f['f']))
             if im is not None: U.append((key, im, bb[0] - f['ax'], bb[1] - f['ay'], f['mz'] or [0, 0]))
+Bsrc = {}
 for jf in sorted(glob.glob(os.path.join(BAKE, 'b', 'build_*.json'))):
-    for key, v in json.load(open(jf, encoding='utf-8')).items():
+    for key, v in json.load(open(jf, encoding='utf-8')).items(): Bsrc[key] = v
+seen_b = set()
+for key, v in Bsrc.items():
         bmeta[key] = v['meta']
         for k2, fn in [('B:' + key, v['B'])] + [('A:%s:%d' % (key, i), f) for i, f in enumerate(v['A'])] + [('H:%s:%d' % (key, i), f) for i, f in enumerate(v['H'])]:
             im, bb = crop(os.path.join(BAKE, 'b', fn))

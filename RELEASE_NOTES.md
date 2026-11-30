@@ -1,3 +1,35 @@
+## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.14.0
+
+### 👑 Núcleo de Comando 6×6
+- O Núcleo passa a ocupar **6×6 casas**, contra 2×2 no desenho antigo e 4×4 de área de jogo.
+- **Novo modelo no Blender:** cidadela com plataforma octogonal em degraus, 8 contrafortes, 4 torres anexas com faróis, tambor com janelas de Éter, cúpula e orbe com anéis girando.
+- **Paleta por nível:**
+  - Nv. 1–3: sucata e bronze;
+  - Nv. 4–6: aço e Éter;
+  - Nv. 7–9: quartzo abissal;
+  - Nv. 10: coroa dourada.
+- **Bases existentes:** os prédios que ficarem embaixo do novo Núcleo são movidos para a casa livre mais próxima, uma única vez, com aviso na tela. Bases da IA e da campanha recebem o mesmo ajuste.
+
+### 🌀 Nova defesa: Torre de Interferência
+- Cria um campo eletromagnético que **deixa lentas as tropas inimigas** dentro do raio.
+- O efeito não acumula: se várias torres alcançam a mesma tropa, vale a mais forte. Um PEM desliga o campo.
+
+| Nível | Visual | Lentidão | Raio | Extra | Exige Núcleo |
+|---|---|---|---|---|---|
+| 1 | Relé de Estática de Sucata | −15% | 4 casas | — | Nv. 6 |
+| 2 | Emissor Magitek Blindado | −25% | 4,5 casas | — | Nv. 7 |
+| 3 | Ressonador de Quartzo Abissal | −35% | 5 casas | — | Nv. 8 |
+| 4 | Pináculo de Estase do Deus-Máquina | −45% | 5,5 casas | cadência inimiga −25% | Nv. 9 |
+
+- **Limite:** 1 torre a partir do Núcleo Nv. 6 e 2 a partir do Nv. 8.
+- **Custo:** 6.000 / 15.000 / 34.000 / 70.000 Hash.
+- **Visual:** cada nível tem modelo próprio, feito a partir da vitrine. No chão, o campo de ação aparece com borda tracejada e ondas concêntricas.
+- **Bases inimigas:** bases da IA e da campanha com Núcleo Nv. 6 ou mais ganham uma torre.
+
+### 📦 Dados Extras HD v3
+- O pacote HD foi refeito com o novo Núcleo e a Torre de Interferência.
+- A versão 2 continua instalada, mas fica desativada até você atualizar em Perfil › Configurações › Dados Extras HD.
+
 ## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.13.0
 
 ### 🎨 Leitura visual da base
