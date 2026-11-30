@@ -1,3 +1,26 @@
+## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.9.0
+
+### 🔍 Zoom Fidelity & LOD visual
+- **3 estados de zoom:**
+  - afastado (< 0,72);
+  - padrão;
+  - aproximado (> 1,25).
+- A histerese de 0,03 evita que o estado fique alternando na fronteira. O zoom mínimo agora é 0,55.
+- **Suavização de imagem** por preset e zoom:
+  - *medium* no Ultra Leve e no zoom padrão;
+  - *high* no zoom aproximado e no preset Qualidade Máxima.
+- **Cache de sprites 0,5x** para aparelhos de até 4 GB ou no preset Ultra Leve. É usado automaticamente quando o sprite aparece pequeno na tela.
+- **Fade de detalhes:** partículas, efeitos de prédios e números flutuantes do mundo somem suavemente abaixo de 0,65. Acima de 1,15, os prédios são alinhados ao pixel do aparelho e ficam mais nítidos.
+- **Leitura do primeiro plano:**
+  - contorno escuro suave pré-assado nos atlas, com leve ganho de contraste;
+  - chão com menos contraste;
+  - anel com a cor do tier no pé de cada prédio (bronze Nv.1–3, ciano 4–6, violeta 7–9, ouro 10). O anel fica mais forte no zoom afastado.
+- **Sombras de contato** em todos os prédios, muralhas, tropas, tropas estacionadas e aeronaves, inclusive no Ultra Leve.
+- **Desempenho:**
+  - o chão e o cenário continuam pré-assados numa única textura, com culling por viewport;
+  - o laço de desenho reaproveita objetos e closures (crateras sem gradiente novo por quadro, tropas estacionadas em pool, laços indexados).
+- **Correção:** as direções espelhadas das tropas agora são espelhadas de verdade. Antes, o quadro era apenas deslocado.
+
 ## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.8.0
 
 ### 🎨 Paisagem de Kármenor (3 paletas)

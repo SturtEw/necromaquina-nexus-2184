@@ -1,13 +1,15 @@
 {
-  "version": "1.8.0",
+  "version": "1.9.0",
   "minClientVersion": "1.0.0",
   "patchNotesPT": [
+    "🔍 Zoom com 3 níveis de detalhe: afastado (< 0,72), padrão e aproximado (> 1,25), com transição sem piscar.",
+    "✨ Sprites mais nítidos no zoom aproximado e suavização ajustada ao preset gráfico; aparelhos de até 4 GB usam cache de sprites em meia resolução.",
+    "🌫️ No zoom bem afastado, faíscas, efeitos e números flutuantes somem suavemente para limpar a leitura do mapa.",
+    "🎯 Contorno suave separa prédios e tropas do chão; o chão ficou mais calmo e cada prédio ganhou um anel com a cor do seu tier (bronze, ciano, violeta, ouro).",
+    "🌑 Sombras de contato sob todos os prédios, muralhas, tropas e aeronaves, inclusive no Ultra Leve.",
+    "🐛 Corrigido: tropas virando para a esquerda agora aparecem espelhadas corretamente.",
     "🎨 Paisagem de Kármenor: toque no Núcleo › 🎨 Paisagem e escolha Terracota Oxidada, Crepúsculo Arcano ou Deserto Âmbar (salva na base e no layout).",
-    "👆 Implantação por arrasto: segure e arraste na borda vermelha para soltar tropas em sequência (ou segure parado).",
-    "🔒 A carta de tropa esgotada continua selecionada (0, em cinza): escolha outra carta para continuar.",
-    "🎨 Nova tela de carregamento com a arte oficial de Kármenor e placa de título emoldurada (ferro enferrujado, rebites e Éter).",
-    "📡 Torre de Transmissão do Enclave: reconstrua no Núcleo Nv.4 e funde ou entre em Enclaves (clãs) com emblema, TAG e troféus mínimos.",
-    "💬 Chat do Enclave na borda esquerda: mensagens, atalhos táticos, pedidos e doações de tropas (Cápsula Orbital na invasão) e desafios amistosos de layout."
+    "👆 Implantação por arrasto: segure e arraste na borda vermelha para soltar tropas em sequência (ou segure parado)."
   ],
   "balanceOverridesUrl": "https://raw.githubusercontent.com/SturtEw/necromaquina-nexus-2184/main/patches/balance_v1.json",
   "maintenanceMode": false,

@@ -7163,7 +7163,7 @@ inherits: false;
     // gridToScreen() devolve coordenadas de "mundo"; a câmera é aplicada como transformação do canvas
     // (tela = mundo * camZoom + camX/camY) e invertida aqui na entrada, então cliques, coleta e
     // implantação continuam exatos em qualquer zoom.
-    const CAMERA = { minZoom: 0.65, maxZoom: 2.2, defaultZoom: 1.0, dragThreshold: 6 };
+    const CAMERA = { minZoom: 0.55, maxZoom: 2.2, defaultZoom: 1.0, dragThreshold: 6 };
     let camX = 0, camY = 0, camZoom = CAMERA.defaultZoom;
     let camZoomGoal = camZoom, camAnchor = null, camHome = null;
     const clampZoom = z => Math.max(CAMERA.minZoom, Math.min(CAMERA.maxZoom, z));
@@ -8938,7 +8938,7 @@ inherits: false;
       PUDDLES.length = 0; PUDDLES_BASE.forEach(p => PUDDLES.push(Object.assign({}, p, { x: remapG(p.x, GRID_SIZE), y: remapG(p.y, GRID_SIZE) })));
       buildSceneProps(GRID_SIZE);
       buildWasteland();
-      CAMERA.minZoom = Math.min(0.65, 0.65 * 20 / GRID_SIZE);
+      CAMERA.minZoom = Math.min(0.55, 0.55 * 20 / GRID_SIZE);
       CAMERA.defaultZoom = fitDefaultZoom(GRID_SIZE);
       if (!first) { camAnchor = null; camHome = camHomeFor(CAMERA.defaultZoom); }
       else { camZoom = camZoomGoal = clampZoom(camZoom); }
@@ -9235,6 +9235,7 @@ inherits: false;
     const _rawPuffSmoke = puffSmoke; puffSmoke = function (x, y, z, dark, big) { if (GFX.vfx === 0 || (GFX.vfx === 1 && Math.random() < 0.5)) return; _rawPuffSmoke(x, y, z, dark, big); };
     const _rawDrawSceneProp = drawSceneProp; drawSceneProp = function (pr) { if (pr.wl) { drawWastelandProp(pr); return; } _rawDrawSceneProp(pr); };
 
+    var NMZ = { z: 1, state: 'std', fxA: 1, labA: 1, crisp: false, q: 'medium', ox: 0, oy: 0, pad: [], padPool: [], pads: [], dp: null, df: null, halfOn: false, stats: { half: 0, full: 0 } };
     function render() {
       const nowR = performance.now(); renderDt = Math.min(0.05, (nowR - renderClock) / 1000); renderClock = nowR;
       ensureWorldForGrid();
@@ -9262,9 +9263,7 @@ inherits: false;
       // Crateras de explosão persistentes
       craters.forEach(c => {
         const cp = gridToScreen(c.gx, c.gy), rx = c.size * 18, ry = c.size * 9;
-        const gr = ctx.createRadialGradient(cp.x, cp.y, 0, cp.x, cp.y, rx);
-        gr.addColorStop(0, 'rgba(0,0,0,.9)'); gr.addColorStop(0.55, 'rgba(25,14,8,.6)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.save(); ctx.translate(cp.x, cp.y); ctx.scale(1, ry / rx); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, rx, 0, Math.PI * 2); ctx.restore(); ctx.fill();
+        _rawGshadow(cp.x, cp.y, rx, ry, 0.9);
         ctx.beginPath(); ctx.ellipse(cp.x, cp.y, rx, ry, 0, 0, Math.PI * 2); ctx.fillStyle = 'rgba(10,8,7,.55)'; ctx.fill();
         if (Math.sin(performance.now() / 140 + c.gx * 3) > 0.7) gglow(cp.x + Math.sin(performance.now() / 70 + c.gy) * 6, cp.y - 2, 9, '#E0F7FF', 0.6);
         gglow(cp.x, cp.y, rx * 0.6, '#ff6a2a', 0.12 + 0.06 * Math.sin(performance.now() / 300 + c.gx));
@@ -9284,19 +9283,19 @@ inherits: false;
       if (gameMode === 'RAID') drawJetShadowsAndFlares();
 
       // Prévia das tropas estacionadas nas Plataformas de Mobilização (modo Colônia)
-      const padTroops = [];
+      const padTroops = NMZ.pad; padTroops.length = 0;
       if (gameMode === 'BASE') {
-        const pads = state.buildings.filter(b => b.category === 'PAD');
+        const pads = nmzPads();
         let idx = 0;
-        for (const [tid, count] of Object.entries(state.armyRoster)) {
-          const t = TROOP_CATALOG[tid];
+        for (const tid in state.armyRoster) {
+          const count = state.armyRoster[tid], t = TROOP_CATALOG[tid];
           if (!t || !pads.length) continue;
           const drawCount = Math.min(count, 6);
           for (let c = 0; c < drawCount; c++) {
             const pad = pads[idx % pads.length];
             const ox = ((idx % 3) - 1) * 0.35;
             const oy = (Math.floor((idx / 3) % 3) - 1) * 0.35;
-            padTroops.push({ tid, gx: pad.gx + ox, gy: pad.gy + oy, idle: idx });
+            nmzPadItem(tid, pad.gx + ox, pad.gy + oy, idx);
             idx++;
           }
         }
@@ -9305,17 +9304,19 @@ inherits: false;
       // Lista ordenada por profundidade: cenário, estruturas, tropas estacionadas e unidades em combate
       const renderList = nmRenderList(padTroops);
 
-      renderList.forEach(item => {
-        if (item.type === 'PROP') { drawSceneProp(item.data); return; }
-        if (item.type === 'WILD') { drawWild(item.data); return; }
-        if (item.type === 'PATROL') { drawPatrolHero(item.data); return; }
-        if (item.type === 'BUILDING') { drawSalvageBuilding(item.data); return; }
-        if (item.type === 'LADDER') { drawLadder(item.data); return; }
+      for (let ri = 0; ri < renderList.length; ri++) {
+        const item = renderList[ri];
+        if (item.type === 'PROP') { drawSceneProp(item.data); continue; }
+        if (item.type === 'WILD') { drawWild(item.data); continue; }
+        if (item.type === 'PATROL') { drawPatrolHero(item.data); continue; }
+        if (item.type === 'BUILDING') { drawSalvageBuilding(item.data); continue; }
+        if (item.type === 'LADDER') { drawLadder(item.data); continue; }
         if (item.type === 'PADTROOP') {
           const p = item.data, t = TROOP_CATALOG[p.tid], air = t.domain === 'AIR', tp = gridToScreen(p.gx, p.gy);
           const patrol = Math.sin(performance.now() / 1300 + p.idle * 1.7);
+          nmzUnitShadow(tp.x, tp.y, 7, air);
           drawUnitSprite({ type: p.tid, domain: t.domain, gx: p.gx + (Math.abs(patrol) > 0.75 ? patrol * 0.05 : 0), gy: p.gy }, tp.x, tp.y - (air ? 16 : 3), 0.95, 1, null);
-          return;
+          continue;
         }
         const u = item.data;
         const pos = gridToScreen(u.gx, u.gy);
@@ -9324,7 +9325,7 @@ inherits: false;
 
         // sombra de contato (AO) — unidades aéreas projetam uma sombra mais difusa
         const sr = u.isHero ? 11 : u.type === 'JUGGERNAUT' ? 15 : u.type === 'MECH' ? 10 : 7.5, air = u.domain === 'AIR';
-        if (!air) gshadow(pos.x, pos.y + 2, sr * 0.8, sr * 0.4, 0.55);
+        nmzUnitShadow(pos.x, pos.y, sr, air);
         // anel de comando dos heróis (âmbar pulsante para o Comandante)
         if (u.isHero) {
           const hc = { COMMANDER: '255,184,0', VALKYRIE: '56,189,248', AEGIS: '0,245,160' }[u.type] || '254,240,138', pr = 0.5 + 0.5 * Math.sin(performance.now() / 260);
@@ -9341,7 +9342,7 @@ inherits: false;
           ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(pos.x - w / 2, yy, w, 3);
           ctx.fillStyle = r > 0.4 ? '#00F5A0' : '#f43f5e'; ctx.fillRect(pos.x - w / 2, yy, w * r, 3);
         }
-      });
+      }
 
       if (gameMode === 'RAID') { activeZones.forEach(drawUapZoneTop); state.buildings.forEach(b => { if (b.pemT > 0 && b.hp > 0) drawOfflineTag(b); }); }
 
@@ -9388,20 +9389,23 @@ inherits: false;
       });
 
       // Partículas: faíscas de solda brilham em modo aditivo
-      const drawParticle = pt => {
-        const a = Math.max(0, Math.min(1, pt.life));
+      const drawParticle = NMZ.dp || (NMZ.dp = pt => {
+        const a = Math.max(0, Math.min(1, pt.life)) * (pt.screen ? 1 : NMZ.fxA);
+        if (a < 0.02) return;
         const isSpark = pt.color === '#E0F7FF' || pt.color === '#FF9500' || (pt.color && pt.color[0] === '#' && pt.size <= 3);
         ctx.save(); ctx.globalAlpha = a;
         if (isSpark) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a * 0.35; ctx.fillStyle = pt.color; ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.size * 2.2, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = a; }
         if (pt.plus) { const k = pt.size; ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = pt.color; ctx.fillRect(pt.x - k, pt.y - k * 0.3, k * 2, k * 0.6); ctx.fillRect(pt.x - k * 0.3, pt.y - k, k * 0.6, k * 2); ctx.restore(); return; }
         ctx.fillStyle = pt.color; ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
-      };
-      particles.forEach(pt => { if (!pt.screen) drawParticle(pt); });
+      });
+      if (NMZ.fxA > 0.02) for (let i = 0; i < particles.length; i++) { const pt = particles[i]; if (!pt.screen) drawParticle(pt); }
 
       // Textos flutuantes com contorno legível
-      const drawFloating = ft => {
-        ctx.globalAlpha = Math.max(0, Math.min(1, ft.alpha));
+      const drawFloating = NMZ.df || (NMZ.df = ft => {
+        const la = Math.max(0, Math.min(1, ft.alpha)) * (ft.screen ? 1 : NMZ.labA);
+        if (la < 0.02) return;
+        ctx.globalAlpha = la;
         ctx.font = 'bold 12px Orbitron';
         ctx.textAlign = 'center';
         ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(8,6,5,.9)'; ctx.strokeText(ft.text, ft.x, ft.y);
@@ -9409,8 +9413,8 @@ inherits: false;
         ctx.fillText(ft.text, ft.x, ft.y);
         ctx.shadowBlur = 0;
         ctx.globalAlpha = 1;
-      };
-      floatingTexts.forEach(ft => { if (!ft.screen && ft.text) drawFloating(ft); });
+      });
+      for (let i = 0; i < floatingTexts.length; i++) { const ft = floatingTexts[i]; if (!ft.screen && ft.text) drawFloating(ft); }
       if (gameMode === 'RAID') drawJetsAndPayloads();
       drawVultures();
       drawExpansionFx();
@@ -9418,9 +9422,9 @@ inherits: false;
       // Camada de tela (sem câmera): brasas ambientes, cinza no ar e avisos
       ctx.setTransform(RENDER_DPR, 0, 0, RENDER_DPR, 0, 0);
       drawAtmosphere();
-      particles.forEach(pt => { if (pt.screen) drawParticle(pt); });
+      for (let i = 0; i < particles.length; i++) { const pt = particles[i]; if (pt.screen) drawParticle(pt); }
       drawAshMotes();
-      floatingTexts.forEach(ft => { if (ft.screen && ft.text) drawFloating(ft); });
+      for (let i = 0; i < floatingTexts.length; i++) { const ft = floatingTexts[i]; if (ft.screen && ft.text) drawFloating(ft); }
     }
 
 
@@ -10381,7 +10385,7 @@ inherits: false;
     // k9 • PRÉ-CARREGADOR PROGRESSIVO (estilo Clash of Clans) + OTA via GitHub
     // 5 etapas sequenciais com pausas de quadro: nada pesado é criado ao mesmo tempo.
     // =========================================================================
-    const NM_CLIENT_VERSION = '1.8.0';
+    const NM_CLIENT_VERSION = '1.9.0';
     const NM_REPO = 'SturtEw/necromaquina-nexus-2184';
     const NM_OTA_URL = `https://raw.githubusercontent.com/${NM_REPO}/main/version.json`;
     const NM_RELEASES_URL = `https://github.com/${NM_REPO}/releases/latest`;
@@ -11045,6 +11049,7 @@ inherits: false;
       if (need) {
         NMB.key = key; NMB.bx = camX; NMB.by = camY; NMB.pad = pad; NMB.bakes++;
         const g = NMB.c.getContext('2d'), Z = d * camZoom, k = 1 / TEX_PX, o = gridToScreen(0, 0);
+        if (typeof nmzSmoothing === 'function') nmzSmoothing(g);
         const M = [Z * TILE_W / 2 * k, Z * TILE_H / 2 * k, -Z * TILE_W / 2 * k, Z * TILE_H / 2 * k, d * (camZoom * o.x + camX) + pad, d * (camZoom * o.y + camY) + pad];
         g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H);
         let gx0 = Infinity, gx1 = -Infinity, gy0 = Infinity, gy1 = -Infinity; const e = pad / d;
@@ -11056,6 +11061,7 @@ inherits: false;
         g.fillRect((gx0 - 1) * TEX_PX / sc, (gy0 - 1) * TEX_PX / sc, (gx1 - gx0 + 2) * TEX_PX / sc, (gy1 - gy0 + 2) * TEX_PX / sc); g.restore();
         if (reliefTex) g.drawImage(reliefTex, RELIEF_MIN * TEX_PX, RELIEF_MIN * TEX_PX, (RELIEF_MAX - RELIEF_MIN) * TEX_PX, (RELIEF_MAX - RELIEF_MIN) * TEX_PX);
         g.drawImage(terrainTex, TEX_O * TEX_PX, TEX_O * TEX_PX);
+        if (typeof nmGroundCalm === 'function') nmGroundCalm(g, W, H);
         NMB.propsBaked = false;
         if (zoomStill && statics.length) {
           const real = ctx;
@@ -14097,6 +14103,194 @@ inherits: false;
         const c = ddCell(e.clientX, e.clientY); if (c.ok) { e.stopImmediatePropagation(); e.preventDefault(); DD.last = c; ddEmpty(); }
       }
     }, true);
+
+    // =========================================================================
+    // k18 • ZOOM FIDELITY & LOD VISUAL
+    // 3 estados de zoom (afastado < 0,72 • padrão • aproximado > 1,25) com histerese,
+    // suavização de imagem por preset/zoom, cache de sprites 0,5x para aparelhos fracos,
+    // fade de partículas e rótulos miúdos abaixo de 0,65, sprites nítidos acima de 1,15,
+    // contorno escuro pré-assado nos atlas (separação do chão), chão mais calmo,
+    // sombras de contato em tudo e anel de tier legível no zoom afastado.
+    // =========================================================================
+    Object.assign(NMZ, { lowEnd: false, rimDone: false, frames: 0 });
+    NMZ.lowEnd = (navigator.deviceMemory || 8) <= 4 || (GFX && GFX.preset === 'perf');
+    const NMZ_OUT = 0.72, NMZ_IN = 1.25, NMZ_HYS = 0.03;
+    function nmzSmooth(a, b, x) { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
+    function nmZoomUpdate() {
+      const z = camZoom; NMZ.z = z;
+      let s = NMZ.state;
+      if (s === 'out') { if (z > NMZ_OUT + NMZ_HYS) s = z > NMZ_IN ? 'in' : 'std'; }
+      else if (s === 'in') { if (z < NMZ_IN - NMZ_HYS) s = z < NMZ_OUT ? 'out' : 'std'; }
+      else { if (z < NMZ_OUT) s = 'out'; else if (z > NMZ_IN) s = 'in'; }
+      NMZ.state = s;
+      NMZ.fxA = nmzSmooth(0.5, 0.65, z);          // partículas somem entre 0,65 e 0,50
+      NMZ.labA = nmzSmooth(0.53, 0.65, z);        // rótulos miúdos um pouco antes
+      NMZ.crisp = z > 1.15;
+      const p = GFX.preset, lowQ = p === 'perf' || (p === 'custom' && (GFX.scale || 1) < 0.7);
+      NMZ.q = lowQ ? 'medium' : p === 'max' ? 'high' : (s === 'in' || NMZ.crisp ? 'high' : 'medium');
+      NMZ.ox = width / 2; NMZ.oy = height / 2 - (GRID_SIZE * TILE_H) / 2 + 24;
+      NMZ.lowEnd = (navigator.deviceMemory || 8) <= 4 || p === 'perf';
+      document.documentElement.dataset.zoom = s;
+    }
+    function nmzSmoothing(c) { c.imageSmoothingEnabled = true; if ('imageSmoothingQuality' in c) c.imageSmoothingQuality = NMZ.q; }
+
+    // ---------- blit do atlas: cache 0,5x, espelhamento real e encaixe no pixel ----------
+    nmsBlit = function (grp, key, x, y, sc, flip, alpha) {
+      const e = nmsEntry(grp, key); if (!e) return null;
+      let im = NMS.img[grp][e[0]], k = 1;
+      if (!im || !(im.naturalWidth || im.width) || im.complete === false) return null;
+      const sx = e[1], sy = e[2], w = e[3], h = e[4], ox = e[5], oy = e[6];
+      const eff = sc * camZoom * RENDER_DPR;
+      if (NMZ.halfOn && eff <= 0.62) { const hp = NMS.half[grp] && NMS.half[grp][e[0]]; if (hp) { im = hp; k = 0.5; NMZ.stats.half++; } }
+      else NMZ.stats.full++;
+      const ga = ctx.globalAlpha; if (alpha != null) ctx.globalAlpha = ga * alpha;
+      let dx = ox * sc, dy = y + oy * sc;
+      if (flip) {
+        // espelho de verdade em torno da âncora (antes o quadro só era deslocado)
+        ctx.translate(x, 0); ctx.scale(-1, 1);
+        ctx.drawImage(im, sx * k, sy * k, w * k, h * k, dx, dy, w * sc, h * sc);
+        ctx.scale(-1, 1); ctx.translate(-x, 0);
+      } else {
+        dx += x;
+        if (NMZ.crisp && grp !== 'u') { const Z = RENDER_DPR * camZoom, cx = RENDER_DPR * camX, cy = RENDER_DPR * camY; dx = (Math.round(dx * Z + cx) - cx) / Z; dy = (Math.round(dy * Z + cy) - cy) / Z; }
+        ctx.drawImage(im, sx * k, sy * k, w * k, h * k, dx, dy, w * sc, h * sc);
+      }
+      ctx.globalAlpha = ga;
+      return e;
+    };
+
+    // ---------- pré-assado dos atlas: contorno escuro suave + contraste do primeiro plano ----------
+    NMS.half = { b: [], s: [], u: [] };
+    function nmzEntriesByPage(grp) {
+      const a = NMS.man && NMS.man['atlas_' + grp], by = [];
+      if (a) for (const k in a) { const e = a[k]; (by[e[0]] || (by[e[0]] = [])).push(e); }
+      return by;
+    }
+    function nmzCanvas(w, h) { const c = document.createElement('canvas'); c.width = Math.max(1, w); c.height = Math.max(1, h); return c; }
+    // processa uma página em fatias (sem travar o quadro); devolve via cb(canvas)
+    function nmzRimPage(src, entries, rad, alphaRim, cb) {
+      const W = src.naturalWidth || src.width, H = src.naturalHeight || src.height;
+      const sil = nmzCanvas(W, H), sg = sil.getContext('2d');
+      sg.drawImage(src, 0, 0); sg.globalCompositeOperation = 'source-in'; sg.fillStyle = '#0a0604'; sg.fillRect(0, 0, W, H);
+      const out = nmzCanvas(W, H), og = out.getContext('2d');
+      const offs = rad >= 2 ? [[2, 0], [-2, 0], [0, 2], [0, -2], [1.4, 1.4], [-1.4, 1.4], [1.4, -1.4], [-1.4, -1.4]] : [[1, 0], [-1, 0], [0, 1], [0, -1]];
+      let i = 0;
+      const step = () => {
+        const end = Math.min(entries.length, i + 120);
+        for (; i < end; i++) {
+          const e = entries[i], sx = e[1], sy = e[2], w = e[3], h = e[4];
+          og.save(); og.beginPath(); og.rect(sx, sy, w, h); og.clip();
+          for (const o of offs) og.drawImage(sil, sx, sy, w, h, sx + o[0], sy + o[1], w, h);
+          og.restore();
+        }
+        if (i < entries.length) { setTimeout(step, 0); return; }
+        og.globalCompositeOperation = 'destination-in'; og.fillStyle = `rgba(0,0,0,${alphaRim})`; og.fillRect(0, 0, W, H);
+        og.globalCompositeOperation = 'source-over';
+        const hasF = 'filter' in og; if (hasF) og.filter = 'contrast(1.07) saturate(1.06)';
+        og.drawImage(src, 0, 0); if (hasF) og.filter = 'none';
+        sil.width = sil.height = 0;
+        cb(out);
+      };
+      setTimeout(step, 0);
+    }
+    function nmzHalfPage(src) {
+      const W = Math.ceil((src.naturalWidth || src.width) / 2), H = Math.ceil((src.naturalHeight || src.height) / 2);
+      const c = nmzCanvas(W, H), g = c.getContext('2d'); g.imageSmoothingEnabled = true; if ('imageSmoothingQuality' in g) g.imageSmoothingQuality = 'high';
+      g.drawImage(src, 0, 0, W, H); return c;
+    }
+    function nmzPrebake() {
+      if (NMZ.rimStarted || !NMS.ready || !NMS.man) return; NMZ.rimStarted = true;
+      const jobs = [];
+      for (const grp of ['b', 'u', 's']) { const by = nmzEntriesByPage(grp); NMS.img[grp].forEach((im, i) => { if (im && by[i]) jobs.push({ grp, i, entries: by[i] }); }); }
+      const next = () => {
+        const j = jobs.shift();
+        if (!j) { NMZ.rimDone = true; if (NMZ.lowEnd) NMZ.halfOn = true; return; }
+        const src = NMS.img[j.grp][j.i];
+        const fin = c => {
+          if (c) NMS.img[j.grp][j.i] = c;
+          if (NMZ.lowEnd) NMS.half[j.grp][j.i] = nmzHalfPage(NMS.img[j.grp][j.i]);
+          setTimeout(next, 16);
+        };
+        // sombras ('s') não recebem contorno, só o cache 0,5x
+        if (j.grp === 's' || GFX.models === false) fin(null);
+        else nmzRimPage(src, j.entries, NMZ.lowEnd ? 1 : 2, 0.5, fin);
+      };
+      next();
+    }
+
+    // preset trocado para leve depois do pré-assado: monta o cache 0,5x sob demanda (uma página por quadro)
+    function nmzEnsureHalf() {
+      if (!NMZ.rimDone) return;
+      if (!NMZ.lowEnd) { NMZ.halfOn = false; return; }
+      if (NMZ.halfOn) return;
+      for (const grp of ['b', 'u', 's']) {
+        const imgs = NMS.img[grp];
+        for (let i = 0; i < imgs.length; i++) if (imgs[i] && !NMS.half[grp][i]) { NMS.half[grp][i] = nmzHalfPage(imgs[i]); return; }
+      }
+      NMZ.halfOn = true;
+    }
+
+    // ---------- sombras de contato: sempre ativas (sprite pré-assado, custo ~zero) ----------
+    gshadow = function (x, y, rx, ry, a) { _rawGshadow(x, y, rx, ry, GFX.shadows > 0 ? a : a * 0.85); };
+    function nmzUnitShadow(x, y, sr, air) {
+      if (air) _rawGshadow(x, y + 3, sr * 1.15, sr * 0.52, 0.24);   // aeronaves: mancha difusa no chão, sob o casco
+      else _rawGshadow(x, y + 2, sr * 0.8, sr * 0.4, 0.55);
+    }
+
+    // ---------- anel de tier (bronze • ciano • violeta • ouro) e contato de muralhas ----------
+    const NMZ_TIER = ['200,121,58', '56,214,240', '167,139,250', '255,207,90'];
+    function nmzTierIdx(L) { return L >= 10 ? 3 : L >= 7 ? 2 : L >= 4 ? 1 : 0; }
+    { const _dsb = drawSalvageBuilding; drawSalvageBuilding = function (b) {
+        if (b && b.hp > 0 && !b.cleared) {
+          const cx = NMZ.ox + (b.gx - b.gy) * (TILE_W / 2), cy = NMZ.oy + (b.gx + b.gy) * (TILE_H / 2);
+          if (b.category === 'WALL') _rawGshadow(cx, cy + 1, TILE_W * 0.42, TILE_H * 0.42, 0.3);
+          else if (b.level > 0 && b.category !== 'DEBRIS' && b.category !== 'ENCLAVE') {
+            const a = NMZ.state === 'out' ? 0.62 : NMZ.state === 'in' ? 0.16 : 0.26;
+            const hw = (b.size || 1) * 0.5 * TILE_W * 0.98, hh = (b.size || 1) * 0.5 * TILE_H * 0.98;
+            ctx.strokeStyle = `rgba(${NMZ_TIER[nmzTierIdx(b.level)]},${a})`; ctx.lineWidth = Math.min(2.4, 1.4 / Math.max(0.5, camZoom));
+            ctx.beginPath(); ctx.moveTo(cx - hw, cy); ctx.lineTo(cx, cy - hh); ctx.lineTo(cx + hw, cy); ctx.lineTo(cx, cy + hh); ctx.closePath(); ctx.stroke();
+          }
+        }
+        return _dsb.apply(this, arguments);
+      }; }
+
+    // ---------- efeitos de prédios somem junto com as partículas no zoom afastado ----------
+    { const _fx = nmsBuildingFx; nmsBuildingFx = function (b, info) {
+        if (info && info.arch === 'CORE') return _fx.apply(this, arguments);
+        if (NMZ.fxA < 0.02) return;
+        if (NMZ.fxA > 0.98) return _fx.apply(this, arguments);
+        const ga = ctx.globalAlpha; ctx.globalAlpha = ga * NMZ.fxA; try { return _fx.apply(this, arguments); } finally { ctx.globalAlpha = ga; }
+      }; }
+
+    // ---------- chão calmo (menos contraste) — aplicado só no bake do chão ----------
+    function nmGroundCalm(g, W, H) {
+      const th = (typeof NM_THEMES !== 'undefined' && NM_THEMES[state.theme]) || (typeof NM_THEMES !== 'undefined' && NM_THEMES.classic);
+      const col = th && th.sw ? th.sw[0] : '#3B2316', a = NMZ.state === 'out' ? 0.2 : 0.15;
+      g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-atop';
+      g.globalAlpha = a; g.fillStyle = col; g.fillRect(0, 0, W, H);
+      g.restore();
+    }
+
+    // ---------- tropas estacionadas sem alocação por quadro ----------
+    function nmzPadItem(tid, gx, gy, idle) {
+      const P = NMZ.padPool, n = NMZ.pad.length;
+      const o = P[n] || (P[n] = { tid: '', gx: 0, gy: 0, idle: 0 });
+      o.tid = tid; o.gx = gx; o.gy = gy; o.idle = idle; NMZ.pad.push(o); return o;
+    }
+    function nmzPads() {
+      const a = NMZ.pads; a.length = 0;
+      for (let i = 0; i < state.buildings.length; i++) { const b = state.buildings[i]; if (b.category === 'PAD') a.push(b); }
+      return a;
+    }
+
+    // ---------- moldura do quadro ----------
+    { const _r18 = render; render = function () {
+        nmZoomUpdate(); nmzSmoothing(ctx);
+        if (!NMZ.rimStarted && NMS.ready) nmzPrebake(); else nmzEnsureHalf();
+        NMZ.stats.half = NMZ.stats.full = 0; NMZ.frames++;
+        return _r18.apply(this, arguments);
+      }; }
+    window.NMZ = NMZ;
 
     function loop(now) {
       requestAnimationFrame(loop);
