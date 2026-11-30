@@ -1,5 +1,12 @@
 ## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.9.0
 
+### 🛡️ Novo ícone
+- O selo de ferrugem e Éter de Kármenor é o novo ícone do app:
+  - ícone adaptativo (primeiro plano + fundo escuro com brilho azul);
+  - versão monocromática para ícones temáticos do Android 13+;
+  - versões legadas (quadrado e redondo) em todas as densidades;
+  - favicon e ícone 512 px para a loja.
+
 ### 🔍 Zoom Fidelity & LOD visual
 - **3 estados de zoom:**
   - afastado (< 0,72);

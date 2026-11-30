@@ -2,6 +2,7 @@
   "version": "1.9.0",
   "minClientVersion": "1.0.0",
   "patchNotesPT": [
+    "🛡️ Novo ícone do jogo: o selo de ferrugem e Éter de Kármenor (ícone adaptativo e tema monocromático do Android 13+).",
     "🔍 Zoom com 3 níveis de detalhe: afastado (< 0,72), padrão e aproximado (> 1,25), com transição sem piscar.",
     "✨ Sprites mais nítidos no zoom aproximado e suavização ajustada ao preset gráfico; aparelhos de até 4 GB usam cache de sprites em meia resolução.",
     "🌫️ No zoom bem afastado, faíscas, efeitos e números flutuantes somem suavemente para limpar a leitura do mapa.",
