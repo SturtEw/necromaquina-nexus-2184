@@ -1,3 +1,23 @@
+## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.8.0
+
+### 🎨 Paisagem de Kármenor (3 paletas)
+- Toque no **Núcleo Clandestino** e escolha **🎨 Paisagem**. A troca é imediata: o chão, a plataforma, o cenário e a luz são refeitos na hora.
+  1. **Terracota Oxidada & Aço Azulado:** cânion terracota com pátina turquesa e sucata carmesim; plataforma de aço ardósia escovado.
+  2. **Crepúsculo Arcano & Quartzo do Abismo:** solo índigo-ameixa, cristais violeta brilhantes, musgo tóxico e luz âmbar de pôr do sol; deck de titânio-petróleo.
+  3. **Deserto Âmbar & Oásis Magitek:** dunas âmbar-douradas, arbustos mutantes, cristais turquesa e naves enferrujadas; aço carvão com listras de risco âmbar.
+- A opção **Kármenor Clássico** continua disponível.
+- A paisagem fica salva na base e no layout ativo, e viaja com a base publicada: quem invadir na Arena vê o tema do defensor.
+
+### 👆 Implantação por arrasto
+- Com uma tropa selecionada, **segure e arraste** na borda vermelha para soltar unidades ao longo do caminho (a cada ~0,9 casa) ou **segure parado** (a cada ~0,24 s).
+- O toque simples continua implantando uma unidade na hora.
+- Enquanto você implanta arrastando, a câmera não se move.
+- Fora da borda aparece um ✕ vermelho.
+
+### 🔒 Trava de seleção
+- Quando a tropa selecionada acaba, a carta continua selecionada com **0** e em cinza. O jogo não troca sozinho de tropa.
+- Toques na carta vazia não implantam nada; escolha outra carta na barra.
+
 ## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.7.1
 
 ### 🎨 Tela de carregamento

@@ -2350,6 +2350,23 @@ inherits: false;
 <body class="relative w-screen h-screen overflow-hidden">
   <!-- ===================== k9 • TELA DE CARREGAMENTO (Kármenor) ===================== -->
   <style>
+    /* ===== k17 • Paisagem de Kármenor ===== */
+    .th-panel { width: min(96vw, 860px); }
+    .th-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+    .th-card { position: relative; display: flex; flex-direction: column; text-align: left; padding: 0; border-radius: 14px; overflow: hidden; border: 1px solid #44403c; background: #1c1917; color: #e7e5e4; cursor: pointer; transition: transform .15s ease, border-color .15s ease; }
+    .th-card:hover { transform: translateY(-2px); } .th-card.is-on { border-color: #22d3ee; box-shadow: 0 0 0 1px #22d3ee, 0 0 18px rgba(34,211,238,.35); }
+    .th-card img, .th-classic { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: linear-gradient(135deg, #3B2316, #6b4428 60%, #2a1a10); }
+    .th-classic { display: grid; place-items: center; font-size: 42px; }
+    .th-info { display: flex; flex-direction: column; gap: 3px; padding: 8px 10px 10px; } .th-n { font: 800 9.5px 'Orbitron', sans-serif; color: #fbbf24; letter-spacing: .08em; }
+    .th-info b { font: 800 12.5px 'Orbitron', sans-serif; line-height: 1.2; } .th-info small { color: #a8a29e; font-size: 11.5px; line-height: 1.25; }
+    .th-sw { display: flex; gap: 4px; margin-top: 4px; } .th-sw i { width: 18px; height: 10px; border-radius: 3px; box-shadow: 0 0 0 1px rgba(0,0,0,.6); }
+    .th-ok { position: absolute; top: 8px; right: 8px; font: 800 10px 'Orbitron', sans-serif; font-style: normal; padding: 3px 8px; border-radius: 999px; background: #0e7490; color: #ecfeff; border: 1px solid #67e8f9; }
+    .th-note { margin: 10px 0 0; font-size: 12px; color: #a8a29e; }
+    .act-sq.act-theme { background: linear-gradient(180deg, #7c3aed, #3b0764) !important; border-color: #c4b5fd !important; }
+    /* ===== k17 • implantação por arrasto e carta vazia ===== */
+    #raidDockContainer .salvage-card.is-empty { opacity: .5; filter: grayscale(.85); }
+    #raidDockContainer .salvage-card.is-empty.selected { opacity: .8; box-shadow: 0 0 0 2px #fbbf24 inset; }
+    body.nm-dragdeploy #gameCanvas { cursor: copy !important; }
     /* ===== k15 • MOLDURA FULL-BLEED (0px nas quatro bordas, inclusive com recorte/notch) ===== */
     html, body { margin: 0 !important; padding: 0 !important; overflow: hidden; }
     #nmFrame { position: fixed !important; inset: 0 !important; left: 0 !important; right: 0 !important; top: 0 !important; bottom: 0 !important; width: 100vw; height: 100vh; height: 100dvh; margin: 0; padding: 0; pointer-events: none; z-index: 25 !important; }
@@ -3386,6 +3403,13 @@ inherits: false;
   </div>
   <!-- k15 • editor de layouts: pílula para recolher/mostrar o topo -->
   <button id="leTopPill" type="button" class="le-pill hidden" onclick="nmLeToggleTop()">▲ Recolher Topo</button>
+  <!-- k17 • Paisagem de Kármenor -->
+  <div id="nmThemeModal" class="hidden k-modal" role="dialog" aria-label="Paisagem de Kármenor">
+    <div class="k-panel th-panel">
+      <div class="k-head"><div><span class="k-kicker">NÚCLEO CLANDESTINO • ATMOSFERA DA COLÔNIA</span><h2 class="k-title">🎨 Paisagem de Kármenor</h2></div><button type="button" class="k-close" onclick="closeModal('nmThemeModal')" aria-label="Fechar">✕</button></div>
+      <div id="nmThemeBody" class="k-body"></div>
+    </div>
+  </div>
   <div id="profileModal" class="hidden k-modal" role="dialog" aria-label="Perfil do Comandante">
     <div class="k-panel">
       <div class="k-head"><div><span class="k-kicker">RESISTÊNCIA DE KÁRMENOR</span><h2 class="k-title">🪪 COMANDANTE</h2></div><button type="button" class="k-close" onclick="closeModal('profileModal')" aria-label="Fechar">✕</button></div>
@@ -6766,12 +6790,12 @@ inherits: false;
       // 1. Troops with count > 0
       Object.values(TROOP_CATALOG).forEach(t => {
         const count = raidInventory[t.id] || 0;
-        if (count <= 0) return;
+        if (count <= 0 && !(NM_RAID_INV0[t.id] > 0)) return;
         const lvl = state.troopLevels[t.id] || 1;
         const selected = deploySelection.kind === 'TROOP' && deploySelection.id === t.id;
         const card = document.createElement('div');
         card.onclick = () => { deploySelection = { kind: 'TROOP', id: t.id }; renderRaidDock(); };
-        card.className = `salvage-card ${selected ? 'selected' : ''} shrink-0 cursor-pointer w-20 h-24 rounded-xl p-1.5 flex flex-col justify-between`;
+        card.className = `salvage-card ${selected ? 'selected' : ''} ${count <= 0 ? 'is-empty' : ''} shrink-0 cursor-pointer w-20 h-24 rounded-xl p-1.5 flex flex-col justify-between`;
         card.innerHTML = `
           <div class="flex justify-between items-center">
             <span class="text-[9px] font-orbitron text-cyan-400 font-bold">MK-${ROMAN[lvl - 1]}</span>
@@ -10357,7 +10381,7 @@ inherits: false;
     // k9 • PRÉ-CARREGADOR PROGRESSIVO (estilo Clash of Clans) + OTA via GitHub
     // 5 etapas sequenciais com pausas de quadro: nada pesado é criado ao mesmo tempo.
     // =========================================================================
-    const NM_CLIENT_VERSION = '1.7.1';
+    const NM_CLIENT_VERSION = '1.8.0';
     const NM_REPO = 'SturtEw/necromaquina-nexus-2184';
     const NM_OTA_URL = `https://raw.githubusercontent.com/${NM_REPO}/main/version.json`;
     const NM_RELEASES_URL = `https://github.com/${NM_REPO}/releases/latest`;
@@ -13274,7 +13298,6 @@ inherits: false;
       for (const [k, v] of Object.entries(ENC_POD_RAID)) for (let j = 0; j < v; j++, i++) { const a = i * 2.4, rr = 0.25 + 0.12 * Math.sqrt(i); spawnTroopEntity(k, cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); }
       ENC_POD_RAID = null; encState().pod = {}; saveState();
       triggerBurst(pos.x, pos.y - 12, '#FFB800', 'CÁPSULA ORBITAL DO ENCLAVE!'); try { playSFX('EMP'); } catch (e) { }
-      deploySelection = { kind: 'TROOP', id: Object.keys(raidInventory).find(k => raidInventory[k] > 0) || 'SCOUT' };
       renderRaidDock();
     }
 
@@ -13725,6 +13748,355 @@ inherits: false;
     { const _sb = switchToBaseMode; switchToBaseMode = function () { const r = _sb.apply(this, arguments); if (ENC_FRIENDLY) encFriendlyRestore(); return r; }; }
 
     try { if (gameMode === 'BASE') nmBalVillage(); } catch (e) { console.warn('k15 bal', e); }
+
+    // =========================================================================
+    // k17 • PAISAGEM DE KÁRMENOR (3 paletas + clássica), IMPLANTAÇÃO POR ARRASTO e TRAVA DE SELEÇÃO
+    // =========================================================================
+    const NM_THEMES = {
+      classic: { name: 'Kármenor Clássico', sub: 'Deserto de lama e sucata original', img: null, sw: ['#3B2316', '#6b4428', '#2a1a10', '#FFB800'] },
+      terracotta_steel: {
+        name: 'Terracota Oxidada & Aço Azulado', sub: 'Cânion terracota contra placas de aço ardósia', img: 'nm_sprites/themes/terracotta_steel.webp',
+        sw: ['#B84A27', '#D96B27', '#334155', '#2DD4BF'],
+        desert: [[0, '#3a1408'], [0.3, '#5C2412'], [0.58, '#B84A27'], [0.82, '#D96B27'], [1, '#f4a46a']],
+        relief: [[0, '#2a0e06'], [0.4, '#5C2412'], [0.75, '#a3401f'], [1, '#e07a3a']],
+        plate: ['#566a88', '#3b4b63', '#1E293B'], brush: 'rgba(148,163,184,', lip: '#7a2e14', stripe: ['#d97706', '#1e293b'], seamGlow: 'rgba(0,240,255,.0)',
+        apron: 'rgba(92,36,18,', filter: 'saturate(1.25) hue-rotate(-10deg) contrast(1.05)',
+        decor: [['verdigris', 0.45], ['rust', 0.3], ['crystal_t', 0.1], ['scrub', 0.15]],
+        haze: [['top', 'rgba(184,74,39,.2)'], ['bot', 'rgba(60,20,10,.28)'], ['sun', 'rgba(255,150,70,.14)']]
+      },
+      twilight_quartz: {
+        name: 'Crepúsculo Arcano & Quartzo do Abismo', sub: 'Tempestade de Éter com quartzo violeta e musgo tóxico', img: 'nm_sprites/themes/twilight_quartz.webp',
+        sw: ['#1E1B4B', '#4C1D95', '#134E4A', '#A855F7'],
+        desert: [[0, '#0d0b22'], [0.35, '#1E1B4B'], [0.6, '#312E81'], [0.82, '#4a2f63'], [0.94, '#8a5a3c'], [1, '#d08a3a']],
+        relief: [[0, '#0b0a1c'], [0.45, '#2a2156'], [0.8, '#5b3a6e'], [1, '#c8873a']],
+        plate: ['#22645d', '#17514c', '#0F292A'], brush: 'rgba(94,234,212,', lip: '#3b2a55', stripe: ['#f59e0b', '#0F292A'], seamGlow: 'rgba(0,240,255,.35)',
+        apron: 'rgba(40,30,80,', filter: 'hue-rotate(205deg) saturate(.85) brightness(.82)',
+        decor: [['crystal', 0.5], ['moss', 0.35], ['crystal_m', 0.15]],
+        haze: [['top', 'rgba(76,29,149,.24)'], ['bot', 'rgba(15,10,40,.34)'], ['sun', 'rgba(245,158,11,.18)']]
+      },
+      amber_oasis: {
+        name: 'Deserto Âmbar & Oásis Magitek', sub: 'Dunas douradas, aço carvão e oásis de arbustos mutantes', img: 'nm_sprites/themes/amber_oasis.webp',
+        sw: ['#D97706', '#B45309', '#1F2937', '#22C55E'],
+        desert: [[0, '#451A03'], [0.28, '#78350F'], [0.55, '#B45309'], [0.78, '#D97706'], [0.93, '#F59E0B'], [1, '#fcd34d']],
+        relief: [[0, '#2a1002'], [0.4, '#78350F'], [0.75, '#B45309'], [1, '#F59E0B']],
+        plate: ['#334155', '#1F2937', '#111827'], brush: 'rgba(148,163,184,', lip: '#78350F', stripe: ['#F59E0B', '#111827'], seamGlow: 'rgba(245,158,11,.0)',
+        apron: 'rgba(120,53,15,', filter: 'sepia(.35) saturate(1.45) hue-rotate(-6deg) brightness(1.08)',
+        decor: [['scrub', 0.55], ['crystal_t', 0.2], ['ship', 0.08], ['rust', 0.17]],
+        haze: [['top', 'rgba(217,119,6,.16)'], ['bot', 'rgba(69,26,3,.28)'], ['sun', 'rgba(255,214,120,.16)']]
+      }
+    };
+    const NM_THEME_ORDER = ['terracotta_steel', 'twilight_quartz', 'amber_oasis', 'classic'];
+    let NM_RAID_THEME = null, NM_TEX_THEME = null;
+    function nmThemeId() { const id = (gameMode === 'RAID' && NM_RAID_THEME) || state.theme || 'classic'; return NM_THEMES[id] ? id : 'classic'; }
+    function nmTheme() { return NM_THEMES[nmThemeId()]; }
+
+    // ---- mapa de gradiente (recolore texturas pela luminância, preservando o relevo) ----
+    const nmHex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+    function nmGradMap(src, stops, keep = 0.12) {
+      const w = src.width, h = src.height, c = document.createElement('canvas'); c.width = w; c.height = h;
+      const g = c.getContext('2d'); g.drawImage(src, 0, 0, w, h);
+      let im; try { im = g.getImageData(0, 0, w, h); } catch (e) { return c; }
+      const d = im.data, n = d.length / 4, L = new Float32Array(n), hist = new Uint32Array(256);
+      for (let i = 0; i < n; i++) { const l = 0.2126 * d[i * 4] + 0.7152 * d[i * 4 + 1] + 0.0722 * d[i * 4 + 2]; L[i] = l; hist[l | 0]++; }
+      let acc = 0, lo = 0, hi = 255;
+      for (let k = 0; k < 256; k++) { acc += hist[k]; if (acc < n * 0.02) lo = k; if (acc < n * 0.985) hi = k; }
+      const S = stops.map(([t, col]) => [t, nmHex(col)]), lut = new Uint8ClampedArray(256 * 3);
+      for (let k = 0; k < 256; k++) {
+        const t = Math.max(0, Math.min(1, (k - lo) / Math.max(1, hi - lo))); let j = 0; while (j < S.length - 2 && t > S[j + 1][0]) j++;
+        const a = S[j], b = S[j + 1], u = Math.max(0, Math.min(1, (t - a[0]) / Math.max(1e-6, b[0] - a[0])));
+        for (let ch = 0; ch < 3; ch++) lut[k * 3 + ch] = a[1][ch] + (b[1][ch] - a[1][ch]) * u;
+      }
+      for (let i = 0; i < n; i++) { const k = Math.max(0, Math.min(255, L[i] | 0)), o = i * 4; for (let ch = 0; ch < 3; ch++) d[o + ch] = lut[k * 3 + ch] * (1 - keep) + d[o + ch] * keep; }
+      g.putImageData(im, 0, 0); return c;
+    }
+
+    // ---- deserto e relevo recoloridos ----
+    { const _bdt = buildDesertTile; buildDesertTile = function () {
+        _bdt.apply(this, arguments); const T = nmTheme();
+        if (T.desert && desertTile) { desertTile = nmGradMap(desertTile, T.desert, 0.1); desertPattern = null; }
+      }; }
+    function nmThemeRelief() {
+      const T = nmTheme(); if (!T.relief || !reliefTex || reliefTex.__th === nmThemeId()) return;
+      const c = nmGradMap(reliefTex, T.relief, 0.08);
+      // o relevo usa transparência: preserva o alfa original
+      const g = c.getContext('2d'); g.globalCompositeOperation = 'destination-in'; g.drawImage(reliefTex, 0, 0); g.globalCompositeOperation = 'source-over';
+      c.__th = nmThemeId(); reliefTex = c;
+    }
+
+    // ---- plataforma da base: placas de aço do tema, costuras, rebites, borda com listras de risco ----
+    { const _btt = buildTerrainTexture; buildTerrainTexture = function () {
+        const T = nmTheme(); if (!T.plate) return _btt.apply(this, arguments);
+        const c = document.createElement('canvas'); c.width = c.height = TEX_N * TEX_PX; const g = c.getContext('2d'); const R = mkRand(5150 + GRID_SIZE);
+        const P = TEX_PX, o = -TEX_O * P, Wd = c.width, G0 = o - 0.5 * P, GW = GRID_SIZE * P, [pA, pB, pC] = T.plate;
+        // avental de areia do tema em volta da plataforma
+        const ap = g.createRadialGradient(o + GW / 2, o + GW / 2, GW * 0.5, o + GW / 2, o + GW / 2, GW * 0.92); ap.addColorStop(0, T.apron + '.75)'); ap.addColorStop(1, T.apron + '0)'); g.fillStyle = ap; g.fillRect(0, 0, Wd, Wd);
+        // sombra projetada + lábio elevado
+        const lip = P * 0.42;
+        g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(G0 - lip + P * 0.25, G0 - lip + P * 0.35, GW + lip * 2, GW + lip * 2);
+        g.fillStyle = T.lip; g.fillRect(G0 - lip, G0 - lip, GW + lip * 2, GW + lip * 2);
+        // faixa de listras de risco na borda
+        g.save(); g.beginPath(); g.rect(G0 - lip, G0 - lip, GW + lip * 2, GW + lip * 2); g.rect(G0 + lip * 0.15, G0 + lip * 0.15, GW - lip * 0.3, GW - lip * 0.3); g.clip('evenodd');
+        g.fillStyle = T.stripe[1]; g.fillRect(G0 - lip, G0 - lip, GW + lip * 2, GW + lip * 2);
+        g.strokeStyle = T.stripe[0]; g.lineWidth = P * 0.22; for (let k = -GW; k < GW * 2; k += P * 0.55) { g.beginPath(); g.moveTo(G0 + k, G0 - lip); g.lineTo(G0 + k + GW + lip * 2, G0 + GW + lip); g.stroke(); }
+        g.restore();
+        // placas grandes (painéis de 4 casas) com variação de tom e escovado
+        const PS = 4 * P; g.fillStyle = pB; g.fillRect(G0, G0, GW, GW);
+        for (let y = 0; y < GW; y += PS) for (let x = 0; x < GW; x += PS) {
+          const w = Math.min(PS, GW - x), h = Math.min(PS, GW - y), sx = G0 + x, sy = G0 + y, tone = (R() - 0.5) * 0.16;
+          const gr = g.createLinearGradient(sx, sy, sx + w, sy + h); gr.addColorStop(0, pA); gr.addColorStop(1, pB); g.fillStyle = gr; g.fillRect(sx + 2, sy + 2, w - 4, h - 4);
+          g.fillStyle = tone > 0 ? `rgba(255,255,255,${tone * 0.35})` : `rgba(0,0,0,${-tone})`; g.fillRect(sx + 2, sy + 2, w - 4, h - 4);
+          for (let k = 0; k < 40; k++) { g.fillStyle = T.brush + (0.02 + R() * 0.05) + ')'; g.fillRect(sx + 4 + R() * (w - 8), sy + 4 + R() * (h - 8), 6 + R() * 40, 1); }
+          g.fillStyle = 'rgba(255,255,255,.07)'; g.fillRect(sx + 2, sy + 2, w - 4, 2); g.fillRect(sx + 2, sy + 2, 2, h - 4);
+          g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(sx + 2, sy + h - 4, w - 4, 2); g.fillRect(sx + w - 4, sy + 2, 2, h - 4);
+          for (const [rx, ry] of [[9, 9], [w - 9, 9], [9, h - 9], [w - 9, h - 9]]) { g.fillStyle = pC; g.beginPath(); g.arc(sx + rx, sy + ry, 3.2, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.25)'; g.beginPath(); g.arc(sx + rx - 0.8, sy + ry - 0.8, 1.2, 0, 7); g.fill(); }
+        }
+        g.strokeStyle = pC; g.lineWidth = 3; for (let x = PS; x < GW; x += PS) { g.beginPath(); g.moveTo(G0 + x, G0); g.lineTo(G0 + x, G0 + GW); g.stroke(); g.beginPath(); g.moveTo(G0, G0 + x); g.lineTo(G0 + GW, G0 + x); g.stroke(); }
+        if (T.seamGlow) { g.strokeStyle = T.seamGlow; g.lineWidth = 1; for (let x = PS; x < GW; x += PS * 2) { g.beginPath(); g.moveTo(G0 + x + 2, G0); g.lineTo(G0 + x + 2, G0 + GW); g.stroke(); } }
+        // grades de ventilação (as mesmas do pátio original, tingidas)
+        for (let ty = 2; ty < GRID_SIZE - 2; ty += 2) for (let tx = 2; tx < GRID_SIZE - 2; tx += 2) {
+          const d = Math.hypot(tx + 1 - GRID_SIZE / 2, ty + 1 - GRID_SIZE / 2); if (R() < 0.62 + d * 0.035) continue;
+          const x = G0 + tx * P + 3, y = G0 + ty * P + 3, w = 2 * P - 6;
+          g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(x + 2, y + 3, w, w);
+          if (typeof NMS !== 'undefined' && NMS.tex.grate) { g.globalAlpha = 0.9; g.drawImage(NMS.tex.grate, x, y, w, w); g.globalAlpha = 1; g.fillStyle = T.brush + '.12)'; g.fillRect(x, y, w, w); }
+          else { g.fillStyle = pC; g.fillRect(x, y, w, w); g.fillStyle = 'rgba(0,0,0,.6)'; for (let a = x + 5; a < x + w - 5; a += 7) for (let b = y + 5; b < y + w - 5; b += 7) g.fillRect(a, b, 3.5, 3.5); }
+        }
+        // trilhos da cruz central com marcação âmbar
+        const wv = P * 0.6, mid = o + (GRID_SIZE / 2 - 0.5) * P - wv / 2;
+        for (const vert of [false, true]) {
+          const [x, y, w, h] = vert ? [mid, G0 + 2.6 * P, wv, GW - 5.2 * P] : [G0 + 2.6 * P, mid, GW - 5.2 * P, wv];
+          g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(x + 2, y + 3, w, h); g.fillStyle = pC; g.fillRect(x, y, w, h);
+          g.fillStyle = T.stripe[0]; const L = vert ? h : w; for (let k = 0; k < L; k += 16) { if (vert) { g.fillRect(x + 2, y + k, 3, 8); g.fillRect(x + w - 5, y + k, 3, 8); } else { g.fillRect(x + k, y + 2, 8, 3); g.fillRect(x + k, y + h - 5, 8, 3); } }
+        }
+        // marcas de derrapagem / óleo
+        g.lineCap = 'round';
+        for (let k = 0; k < 7; k++) { g.strokeStyle = `rgba(0,0,0,${0.12 + R() * 0.16})`; g.lineWidth = P * (0.15 + R() * 0.25); g.beginPath(); const x0 = G0 + R() * GW, y0 = G0 + R() * GW; g.moveTo(x0, y0); g.quadraticCurveTo(G0 + R() * GW, G0 + R() * GW, G0 + R() * GW, G0 + R() * GW); g.stroke(); }
+        for (let i = 0; i < 10; i++) { const x = G0 + R() * GW, y = G0 + R() * GW, r = 10 + R() * 22, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(5,6,10,.55)'); gr.addColorStop(1, 'rgba(5,6,10,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+        // linha de implantação (2,2 casas da borda)
+        const tr0 = o + 2.2 * P, tr1 = o + (GRID_SIZE - 2.2) * P; g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 3; g.setLineDash([6, 6]); g.strokeRect(tr0, tr0, tr1 - tr0, tr1 - tr0); g.setLineDash([]);
+        terrainTex = c;
+      }; }
+
+    // ---- cenário do tema: cristais, musgo, arbustos, pedras com pátina e sucata ----
+    function nmDecorList() {
+      const id = nmThemeId(), T = NM_THEMES[id], key = id + '|' + GRID_SIZE;
+      if (!T.decor) return [];
+      if (nmDecorList.k === key) return nmDecorList.v;
+      const R = mkRand(911 + GRID_SIZE), G = GRID_SIZE, out = [], tot = T.decor.reduce((a, d) => a + d[1], 0);
+      for (let i = 0; i < 160 && out.length < 95; i++) {
+        const a = R() * Math.PI * 2, r = G * 0.75 + R() * G * 0.75, x = G / 2 + Math.cos(a) * r, y = G / 2 + Math.sin(a) * r;
+        if (x > -2.2 && y > -2.2 && x < G + 2.2 && y < G + 2.2) continue;
+        let q = R() * tot, t = T.decor[0][0]; for (const [k, w] of T.decor) { if ((q -= w) <= 0) { t = k; break; } }
+        out.push({ t, x, y, s: 0.7 + R() * 0.8, r: R(), k: x + y });
+      }
+      out.sort((a, b) => a.k - b.k); nmDecorList.k = key; nmDecorList.v = out; return out;
+    }
+    function nmDrawCrystals(p, cols, glow) {
+      const [cx, cy] = gp(p.x, p.y), n = 3 + Math.floor(p.r * 4), s = p.s;
+      gglow(cx, cy - 6 * s, 26 * s, glow, 0.35);
+      for (let i = 0; i < n; i++) {
+        const a = (i / n - 0.5) * 1.6 + (p.r - 0.5) * 0.4, h = (12 + ((i * 37 + p.r * 100) % 22)) * s, w = (3 + (i % 3)) * s;
+        const bx = cx + Math.sin(a) * 6 * s, by = cy + (i % 2) * 2, tx = bx + Math.sin(a) * h * 0.45, ty = by - h;
+        gpoly([[bx - w, by], [tx - w * 0.5, ty + w], [tx, ty], [bx, by + 1]], cols[0], null);
+        gpoly([[bx, by + 1], [tx, ty], [tx + w * 0.5, ty + w], [bx + w, by]], cols[1], null);
+        gline([tx, ty], [bx - w * 0.2, by - h * 0.2], 'rgba(255,255,255,.55)', 0.8);
+      }
+    }
+    function nmDrawBush(p, cols) {
+      const [cx, cy] = gp(p.x, p.y), s = p.s, n = 5 + Math.floor(p.r * 5);
+      ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(cx + 3, cy + 2, 16 * s, 6 * s, 0, 0, 7); ctx.fill();
+      for (let i = 0; i < n; i++) { const a = i / n * 6.28 + p.r, rx = Math.cos(a) * 9 * s, ry = Math.sin(a) * 4 * s;
+        ctx.fillStyle = i % 2 ? cols[0] : cols[1]; ctx.beginPath(); ctx.moveTo(cx + rx * 0.3, cy + ry * 0.3); ctx.lineTo(cx + rx - 2 * s, cy + ry - 14 * s * (0.6 + (i % 3) * 0.2)); ctx.lineTo(cx + rx + 3 * s, cy + ry); ctx.closePath(); ctx.fill(); }
+      ctx.fillStyle = cols[2]; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(cx + (i - 1.5) * 4 * s, cy - 6 * s - (i % 2) * 3 * s, 1.6 * s, 0, 7); ctx.fill(); }
+    }
+    function nmDrawMoss(p, cols) {
+      const [cx, cy] = gp(p.x, p.y), s = p.s;
+      for (let i = 0; i < 6; i++) { const ox = (Math.sin(p.r * 9 + i * 2) * 12) * s, oy = (Math.cos(p.r * 7 + i * 3) * 5) * s; ctx.fillStyle = i % 2 ? cols[0] : cols[1]; ctx.beginPath(); ctx.ellipse(cx + ox, cy + oy, 8 * s, 3.5 * s, 0, 0, 7); ctx.fill(); }
+      gglow(cx, cy, 18 * s, cols[0], 0.18);
+    }
+    function nmDrawRock(p, base, patch) {
+      const [cx, cy] = gp(p.x, p.y), s = p.s * 1.2;
+      ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(cx + 4, cy + 2, 15 * s, 6 * s, 0, 0, 7); ctx.fill();
+      gpoly([[cx - 13 * s, cy], [cx - 9 * s, cy - 11 * s], [cx + 2 * s, cy - 15 * s], [cx + 12 * s, cy - 8 * s], [cx + 13 * s, cy], [cx, cy + 4 * s]], base[0], 'rgba(0,0,0,.45)', 1);
+      gpoly([[cx + 2 * s, cy - 15 * s], [cx + 12 * s, cy - 8 * s], [cx + 13 * s, cy], [cx, cy + 4 * s], [cx + 1 * s, cy - 5 * s]], base[1], null);
+      ctx.fillStyle = patch; ctx.globalAlpha = 0.85; ctx.beginPath(); ctx.ellipse(cx - 4 * s, cy - 9 * s, 5 * s, 2.6 * s, -0.3, 0, 7); ctx.fill(); ctx.beginPath(); ctx.ellipse(cx + 6 * s, cy - 4 * s, 3 * s, 1.6 * s, 0.4, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+    }
+    function nmDrawScrap(p, col) {
+      const [cx, cy] = gp(p.x, p.y), s = p.s;
+      gpoly([[cx - 10 * s, cy], [cx - 2 * s, cy - 5 * s], [cx + 11 * s, cy - 1 * s], [cx + 3 * s, cy + 4 * s]], col, 'rgba(0,0,0,.5)', 1);
+      gline([cx - 6 * s, cy - 1], [cx + 6 * s, cy - 2 * s], 'rgba(255,255,255,.25)', 1);
+    }
+    function nmDrawShip(p) {
+      const [cx, cy] = gp(p.x, p.y), s = p.s * 1.6;
+      ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(cx + 6, cy + 4, 30 * s, 10 * s, 0, 0, 7); ctx.fill();
+      gpoly([[cx - 28 * s, cy], [cx - 18 * s, cy - 14 * s], [cx + 18 * s, cy - 12 * s], [cx + 30 * s, cy - 2 * s], [cx + 10 * s, cy + 6 * s]], '#EA580C', 'rgba(0,0,0,.55)', 1.2);
+      gpoly([[cx - 18 * s, cy - 14 * s], [cx + 18 * s, cy - 12 * s], [cx + 8 * s, cy - 18 * s], [cx - 12 * s, cy - 19 * s]], '#fde7c6', 'rgba(0,0,0,.4)', 1);
+      for (let i = 0; i < 4; i++) gdot(cx - 6 * s + i * 6 * s, cy - 8 * s, 1.6 * s, '#1f2937');
+    }
+    function nmDrawDecor(p) {
+      switch (p.t) {
+        case 'crystal': return nmDrawCrystals(p, ['#A855F7', '#E879F9'], '#A855F7');
+        case 'crystal_m': nmDrawMoss(p, ['#10B981', '#047857']); return nmDrawCrystals(Object.assign({}, p, { s: p.s * 0.7 }), ['#9333ea', '#E879F9'], '#c084fc');
+        case 'crystal_t': return nmDrawCrystals(Object.assign({}, p, { s: p.s * 0.75 }), ['#0d9488', '#2DD4BF'], '#2DD4BF');
+        case 'moss': return nmDrawMoss(p, ['#10B981', '#065f46']);
+        case 'scrub': return nmDrawBush(p, ['#22C55E', '#15803D', '#bbf7d0']);
+        case 'verdigris': return nmDrawRock(p, ['#8a3a1e', '#5C2412'], '#2DD4BF');
+        case 'rust': return nmDrawScrap(p, '#991B1B');
+        case 'ship': return nmDrawShip(p);
+      }
+    }
+    // os props distantes assados no cache recebem a correção de cor do tema; o cenário do tema é assado junto
+    { const _dsp = drawSceneProp; drawSceneProp = function (pr) {
+        const T = nmTheme();
+        if (T.filter && NMB.c && ctx && ctx.canvas === NMB.c && 'filter' in ctx) { ctx.save(); ctx.filter = T.filter; try { return _dsp.apply(this, arguments); } finally { ctx.restore(); } }
+        return _dsp.apply(this, arguments);
+      }; }
+    { const _dtl = drawTerrainLayer; drawTerrainLayer = function () {
+        const id = nmThemeId();
+        if (NM_TEX_THEME !== id) { NM_TEX_THEME = id; terrainTex = null; desertTile = null; desertPattern = null; groundKey = ''; hazeKey = ''; try { nmInvalidateBake(); } catch (e) { } }
+        nmThemeRelief();
+        const before = NMB.bakes, wasBaked = NMB.propsBaked;
+        const r = _dtl.apply(this, arguments);
+        // depois de assar o cenário: pinta a decoração do tema no mesmo cache
+        if (NMB.propsBaked && (NMB.bakes !== before || !wasBaked) && nmTheme().decor) {
+          const g = NMB.c.getContext('2d'), real = ctx, d = RENDER_DPR;
+          try { ctx = g; g.setTransform(d * camZoom, 0, 0, d * camZoom, d * NMB.bx + NMB.pad, d * NMB.by + NMB.pad); nmDecorList().forEach(nmDrawDecor); }
+          catch (e) { } finally { ctx = real; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; }
+          // repinta o quadro atual com o cache atualizado
+          ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(NMB.c, Math.round(d * (camX - NMB.bx)) - NMB.pad, Math.round(d * (camY - NMB.by)) - NMB.pad); ctx.restore();
+        }
+        return r;
+      }; }
+    // luz e névoa do tema (camada de tela cacheada)
+    let nmThHaze = null, nmThHazeKey = '';
+    { const _da = drawAtmosphere; drawAtmosphere = function () {
+        const r = _da.apply(this, arguments), T = nmTheme(); if (!T.haze) return r;
+        const key = nmThemeId() + width + 'x' + height + '@' + RENDER_DPR;
+        if (key !== nmThHazeKey) {
+          nmThHazeKey = key; nmThHaze = document.createElement('canvas'); nmThHaze.width = Math.max(1, Math.round(width * RENDER_DPR * 0.5)); nmThHaze.height = Math.max(1, Math.round(height * RENDER_DPR * 0.5));
+          const g = nmThHaze.getContext('2d'), W = nmThHaze.width, H = nmThHaze.height;
+          for (const [k, col] of T.haze) {
+            let gr;
+            if (k === 'top') { gr = g.createLinearGradient(0, 0, 0, H * 0.5); gr.addColorStop(0, col); gr.addColorStop(1, col.replace(/[\d.]+\)$/, '0)')); }
+            else if (k === 'bot') { gr = g.createLinearGradient(0, H * 0.55, 0, H); gr.addColorStop(0, col.replace(/[\d.]+\)$/, '0)')); gr.addColorStop(1, col); }
+            else { gr = g.createRadialGradient(W * 0.88, H * 0.05, 0, W * 0.88, H * 0.05, Math.max(W, H) * 0.6); gr.addColorStop(0, col); gr.addColorStop(1, col.replace(/[\d.]+\)$/, '0)')); }
+            g.fillStyle = gr; g.fillRect(0, 0, W, H);
+          }
+        }
+        ctx.drawImage(nmThHaze, 0, 0, width, height);
+        return r;
+      }; }
+
+    // ---- seletor (Núcleo → 🎨 Paisagem), salvo por base e por layout ----
+    function nmApplyTheme(id, silent) {
+      if (!NM_THEMES[id]) return;
+      state.theme = id;
+      try { lhEnsure(); if (state.layoutActive != null && state.layoutMeta[state.layoutActive]) state.layoutMeta[state.layoutActive].theme = id; } catch (e) { }
+      saveState(); NM_TEX_THEME = null; nmDecorList.k = '';
+      try { pvpStore.pubAt = 0; pvpPublish(false).catch(() => { }); } catch (e) { }
+      if (!silent) { showToast(`🎨 Paisagem: ${NM_THEMES[id].name}`, NM_THEMES[id].sw[3]); try { nmSfx('click'); } catch (e) { } }
+      nmRenderThemeModal();
+    }
+    function nmOpenThemeModal() { document.getElementById('nmThemeModal').classList.remove('hidden'); nmRenderThemeModal(); }
+    function nmRenderThemeModal() {
+      const m = document.getElementById('nmThemeModal'); if (!m || m.classList.contains('hidden')) return;
+      const cur = state.theme || 'classic';
+      document.getElementById('nmThemeBody').innerHTML = `<div class="th-grid">${NM_THEME_ORDER.map((id, i) => { const T = NM_THEMES[id];
+        return `<button type="button" class="th-card ${cur === id ? 'is-on' : ''}" onclick="nmApplyTheme('${id}')">
+          ${T.img ? `<img src="${T.img}" alt="" loading="lazy">` : `<div class="th-classic">🏜️</div>`}
+          <div class="th-info"><span class="th-n">${id === 'classic' ? 'ORIGINAL' : 'OPÇÃO ' + (i + 1)}</span><b>${T.name}</b><small>${T.sub}</small>
+          <span class="th-sw">${T.sw.map(c => `<i style="background:${c}"></i>`).join('')}</span></div>${cur === id ? '<em class="th-ok">✓ Ativa</em>' : ''}</button>`; }).join('')}</div>
+        <p class="th-note">A paisagem vale para a sua colônia e fica salva no layout ativo. Quem invadir sua base na Arena também a verá.</p>`;
+    }
+    // botão na barra de ação do Núcleo
+    function nmThemeSelBar() {
+      const row = document.getElementById('selRow'), b = inspectedBuildingId && state.buildings.find(x => x.id === inspectedBuildingId);
+      if (!row || !b || b.category !== 'CORE' || gameMode !== 'BASE') return;
+      if (row.querySelector('.act-sq[data-k="theme"]')) return;
+      const q = document.createElement('button'); q.type = 'button'; q.className = 'act-sq act-special act-theme'; q.dataset.k = 'theme'; q.setAttribute('aria-label', 'Paisagem');
+      q.innerHTML = '<span class="as-ico">🎨</span><span class="as-lbl">Paisagem</span>';
+      q.addEventListener('click', e => { e.stopPropagation(); nmOpenThemeModal(); });
+      row.appendChild(q);
+    }
+    setInterval(nmThemeSelBar, 250);
+    { const _lu = lhUse; lhUse = function (i) { const r = _lu.apply(this, arguments); try { const th = state.layoutMeta[i] && state.layoutMeta[i].theme; if (th && th !== state.theme && state.layoutActive === i) nmApplyTheme(th, true); } catch (e) { } return r; }; }
+    // a paisagem viaja com a base publicada (o atacante vê o tema do defensor)
+    { const _ps = pvpSnapshot; pvpSnapshot = function () { const s = _ps.apply(this, arguments); if (s && state.theme && state.theme !== 'classic') s.th = state.theme; return s; }; }
+    { const _pz = pvpSanitize; pvpSanitize = function (o) { const r = _pz.apply(this, arguments); if (o && NM_THEMES[o.th]) r.th = o.th; return r; }; }
+    { const _st = startTacticalRaid; startTacticalRaid = function () {
+        const opp = typeof PVP !== 'undefined' ? PVP.pending : null;
+        NM_RAID_THEME = opp && NM_THEMES[opp.th] ? opp.th : (typeof CAMP !== 'undefined' && (CAMP.pending || CAMP.active)) ? 'classic' : null;
+        return _st.apply(this, arguments);
+      }; }
+    { const _sb = switchToBaseMode; switchToBaseMode = function () { NM_RAID_THEME = null; return _sb.apply(this, arguments); }; }
+
+    // =========================================================================
+    // IMPLANTAÇÃO POR ARRASTO (toque e mouse) + TRAVA DE SELEÇÃO
+    // =========================================================================
+    let NM_RAID_INV0 = {};
+    { const _st = startTacticalRaid; startTacticalRaid = function () { const r = _st.apply(this, arguments); if (gameMode === 'RAID') { NM_RAID_INV0 = Object.assign({}, raidInventory); renderRaidDock(); } return r; }; }
+    const DD = { pid: null, last: null, lastT: 0, x: 0, y: 0, timer: 0, suppress: false, badT: 0, spawned: 0 };
+    function ddCanDeploy() {
+      return gameMode === 'RAID' && !raidEnded && !(typeof SPEC !== 'undefined' && SPEC.active) && deploySelection.kind === 'TROOP';
+    }
+    function ddCell(cx, cy) {
+      const g = screenToGrid(cx, cy), x = Math.max(0.3, Math.min(GRID_SIZE - 0.3, g.x)), y = Math.max(0.3, Math.min(GRID_SIZE - 0.3, g.y));
+      return { x, y, ok: x <= 2.2 || y <= 2.2 || x >= GRID_SIZE - 2.2 || y >= GRID_SIZE - 2.2 };
+    }
+    function ddEmpty() { const p = gridToScreen(DD.last ? DD.last.x : 1, DD.last ? DD.last.y : 1); nmFT({ x: p.x, y: p.y - 14, text: 'SEM TROPAS — escolha outra carta', color: '#fbbf24', alpha: 1, vy: -0.8 }); }
+    function ddSpawn(c) {
+      const tid = deploySelection.id;
+      if ((raidInventory[tid] || 0) <= 0) return false;
+      raidInventory[tid]--; spawnTroopEntity(tid, c.x, c.y); DD.spawned++;
+      DD.last = { x: c.x, y: c.y }; DD.lastT = performance.now();
+      try { if (DD.spawned % 3 === 1) playSFX('TRAIN'); } catch (e) { }
+      renderRaidDock(); return true;
+    }
+    function ddBad(c) {
+      const now = performance.now(); if (now - DD.badT < 320) return; DD.badT = now;
+      const p = gridToScreen(c.x, c.y); nmFT({ x: p.x, y: p.y - 8, text: '✕', color: '#f43f5e', alpha: 0.9, vy: -0.6 });
+    }
+    function ddEnd(e) {
+      if (DD.pid === null || (e && e.pointerId !== DD.pid)) return;
+      DD.pid = null; clearInterval(DD.timer); DD.timer = 0;
+      if (DD.spawned) { DD.suppress = true; setTimeout(() => { DD.suppress = false; }, 80); }
+      document.body.classList.remove('nm-dragdeploy');
+    }
+    window.addEventListener('pointerdown', e => {
+      if (e.target !== canvas || (e.pointerType === 'mouse' && e.button !== 0) || !e.isPrimary || !ddCanDeploy()) return;
+      const c = ddCell(e.clientX, e.clientY);
+      if (!c.ok) return;                                                  // fora da borda: arrastar move a câmera normalmente
+      e.stopImmediatePropagation(); e.preventDefault();
+      try { canvas.setPointerCapture(e.pointerId); } catch (er) { }
+      DD.pid = e.pointerId; DD.spawned = 0; DD.x = e.clientX; DD.y = e.clientY; DD.last = { x: c.x, y: c.y };
+      document.body.classList.add('nm-dragdeploy');
+      if (!ddSpawn(c)) { ddEmpty(); DD.suppress = true; setTimeout(() => { DD.suppress = false; }, 80); }
+      clearInterval(DD.timer);
+      DD.timer = setInterval(() => {                                      // segurar parado também implanta (a cada ~0,24 s)
+        if (DD.pid === null || !ddCanDeploy()) return;
+        if (performance.now() - DD.lastT < 240) return;
+        const c2 = ddCell(DD.x, DD.y); if (!c2.ok) { ddBad(c2); return; }
+        const j = () => (Math.random() - 0.5) * 0.35;
+        if (!ddSpawn({ x: c2.x + j(), y: c2.y + j() })) { clearInterval(DD.timer); DD.timer = 0; }
+      }, 60);
+    }, true);
+    window.addEventListener('pointermove', e => {
+      if (DD.pid === null || e.pointerId !== DD.pid) return;
+      e.stopImmediatePropagation();
+      DD.x = e.clientX; DD.y = e.clientY;
+      const c = ddCell(e.clientX, e.clientY);
+      if (!c.ok) { ddBad(c); return; }
+      if (!DD.last || Math.hypot(c.x - DD.last.x, c.y - DD.last.y) >= 0.9) ddSpawn(c);
+    }, true);
+    window.addEventListener('pointerup', ddEnd, true);
+    window.addEventListener('pointercancel', ddEnd, true);
+    window.addEventListener('click', e => {
+      if (e.target !== canvas) return;
+      if (DD.suppress) { e.stopImmediatePropagation(); e.preventDefault(); DD.suppress = false; return; }
+      // carta de tropa vazia: bloqueia e pede outra (não troca sozinha)
+      if (gameMode === 'RAID' && deploySelection.kind === 'TROOP' && (raidInventory[deploySelection.id] || 0) <= 0) {
+        const c = ddCell(e.clientX, e.clientY); if (c.ok) { e.stopImmediatePropagation(); e.preventDefault(); DD.last = c; ddEmpty(); }
+      }
+    }, true);
 
     function loop(now) {
       requestAnimationFrame(loop);

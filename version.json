@@ -1,14 +1,13 @@
 {
-  "version": "1.7.1",
+  "version": "1.8.0",
   "minClientVersion": "1.0.0",
   "patchNotesPT": [
+    "🎨 Paisagem de Kármenor: toque no Núcleo › 🎨 Paisagem e escolha Terracota Oxidada, Crepúsculo Arcano ou Deserto Âmbar (salva na base e no layout).",
+    "👆 Implantação por arrasto: segure e arraste na borda vermelha para soltar tropas em sequência (ou segure parado).",
+    "🔒 A carta de tropa esgotada continua selecionada (0, em cinza): escolha outra carta para continuar.",
     "🎨 Nova tela de carregamento com a arte oficial de Kármenor e placa de título emoldurada (ferro enferrujado, rebites e Éter).",
     "📡 Torre de Transmissão do Enclave: reconstrua no Núcleo Nv.4 e funde ou entre em Enclaves (clãs) com emblema, TAG e troféus mínimos.",
-    "💬 Chat do Enclave na borda esquerda: mensagens, atalhos táticos, pedidos e doações de tropas (Cápsula Orbital na invasão) e desafios amistosos de layout.",
-    "⚖️ Balanceamento PvP completo: HP, Dano por Ataque, Tempo entre Ataques e DPS Efetivo em todas as cartas; curva única de +12% por nível.",
-    "🛠️ Exército: 3 predefinições completas (tropas + UAPs + heróis) e Formações Indicadas que se adaptam ao seu Núcleo.",
-    "💠 Avatar do Comandante evolui com o Núcleo Clandestino (Nv.1–10).",
-    "🖼️ Moldura colada nas 4 bordas, topo recolhível no Editor de Layouts e Relatório de Invasão com botão Sair sempre visível (também no Voltar do Android)."
+    "💬 Chat do Enclave na borda esquerda: mensagens, atalhos táticos, pedidos e doações de tropas (Cápsula Orbital na invasão) e desafios amistosos de layout."
   ],
   "balanceOverridesUrl": "https://raw.githubusercontent.com/SturtEw/necromaquina-nexus-2184/main/patches/balance_v1.json",
   "maintenanceMode": false,
