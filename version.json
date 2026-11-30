@@ -1,12 +1,10 @@
 {
-  "version": "1.12.1",
+  "version": "1.12.2",
   "minClientVersion": "1.0.0",
   "patchNotesPT": [
-    "🐞 Corrigido: com o preset Qualidade Máxima salvo, o jogo travava na abertura do celular (era preciso usar o Modo seguro).",
-    "🌍 Biomas: a paisagem agora vira uma única imagem do tamanho da tela, refeita só ao arrastar além da margem ou ao terminar o zoom. Acabam as quedas para 7 FPS depois de trocar de bioma.",
-    "🧱 Barreiras de Luz-Líquida: painel, trilhos e linha de varredura num quadro só (12 fases pré-desenhadas).",
-    "✨ Fumaça, rebites, fauna e LEDs: círculos repetidos viram imagens prontas por cor e tamanho.",
-    "📉 −40% de operações vetoriais por quadro e −31% de tempo de desenho na base, sem remover nenhum efeito."
+    "↩ Revertido: o cache de círculos em imagens da 1.12.1. Na GPU do celular, cada imagem nova virava um envio de textura e o FPS caía.",
+    "✅ Mantidos: a correção da abertura com Qualidade Máxima, o bioma composto numa única imagem e as barreiras pré-desenhadas.",
+    "📈 Diagnóstico: o relatório agora mostra quantas vezes o bioma foi recomposto."
   ],
   "balanceOverridesUrl": "https://raw.githubusercontent.com/SturtEw/necromaquina-nexus-2184/main/patches/balance_v1.json",
   "maintenanceMode": false,

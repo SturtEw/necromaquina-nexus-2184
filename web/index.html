@@ -10476,7 +10476,7 @@ inherits: false;
     // k9 • PRÉ-CARREGADOR PROGRESSIVO (estilo Clash of Clans) + OTA via GitHub
     // 5 etapas sequenciais com pausas de quadro: nada pesado é criado ao mesmo tempo.
     // =========================================================================
-    const NM_CLIENT_VERSION = '1.12.1';
+    const NM_CLIENT_VERSION = '1.12.2';
     const NM_REPO = 'SturtEw/necromaquina-nexus-2184';
     const NM_OTA_URL = `https://raw.githubusercontent.com/${NM_REPO}/main/version.json`;
     const NM_RELEASES_URL = `https://github.com/${NM_REPO}/releases/latest`;
@@ -15285,7 +15285,6 @@ inherits: false;
     // Na GPU do celular, cada traço/círculo vetorial do canvas custa caro (tesselação + AA);
     // imagens prontas custam pouco. Aqui o que se repete centenas de vezes por quadro vira imagem:
     // • barreiras de Luz-Líquida: painel + trilhos + linha de varredura num quadro só (12 fases)
-    // • pontos/círculos (fumaça, rebites, fauna, LEDs): sprite por cor e tamanho
     // =========================================================================
     // ---------- barreira: 1 drawImage por segmento (antes: painel + 1 varredura + 2–3 trilhos) ----------
     function nmHlbPanel2(dx, dy, hh, col, ph, ti, sv) {
@@ -15319,26 +15318,8 @@ inherits: false;
         ctx.restore();
       }; }
 
-    // ---------- círculos: sprite por cor e raio (na tela principal) ----------
-    const NMDOT = { m: new Map(), seen: new Map(), n: 0, hits: 0, fr: -1, mk: 0 };
-    { const _gdot = gdot; gdot = function (x, y, r, col) {
-        if (ctx.canvas !== canvas || NMVC.bake || r > 28 || typeof col !== 'string') return _gdot(x, y, r, col);
-        const T = ctx.getTransform(), Z = Math.hypot(T.a, T.b), rp = Math.max(0.5, r) * Z;                       // raio em pixels reais
-        const q = rp < 4 ? Math.round(rp * 4) / 4 : rp < 12 ? Math.round(rp * 2) / 2 : Math.round(rp);
-        const key = col + '|' + q;
-        let s = NMDOT.m.get(key);
-        if (!s) {
-          const seen = (NMDOT.seen.get(key) || 0) + 1;
-          if (seen < 3 || NMDOT.fr === NMZ.frames && NMDOT.mk >= 16) { if (NMDOT.seen.size > 3000) NMDOT.seen.clear(); NMDOT.seen.set(key, seen); return _gdot(x, y, r, col); }
-          if (NMDOT.fr !== NMZ.frames) { NMDOT.fr = NMZ.frames; NMDOT.mk = 0; } NMDOT.mk++;
-          if (NMDOT.n > 600) { NMDOT.m.clear(); NMDOT.n = 0; }
-          const d = Math.ceil(q * 2) + 4, c = document.createElement('canvas'); c.width = c.height = d;
-          const g = c.getContext('2d'); g.fillStyle = col; g.beginPath(); g.arc(d / 2, d / 2, q, 0, Math.PI * 2); g.fill();
-          s = { c, d }; NMDOT.m.set(key, s); NMDOT.n++;
-        }
-        const w = s.d / Z; ctx.drawImage(s.c, x - w / 2, y - w / 2, w, w); NMDOT.hits++;
-      }; }
-    window.NMDOT = NMDOT;
+    // (k24.1: o cache de círculos em sprites foi removido — na GPU do celular cada sprite novo era um upload de textura;
+    //  círculos simples já são baratos na GPU, então voltam a ser vetoriais)
 
     // ---------- bioma: composto numa única imagem do tamanho da tela (antes: 10–20 texturas 1024² por quadro) ----------
     // No Android, quando o cache de texturas da GPU enche (ex.: depois de trocar de bioma), cada bloco era reenviado
@@ -15401,6 +15382,13 @@ inherits: false;
     };
     function NMBC_PADW() { return 175 / Math.max(0.05, camZoom); }
     window.NMBC = NMBC;
+
+    // diagnóstico: contadores das otimizações k24 no relatório
+    { const _pr24 = window.nmPerfReport; window.nmPerfReport = function () {
+        const r = _pr24.apply(this, arguments);
+        r.bioma_cache = NMBC.c ? NMBC.rebakes + ' recomposições' : (NMBIO && NMBIO.active ? 'aguardando' : 'desligado');
+        return r;
+      }; }
 
     function loop(now) {
       requestAnimationFrame(loop);

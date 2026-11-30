@@ -1,3 +1,16 @@
+## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.12.2
+
+### ↩ Correção de regressão da 1.12.1
+- **Revertido:** a conversão de círculos (fumaça, rebites, fauna, LEDs) em imagens prontas.
+  - A fumaça cresce continuamente, então gerava imagens novas a cada quadro.
+  - Na GPU do celular, cada imagem nova é um envio de textura. Resultado: 138 ms por quadro (antes eram 23 ms).
+  - Os círculos voltam a ser vetoriais, que a GPU desenha de forma nativa e barata.
+- **Mantidos:**
+  - a correção da abertura com Qualidade Máxima;
+  - o bioma composto numa única imagem do tamanho da tela;
+  - as barreiras de Luz-Líquida pré-desenhadas.
+- O relatório de diagnóstico ganhou o campo `bioma_cache`, com o número de recomposições do bioma.
+
 ## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.12.1
 
 ### 🐞 Correção: travamento na abertura com Qualidade Máxima
