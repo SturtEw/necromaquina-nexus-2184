@@ -10477,7 +10477,7 @@ inherits: false;
     // k9 • PRÉ-CARREGADOR PROGRESSIVO (estilo Clash of Clans) + OTA via GitHub
     // 5 etapas sequenciais com pausas de quadro: nada pesado é criado ao mesmo tempo.
     // =========================================================================
-    const NM_CLIENT_VERSION = '1.15.0';
+    const NM_CLIENT_VERSION = '1.15.1';
     const NM_REPO = 'SturtEw/necromaquina-nexus-2184';
     const NM_OTA_URL = `https://raw.githubusercontent.com/${NM_REPO}/main/version.json`;
     const NM_RELEASES_URL = `https://github.com/${NM_REPO}/releases/latest`;
@@ -14339,7 +14339,7 @@ inherits: false;
     { const _dsb = drawSalvageBuilding; drawSalvageBuilding = function (b) {
         if (b && b.hp > 0 && !b.cleared) {
           const cx = NMZ.ox + (b.gx - b.gy) * (TILE_W / 2), cy = NMZ.oy + (b.gx + b.gy) * (TILE_H / 2);
-          if (b.category === 'WALL') _rawGshadow(cx, cy + 1, TILE_W * 0.42, TILE_H * 0.42, 0.3);
+          if (b.category === 'WALL') { if (!window.NMGL_W) _rawGshadow(cx, cy + 1, TILE_W * 0.42, TILE_H * 0.42, 0.3); }
           else if (b.level > 0 && b.category !== 'DEBRIS' && b.category !== 'ENCLAVE') {
             const a = NMZ.state === 'out' ? 0.62 : NMZ.state === 'in' ? 0.16 : 0.26;
             const hw = (b.size || 1) * 0.5 * TILE_W * 0.98, hh = (b.size || 1) * 0.5 * TILE_H * 0.98;
@@ -16015,6 +16015,114 @@ inherits: false;
         return _r27.apply(this, arguments);
       }; }
     window.NM_ENC = { ENC_CORE, ENC_COST, ENC_USLOT, ENC_NAMES };
+
+    // =========================================================================
+    // k28 • 1.15.1 — CHÃO ESTÁTICO EM CACHE (bases grandes, muitas muralhas)
+    // Medido com ~250 prédios: por quadro saíam ~155 traços dos condutos de energia (5 por prédio,
+    // somados por cima do chão), um Path2D com ~300 sombras projetadas e ~210 sombras de contato das
+    // muralhas. Tudo isso é estático: vira 2 imagens do tamanho da base, refeitas só quando um prédio
+    // muda. Por quadro ficam 2 desenhos + 2 traços tracejados (pulso de energia unificado por cor).
+    // =========================================================================
+    var NMGL = { sig: '', fr: -99, cond: null, shad: null, x0: 0, y0: 0, s: 1, w: 0, h: 0, off: false, builds: 0, ms: 0, dash: null };
+    window.NMGL_W = false;                                   // sombras de contato das muralhas já estão na imagem
+    function nmGlSig() {
+      const o = gp(0, 0);
+      let s = GRID_SIZE + '|' + gameMode + '|' + (GFX.shadows > 0 ? 1 : 0) + (GFX.flat ? 1 : 0) + '|' + o[0].toFixed(1) + ',' + o[1].toFixed(1) + '|';
+      for (const b of state.buildings) if (b.hp > 0 && !b.cleared) s += b.category.length + b.category.charCodeAt(0) + ':' + b.gx.toFixed(2) + ',' + b.gy.toFixed(2) + ',' + b.size + ',' + (b.level > 0 ? 1 : 0) + ',' + (b.height | 0) + ';';
+      return s;
+    }
+    function nmGlBuild() {
+      const t0 = performance.now(), G = GRID_SIZE, m = 4, pts = [gp(-m, -m), gp(G + m, -m), gp(-m, G + m), gp(G + m, G + m)];
+      const x0 = Math.min(...pts.map(p => p[0])), x1 = Math.max(...pts.map(p => p[0])), y0 = Math.min(...pts.map(p => p[1])) - 60, y1 = Math.max(...pts.map(p => p[1]));
+      let s = 1; while ((x1 - x0) * s > 2048 || (y1 - y0) * s > 2048) s *= 0.9;
+      const W = Math.ceil((x1 - x0) * s), H = Math.ceil((y1 - y0) * s);
+      const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
+      const core = state.buildings.find(b => b.category === 'CORE' && b.hp > 0);
+      const old = ctx;
+      try {
+        // --- condutos de energia (parte fixa) + caminhos do pulso por cor ---
+        let cc = null; const dash = { '255,184,0': new Path2D(), '0,229,255': new Path2D() };
+        if (core && !GFX.flat) {
+          cc = mk(); const g = cc.getContext('2d'); ctx = g; g.setTransform(s, 0, 0, s, -x0 * s, -y0 * s); g.lineJoin = 'round';
+          const routes = [], vert = { '255,184,0': [], '0,229,255': [] };
+          for (const b of state.buildings) {
+            if (b === core || b.hp <= 0 || b.cleared || b.category === 'WALL' || b.category === 'DEBRIS' || b.level === 0) continue;
+            const col = b.category.includes('CRYPTO') ? '255,184,0' : '0,229,255';
+            routes.push({ pts: [gp(b.gx, b.gy), gp(core.gx, b.gy), gp(core.gx, core.gy)], col });
+            const d = dash[col], a = gp(b.gx, b.gy), c = gp(core.gx, b.gy); d.moveTo(a[0], a[1]); d.lineTo(c[0], c[1]);
+            vert[col].push(b.gy);
+          }
+          // trecho comum ao longo do Núcleo: um único segmento por cor, sem repetir
+          for (const col in vert) {
+            const ys = vert[col]; if (!ys.length) continue;
+            const a = gp(core.gx, Math.min(core.gy, ...ys)), c = gp(core.gx, Math.max(core.gy, ...ys));
+            dash[col].moveTo(a[0], a[1]); dash[col].lineTo(c[0], c[1]);
+          }
+          const path = pts => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); };
+          for (const r of routes) { path(r.pts); g.strokeStyle = 'rgba(3,5,8,.9)'; g.lineWidth = 6; g.stroke(); g.strokeStyle = 'rgba(120,140,160,.22)'; g.lineWidth = 7.5; g.globalAlpha = 0.4; g.stroke(); g.globalAlpha = 1; }
+          g.globalCompositeOperation = 'lighter';
+          for (const r of routes) { path(r.pts); g.strokeStyle = `rgba(${r.col},.22)`; g.lineWidth = 4; g.stroke(); g.strokeStyle = `rgba(${r.col},.75)`; g.lineWidth = 1.2; g.stroke(); }
+        }
+        // --- sombras projetadas dos prédios + contato das muralhas ---
+        let sc = null;
+        if (GFX.shadows > 0) {
+          sc = mk(); const g = sc.getContext('2d'); ctx = g; g.setTransform(s, 0, 0, s, -x0 * s, -y0 * s);
+          const path = new Path2D();
+          for (const b of state.buildings) {
+            if (b.hp <= 0 || b.cleared) continue;
+            const half = b.category === 'WALL' ? 0.13 : b.category === 'DEBRIS' ? b.size * 0.32 : b.size * 0.42;
+            const h = b.category === 'WALL' ? b.height + 12 : b.category === 'DEBRIS' ? 14 : (b.height + 5) * (b.level === 0 ? 0.4 : 1);
+            addShadowHull(path, b.gx, b.gy, half, h);
+          }
+          g.fillStyle = 'rgba(10,5,2,.55)'; g.fill(path);
+          for (const b of state.buildings) if (b.category === 'WALL' && b.hp > 0 && !b.cleared) {
+            const cx = NMZ.ox + (b.gx - b.gy) * (TILE_W / 2), cy = NMZ.oy + (b.gx + b.gy) * (TILE_H / 2);
+            _rawGshadow(cx, cy + 1, TILE_W * 0.42, TILE_H * 0.42, 0.3);
+          }
+        }
+        Object.assign(NMGL, { x0, y0, s, w: W, h: H, cond: cc, shad: sc, dash }); NMGL.builds++;
+        if (window.createImageBitmap) for (const [k, c] of [['cond', cc], ['shad', sc]]) if (c) createImageBitmap(c).then(bm => { if (NMGL[k] === c) { NMGL[k] = bm; c.width = c.height = 0; } else { try { bm.close(); } catch (e) { } } }, () => { });
+      } finally { ctx = old; NMGL.ms = +(performance.now() - t0).toFixed(1); }
+    }
+    function nmGlReady() {
+      if (NMGL.off || !state || !state.buildings) return false;
+      if (NMZ.frames - NMGL.fr >= 20 || !NMGL.sig) {
+        NMGL.fr = NMZ.frames; const sig = nmGlSig();
+        if (sig !== NMGL.sig) { NMGL.sig = sig; try { nmGlBuild(); } catch (e) { NMGL.cond = NMGL.shad = null; NMGL.off = true; } }
+      }
+      return true;
+    }
+    function nmGlBlit(img) { ctx.drawImage(img, NMGL.x0, NMGL.y0, NMGL.w / NMGL.s, NMGL.h / NMGL.s); }
+
+    { const _ec28 = drawEnergyConduits; drawEnergyConduits = function () {
+        if (GFX.flat || !nmGlReady()) return _ec28.apply(this, arguments);
+        if (!NMGL.cond) return;
+        nmGlBlit(NMGL.cond);
+        const t = performance.now() / 1000;
+        ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineJoin = 'round';
+        ctx.setLineDash([4, 18]); ctx.lineDashOffset = -(t * 34); ctx.lineWidth = 2.4;
+        for (const col in NMGL.dash) { ctx.strokeStyle = `rgba(${col},1)`; ctx.stroke(NMGL.dash[col]); }
+        ctx.setLineDash([]); ctx.restore();
+      }; }
+    { const _cs28 = drawCastShadows; drawCastShadows = function () {
+        // se um dia houver atlas de sombras em sprite, segue no caminho antigo
+        const spriteShadows = nmsOK() && NMS.man && NMS.man.files_s && NMS.man.files_s.length;
+        if (spriteShadows || !(GFX.shadows > 0) || !nmGlReady() || !NMGL.shad) { window.NMGL_W = false; return _cs28.apply(this, arguments); }
+        window.NMGL_W = true;
+        nmGlBlit(NMGL.shad);
+        if (typeof activeUnits !== 'undefined' && activeUnits.length) {
+          const path = new Path2D(); let n = 0;
+          for (const u of activeUnits) {
+            if (u.hp <= 0) continue; n++;
+            const p = gp(u.gx, u.gy), air = u.domain === 'AIR', h = u.isHero ? 30 : u.type === 'JUGGERNAUT' ? 40 : u.type === 'MECH' ? 30 : 18, off = air ? 34 : h * 0.5;
+            path.moveTo(p[0] + SUN_V[0] * off + 8, p[1] + SUN_V[1] * off);
+            path.ellipse(p[0] + SUN_V[0] * off, p[1] + SUN_V[1] * off, (u.isHero ? 9 : 6) + h * 0.18, (u.isHero ? 4.5 : 3) + h * 0.05, 0.45, 0, Math.PI * 2);
+          }
+          if (n) { ctx.fillStyle = 'rgba(10,5,2,.55)'; ctx.fill(path); }
+        }
+        drawVultureShadows();
+      }; }
+    window.NMGL = NMGL;
 
     function loop(now) {
       requestAnimationFrame(loop);
