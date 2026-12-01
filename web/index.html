@@ -14421,7 +14421,7 @@ inherits: false;
     function nmVcEvict() {
       if (NMVC.px < 18e6) return;
       const arr = []; NMVC.m.forEach((e, k) => arr.push([e.used, k, e])); arr.sort((a, b) => a[0] - b[0]);
-      for (const [, k, e] of arr) { if (NMVC.px < 12e6) break; NMVC.px -= e.px; if (e.c) e.c.width = e.c.height = 0; NMVC.m.delete(k); }
+      for (const [, k, e] of arr) { if (NMVC.px < 12e6) break; NMVC.px -= e.px; if (e.c) nmVcFree(e.c); NMVC.m.delete(k); }
     }
     // desenha `key` no ponto (ax, ay) do mundo; devolve false se ainda não há bitmap (quem chamou desenha o vetor)
     function nmVcDraw(key, ax, ay, box, fn, world) {
@@ -14431,7 +14431,7 @@ inherits: false;
         if (NMVC.budget > 0) {
           NMVC.budget--; NMVC.builds++;
           const ne = nmVcBuild(ax, ay, box, fn, world, Z);
-          if (ne) { if (e) { NMVC.px -= e.px; if (e.c) e.c.width = e.c.height = 0; } e = ne; NMVC.m.set(key, e); NMVC.px += e.px; nmVcEvict(); }
+          if (ne) { if (e) { NMVC.px -= e.px; if (e.c) nmVcFree(e.c); } e = ne; NMVC.m.set(key, e); NMVC.px += e.px; nmVcEvict(); }
         }
         if (!e) return false;
       }
@@ -14439,7 +14439,7 @@ inherits: false;
       if (e.c) ctx.drawImage(e.c, ax + e.ox, ay + e.oy, e.w, e.h);
       return true;
     }
-    function nmVcReset() { NMVC.m.forEach(e => { if (e.c) e.c.width = e.c.height = 0; }); NMVC.m.clear(); NMVC.px = 0; }
+    function nmVcReset() { NMVC.m.forEach(e => { if (e.c) nmVcFree(e.c); }); NMVC.m.clear(); NMVC.px = 0; }
 
     // cenário estático dentro do mapa: vira bitmap (a bandeira das estacas continua tremulando ao vivo)
     const NMVC_T = { block: 1, sign: 1, skull: 1, ribs: 1, hand: 1, gun: 1, cliff: 1, mesa: 1, scrap: 1, scrub: 1, tree: 1, stake: 1, plate: 1 };
@@ -16123,6 +16123,19 @@ inherits: false;
         drawVultureShadows();
       }; }
     window.NMGL = NMGL;
+
+    // ---------- cache vetorial (barreiras de Luz-Líquida, cenário, artes de prédio) vira ImageBitmap ----------
+    // Canvas pequenos não são acelerados no Chrome Android: cada drawImage reenviava a textura para a GPU.
+    // Com ~250 muralhas eram ~430 painéis de barreira por quadro. Como ImageBitmap a textura fica residente.
+    function nmVcFree(c) { if (!c) return; if (typeof c.close === 'function') { try { c.close(); } catch (e) { } } else { c.width = c.height = 0; } }
+    { const _vb28 = nmVcBuild; nmVcBuild = function () {
+        const r = _vb28.apply(this, arguments);
+        if (r && r.c && window.createImageBitmap && !NMVC.noBitmap) {
+          const c = r.c;
+          createImageBitmap(c).then(bm => { if (r.c === c && c.width > 0) { r.c = bm; c.width = c.height = 0; } else { try { bm.close(); } catch (e) { } } }, () => { });
+        }
+        return r;
+      }; }
 
     function loop(now) {
       requestAnimationFrame(loop);
