@@ -3,36 +3,41 @@
  "packs": [
   {
    "id": "sprites_hd",
-   "ver": 3,
+   "ver": 4,
    "kind": "sprites",
    "icon": "🛠️",
    "name": "Modelos HD (2x)",
    "desc": "Atlas em dobro de resolução de todas as construções, tropas e heróis (modelos detalhados do Blender). Fica nítido no zoom aproximado e em telas de alta densidade.",
-   "base": "packs/sprites_hd_v3/",
+   "base": "packs/sprites_hd_v4/",
    "files": [
     {
      "p": "manifest.json",
-     "b": 203857,
+     "b": 206122,
      "t": "application/json"
     },
     {
      "p": "nm_b_0.webp",
-     "b": 361400,
+     "b": 265856,
      "t": "image/webp"
     },
     {
      "p": "nm_b_1.webp",
-     "b": 552768,
+     "b": 452192,
      "t": "image/webp"
     },
     {
      "p": "nm_b_2.webp",
-     "b": 697996,
+     "b": 595534,
      "t": "image/webp"
     },
     {
      "p": "nm_b_3.webp",
-     "b": 196400,
+     "b": 757506,
+     "t": "image/webp"
+    },
+    {
+     "p": "nm_b_4.webp",
+     "b": 79362,
      "t": "image/webp"
     },
     {
@@ -67,7 +72,7 @@
     }
    ],
    "minMemGB": 6,
-   "minClient": "1.14.0"
+   "minClient": "1.15.0"
   },
   {
    "id": "biome_classic",

@@ -17,6 +17,12 @@ def half(im):
     w, h = im.size
     return im.resize((max(1, (w + 1) // 2), max(1, (h + 1) // 2)), Image.LANCZOS)
 
+def scaled(f):
+    def g(im):
+        w, h = im.size
+        return im.resize((max(1, round(w * f)), max(1, round(h * f))), Image.LANCZOS)
+    return g
+
 def pack(items, prefix, out):
     items = sorted(items, key=lambda t: -t[1].size[1])
     pages, atlas = [], {}
@@ -56,7 +62,7 @@ for key, v in Bsrc.items():
             im, bb = crop(os.path.join(BAKE, 'b', fn))
             if im is not None: Bi.append((k2, im, bb[0] - v['ax'], bb[1] - v['ay'], None))
 
-def build(scale, out, KB):
+def build(scale, out, KB, BS=None):
     os.makedirs(out, exist_ok=True)
     s = 1.0 if scale == 1 else 0.5
     tf = (lambda im: im) if scale == 1 else half
@@ -65,7 +71,10 @@ def build(scale, out, KB):
     for uk, m in umeta.items(): man['units'][uk] = dict(m, k=KB)
     items = [(k, tf(im), ox * s, oy * s, [round(mz[0] * s, 1), round(mz[1] * s, 1)]) for k, im, ox, oy, mz in U]
     man['atlas_u'], man['files_u'] = pack(items, 'nm_u', out)
-    items = [(k, tf(im), ox * s, oy * s, None) for k, im, ox, oy, _ in Bi]
+    # construções: escala própria (std 0,6 → KBB 2,4) para ficarem nítidas com o aumento de 1,2× no jogo
+    bs = BS or s; btf = tf if bs == s else scaled(bs)
+    if bs != s: man['KBB'] = round(KB * bs / s, 3)
+    items = [(k, btf(im), ox * bs, oy * bs, None) for k, im, ox, oy, _ in Bi]
     ab, man['files_b'] = pack(items, 'nm_b', out)
     man['atlas_b'] = {}
     for arch in sorted(set(k.rsplit('_', 1)[0] for k in bmeta)):
@@ -81,5 +90,5 @@ def build(scale, out, KB):
     sz = sum(os.path.getsize(os.path.join(out, f)) for f in man['files_u'] + man['files_b'])
     print(out, 'units', len(man['atlas_u']), man['files_u'], 'build', len(man['atlas_b']), man['files_b'], 'MB', round(sz / 1e6, 2))
 
-build(2, os.path.join(OUT, 'std'), 2.0)
+build(2, os.path.join(OUT, 'std'), 2.0, BS=0.6)
 build(1, os.path.join(OUT, 'hd'), 4.0)

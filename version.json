@@ -1,11 +1,12 @@
 {
-  "version": "1.14.0",
+  "version": "1.15.0",
   "minClientVersion": "1.0.0",
   "patchNotesPT": [
-    "👑 Núcleo de Comando 6×6: novo modelo de cidadela (contrafortes, torres anexas, tambor com janelas de Éter, cúpula e orbe com anéis), 3× maior que antes.",
-    "🏗 Prédios que ficarem embaixo do novo Núcleo são reposicionados automaticamente ao redor, uma única vez.",
-    "🌀 Nova defesa: Torre de Interferência, com 4 níveis (Relé de Sucata, Emissor Magitek, Ressonador de Quartzo e Pináculo de Estase). Deixa lentas as tropas no campo e, no Nv. 4, também reduz a cadência delas.",
-    "📦 Dados Extras HD v3 já trazem o novo Núcleo e a Torre. Atualize em Perfil › Configurações."
+    "💠 Núcleo de Comando volta a um tamanho equilibrado: 3×3 casas, com o mesmo modelo de cidadela.",
+    "🏗 Construções ~20% maiores na tela e mais nítidas: os muros não escondem mais os prédios.",
+    "📡 Torre de Transmissão do Enclave agora tem 6 níveis com modelo novo do Blender (do Relé de Sucata à Cidadela Nexus), de 15 a 40 espaços de reforço.",
+    "🛰️ A partir do Nv. 2 a torre recebe UAPs doados pelos aliados (até 2 vagas), usados primeiro na próxima invasão.",
+    "💬 Chat do clã sem as mensagens prontas: mais espaço para a conversa."
   ],
   "balanceOverridesUrl": "https://raw.githubusercontent.com/SturtEw/necromaquina-nexus-2184/main/patches/balance_v1.json",
   "maintenanceMode": false,

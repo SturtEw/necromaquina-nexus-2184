@@ -1,3 +1,41 @@
+## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.15.0
+
+### 💠 Núcleo de Comando 3×3
+- O Núcleo passa de 6×6 para **3×3 casas** e mantém o modelo de cidadela da 1.14.
+- Bases salvas se ajustam sozinhas ao abrir o jogo. Bases da IA, da campanha e da Arena também.
+
+### 🏗 Construções maiores e mais nítidas
+- Todos os prédios aparecem **cerca de 20% maiores**. Os muros mantêm o tamanho e deixam de esconder as construções.
+- O atlas padrão de construções foi refeito em resolução maior (0,6× do render 2x, antes 0,5×), para o aumento não borrar.
+
+### 📡 Torre de Transmissão do Enclave: 6 níveis
+- Modelo novo do Blender para cada nível, a partir da vitrine. A torre danificada (antes de reconstruir) mantém o visual de sucata em curto.
+
+| Nível | Visual | Reforços | UAP doado | Exige Núcleo | Custo |
+|---|---|---|---|---|---|
+| 1 | Relé de Sucata Reconstruído | 15 espaços | — | Nv. 4 | reconstrução |
+| 2 | Torre de Transmissão Blindada | 20 | 1 vaga | Nv. 5 | 9.000 Hash |
+| 3 | Matriz Holográfica Magitek | 25 | 1 vaga | Nv. 6 | 22.000 Hash |
+| 4 | Ressonador de Quartzo Abissal | 30 | 2 vagas | Nv. 7 | 45.000 Hash |
+| 5 | Bastião de Transmissão do Abismo | 35 | 2 vagas | Nv. 8 | 85.000 Hash |
+| 6 | Cidadela Nexus do Deus-Máquina | 40 | 2 vagas | Nv. 9 | 150.000 Hash |
+
+- **Nível máximo:** 6. Torres acima do Nv. 6 em saves antigos ficam no Nv. 6.
+- **UAPs doados:**
+  - O pedido de reforços também abre vagas de UAP.
+  - Os aliados doam um UAP equipado pelo botão **[ + Doar UAP ]**.
+  - Na próxima invasão, os UAPs doados somam aos seus e são gastos primeiro.
+- **Servidor:** a doação de UAP e os pedidos acima de 30 espaços exigem `supabase/enclaves_v15.sql`. Sem ele, o resto funciona como antes.
+
+### 💬 Chat do clã
+- As mensagens pré-definidas foram removidas, deixando mais espaço para a conversa.
+
+### 🔧 Correções
+- O botão "Máximo" mostra o nível máximo real de cada construção: Nv. 6 na Torre do Enclave e Nv. 4 na Torre de Interferência.
+
+### 📦 Dados Extras HD v4
+- O pacote foi refeito com a nova Torre do Enclave. A v3 fica desativada até você atualizar em Perfil › Configurações › Dados Extras HD.
+
 ## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.14.0
 
 ### 👑 Núcleo de Comando 6×6
