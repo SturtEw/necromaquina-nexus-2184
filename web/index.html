@@ -16177,6 +16177,33 @@ inherits: false;
         ctx.globalAlpha = 1;
       }; }
 
+    // ---------- pontos (gdot) viram sprite: um drawImage em vez de um caminho com arco ----------
+    // Partículas de fumaça, bolhas das câmaras, fauna, urubus e luzes de cenário: ~200 caminhos por quadro.
+    // No Android cada caminho anti-serrilhado custa bem mais que copiar uma imagem pronta.
+    var NMDOT = { on: true, spr: new Map(), col: new Map() };
+    function nmDotParse(col) {
+      let r = NMDOT.col.get(col); if (r) return r;
+      const m = /^rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*([\d.]+)\s*\)$/.exec(col);
+      r = m ? ['rgb(' + m[1] + ',' + m[2] + ',' + m[3] + ')', Math.max(0, Math.min(1, +m[4]))] : [col, 1];
+      if (NMDOT.col.size > 600) NMDOT.col.clear(); NMDOT.col.set(col, r); return r;
+    }
+    function nmDotSprite(base) {
+      let c = NMDOT.spr.get(base); if (c) return c;
+      c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d');
+      g.fillStyle = base; g.beginPath(); g.arc(16, 16, 15.5, 0, Math.PI * 2); g.fill();
+      if (NMDOT.spr.size > 160) NMDOT.spr.clear(); NMDOT.spr.set(base, c); return c;
+    }
+    { const _gd28 = gdot; gdot = function (x, y, r, col) {
+        if (!NMDOT.on || ctx.canvas !== canvas || NMVC.bake || typeof col !== 'string' || !(r < 14)) return _gd28.apply(this, arguments);
+        r = Math.max(0.5, r); const p = nmDotParse(col), ga = ctx.globalAlpha;
+        if (p[1] < 1) ctx.globalAlpha = ga * p[1];
+        ctx.drawImage(nmDotSprite(p[0]), x - r, y - r, r * 2, r * 2);
+        ctx.globalAlpha = ga;
+      }; }
+    // postes de energia caídos do cenário também viram bitmap (só a luz piscando some)
+    try { NMVC_T.pylon = 1; } catch (e) { }
+    window.NMDOT = NMDOT; window.NMWC = NMWC;
+
     function loop(now) {
       requestAnimationFrame(loop);
       // limitador de quadros (30/60 FPS) por ritmo de delta-time
