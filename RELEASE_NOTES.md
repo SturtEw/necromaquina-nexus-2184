@@ -1,3 +1,19 @@
+## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.15.2
+
+### 🧱 Muralhas
+- A imagem única de cada muralha (1.15.1) disputava o limite de 4 ms por quadro do cache com o resto do jogo. No celular quase nunca sobrava tempo (`muralhas_falha` alto) e o jogo voltava ao desenho antigo.
+- Agora até 2 muralhas por quadro são montadas fora desse limite, e todas ficam prontas em poucos segundos.
+
+### ⏱ Teste automático de desempenho
+- Fica em Perfil › Configurações › Diagnóstico › **TESTE AUTOMÁTICO (~90 s)**.
+- O jogo desliga um item por vez e mede o FPS de cada caso:
+  - todos os prédios, só as muralhas, barreiras, efeitos, brilhos, sombras;
+  - chão, bioma, cenário, atmosfera, fumaça e demais itens;
+  - as otimizações da 1.15.1;
+  - resolução 1x.
+- O resultado entra no relatório, no campo `teste_auto`.
+- 4 novas chaves de teste no painel A/B: esconder todos os prédios, só as muralhas, o chão e o cenário.
+
 ## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.15.1
 
 ### ⚡ Desempenho em bases grandes

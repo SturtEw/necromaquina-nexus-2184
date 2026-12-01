@@ -10477,7 +10477,7 @@ inherits: false;
     // k9 • PRÉ-CARREGADOR PROGRESSIVO (estilo Clash of Clans) + OTA via GitHub
     // 5 etapas sequenciais com pausas de quadro: nada pesado é criado ao mesmo tempo.
     // =========================================================================
-    const NM_CLIENT_VERSION = '1.15.1';
+    const NM_CLIENT_VERSION = '1.15.2';
     const NM_REPO = 'SturtEw/necromaquina-nexus-2184';
     const NM_OTA_URL = `https://raw.githubusercontent.com/${NM_REPO}/main/version.json`;
     const NM_RELEASES_URL = `https://github.com/${NM_REPO}/releases/latest`;
@@ -16209,6 +16209,79 @@ inherits: false;
     { const _pr28 = window.nmPerfReport; window.nmPerfReport = function () {
         const r = _pr28.apply(this, arguments);
         try { r.chao_cache = NMGL.builds + ' montagens • ' + NMGL.ms + ' ms'; r.muralhas_img = NMWC.n; r.muralhas_falha = NMWC.miss; } catch (e) { }
+        return r;
+      }; }
+
+    // =========================================================================
+    // k29 • 1.15.2 — imagem das muralhas sem fila de espera + TESTE AUTOMÁTICO de desempenho no aparelho
+    // =========================================================================
+    // A imagem única de cada muralha (k28) dividia o limite de 4 ms/quadro do cache vetorial com o resto:
+    // no celular quase nunca sobrava tempo (muralhas_falha alto) e as muralhas voltavam ao desenho antigo.
+    // Agora até 2 montagens de muralha por quadro passam fora desse limite (cada uma é pequena).
+    var NMWB = { fr: -1, n: 0 };
+    { const _vd29 = nmVcDraw; nmVcDraw = function (key) {
+        if (typeof key === 'string' && key.charCodeAt(0) === 87 && key.startsWith('W3|')) {   // 'W'
+          if (NMWB.fr !== NMZ.frames) { NMWB.fr = NMZ.frames; NMWB.n = 0; }
+          const saved = NMVC.budget, b0 = NMVC.builds; NMVC.budget = NMWB.n < 2 ? 20 : 0;
+          try { return _vd29.apply(this, arguments); } finally { if (NMVC.builds > b0) NMWB.n++; NMVC.budget = saved; }
+        }
+        return _vd29.apply(this, arguments);
+      }; }
+
+    // ---------- chaves extras do teste A/B ----------
+    try {
+      NMAB_L.push(['bld', 'Teste: esconder TODOS os prédios'], ['walls', 'Teste: esconder só as muralhas'], ['terr', 'Teste: esconder o chão'], ['props', 'Teste: esconder o cenário']);
+      const _dsb29 = drawSalvageBuilding; drawSalvageBuilding = function (b) { if (NMAB.bld || (NMAB.walls && b && b.category === 'WALL')) return; return _dsb29.apply(this, arguments); };
+      const _dtl29 = drawTerrainLayer; drawTerrainLayer = function () { if (NMAB.terr && ctx.canvas === canvas) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#2a1a10'; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.restore(); return; } return _dtl29.apply(this, arguments); };
+      const _dsp29 = drawSceneProp; drawSceneProp = function () { if (NMAB.props) return; return _dsp29.apply(this, arguments); };
+    } catch (e) { }
+
+    // ---------- teste automático: desliga um item por vez e mede ----------
+    var NMBENCH = { running: false, res: null, at: 0 };
+    async function nmBenchRun() {
+      if (NMBENCH.running) return; NMBENCH.running = true;
+      const el = () => document.getElementById('nmABfps'), say = t => { const e = el(); if (e) e.textContent = t; };
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      const meas = async ms => { const fr = []; let last = performance.now(); const t0 = last;
+        await new Promise(res => { function f(n) { fr.push(n - last); last = n; if (n - t0 < ms) requestAnimationFrame(f); else res(); } requestAnimationFrame(f); });
+        fr.sort((a, b) => a - b); return { fps: Math.round(fr.length * 1000 / ms), med: Math.round(fr[fr.length >> 1]) }; };
+      const keys = ['bld', 'walls', 'hlb', 'fx', 'glow', 'shadow', 'terr', 'bio', 'props', 'atmo', 'sweep', 'smoke', 'ash', 'wild', 'chao', 'muro', 'ponto', 'dpr1'];
+      const prev = {}; NMAB_L.forEach(([k]) => { prev[k] = NMAB[k]; if (k !== 'hud' && NMAB[k]) nmAbSet(k, false); });
+      const out = {};
+      try {
+        say('⏱ teste automático: aquecendo…'); await wait(2500);
+        let b = await meas(3000); out.base = b.fps + 'fps/' + b.med + 'ms';
+        for (let i = 0; i < keys.length; i++) {
+          const k = keys[i]; if (!NMAB_L.some(([q]) => q === k)) continue;
+          say(`⏱ teste automático ${i + 1}/${keys.length}: sem “${k}”… (base ${out.base})`);
+          nmAbSet(k, true); await wait(1300);
+          const m = await meas(2500); out[k] = m.fps + 'fps/' + m.med + 'ms';
+          nmAbSet(k, false); await wait(700);
+        }
+        b = await meas(2500); out.base_fim = b.fps + 'fps/' + b.med + 'ms';
+      } finally {
+        NMAB_L.forEach(([k]) => { if (k !== 'hud' && !!NMAB[k] !== !!prev[k]) nmAbSet(k, !!prev[k]); });
+        NMBENCH.running = false; NMBENCH.res = out; NMBENCH.at = Date.now();
+      }
+      say('✅ teste automático pronto — copie o relatório');
+      try { showToast('✅ Teste automático pronto. Copie o relatório de desempenho e me envie.', '#00F5A0'); } catch (e) { }
+    }
+    window.nmBenchRun = nmBenchRun;
+    { const _rp29 = renderProfile; renderProfile = function () {
+        const r = _rp29.apply(this, arguments);
+        const ab = document.getElementById('nmAB');
+        if (ab && !document.getElementById('nmBenchBtn')) {
+          const bt = document.createElement('button'); bt.id = 'nmBenchBtn'; bt.type = 'button';
+          bt.textContent = '▶ TESTE AUTOMÁTICO (~90 s) — deixe o celular parado na base';
+          bt.style.cssText = 'display:block;width:100%;margin:6px 0 8px;padding:9px;border-radius:8px;border:1px solid #00E5FF;background:rgba(0,229,255,.12);color:#a5f3fc;font:700 12px Rajdhani,sans-serif;letter-spacing:.04em';
+          bt.onclick = () => nmBenchRun();
+          const fps = document.getElementById('nmABfps'); if (fps) fps.after(bt); else ab.prepend(bt);
+        }
+        return r;
+      }; }
+    { const _pr29 = window.nmPerfReport; window.nmPerfReport = function () {
+        const r = _pr29.apply(this, arguments);
+        if (NMBENCH.res) r.teste_auto = NMBENCH.res;
         return r;
       }; }
 

@@ -1,11 +1,9 @@
 {
-  "version": "1.15.1",
+  "version": "1.15.2",
   "minClientVersion": "1.0.0",
   "patchNotesPT": [
-    "⚡ Bases grandes (muitas muralhas) bem mais leves: condutos de energia, sombras e anéis do chão agora ficam numa imagem pronta, refeita só quando um prédio muda.",
-    "🧱 Cada muralha desenha barreira e luz do topo numa única imagem, em vez de até 3 desenhos separados.",
-    "💨 Fumaça, bolhas e luzes pequenas viram sprites; fumaça limitada a ~70 partículas por quadro.",
-    "🧪 Painel A/B (Perfil › Configurações › Diagnóstico) ganhou 3 chaves para comparar essas otimizações no aparelho."
+    "🧱 Muralhas: a imagem única de cada muralha agora fica pronta em poucos segundos também no celular (antes ficava na fila e o jogo voltava ao desenho antigo).",
+    "⏱ Novo TESTE AUTOMÁTICO em Perfil › Configurações › Diagnóstico: desliga um item por vez, mede o FPS e coloca o resultado no relatório (~90 s, com o celular parado na base)."
   ],
   "balanceOverridesUrl": "https://raw.githubusercontent.com/SturtEw/necromaquina-nexus-2184/main/patches/balance_v1.json",
   "maintenanceMode": false,
