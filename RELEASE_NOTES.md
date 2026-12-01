@@ -1,3 +1,22 @@
+## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.15.1
+
+### ⚡ Desempenho em bases grandes
+Com ~300 prédios, a maioria muralhas, o jogo fazia perto de 1.800 operações de desenho por quadro. Muitas eram caminhos anti-serrilhados (linhas e círculos), que custam caro no celular. Esta versão corta perto de 40% delas sem mudar o visual.
+
+- **Chão em cache:** três coisas fixas passam a ficar em imagens prontas, refeitas só quando um prédio é construído, movido ou destruído:
+  - condutos de energia (antes, 5 traços por prédio a cada quadro);
+  - sombras projetadas dos prédios e sombras de contato das muralhas;
+  - anéis de nível no chão.
+
+  O pulso de energia dos condutos continua animado, agora com 1 traço por cor.
+- **Muralhas:** barreira(s) de Luz-Líquida e luz do topo saem numa única imagem aditiva por muralha, antes eram até 3 desenhos separados. Muralhas danificadas seguem no desenho antigo.
+- **Partículas:** fumaça, bolhas das câmaras, fauna e luzes pequenas viram sprites prontos em vez de círculos desenhados. A fumaça do cenário fica limitada a ~70 partículas por quadro.
+- **Cenário:** postes caídos passam a ser bitmap; só a luz piscando sumiu.
+
+### 🧪 Diagnóstico
+- O painel A/B (Perfil › Configurações › Diagnóstico) ganhou 3 chaves para comparar no aparelho: **chão em cache**, **muralha em imagem única** e **partículas como sprite**.
+- O relatório agora mostra `chao_cache`, `muralhas_img` e `muralhas_falha`.
+
 ## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.15.0
 
 ### 💠 Núcleo de Comando 3×3

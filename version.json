@@ -1,12 +1,11 @@
 {
-  "version": "1.15.0",
+  "version": "1.15.1",
   "minClientVersion": "1.0.0",
   "patchNotesPT": [
-    "💠 Núcleo de Comando volta a um tamanho equilibrado: 3×3 casas, com o mesmo modelo de cidadela.",
-    "🏗 Construções ~20% maiores na tela e mais nítidas: os muros não escondem mais os prédios.",
-    "📡 Torre de Transmissão do Enclave agora tem 6 níveis com modelo novo do Blender (do Relé de Sucata à Cidadela Nexus), de 15 a 40 espaços de reforço.",
-    "🛰️ A partir do Nv. 2 a torre recebe UAPs doados pelos aliados (até 2 vagas), usados primeiro na próxima invasão.",
-    "💬 Chat do clã sem as mensagens prontas: mais espaço para a conversa."
+    "⚡ Bases grandes (muitas muralhas) bem mais leves: condutos de energia, sombras e anéis do chão agora ficam numa imagem pronta, refeita só quando um prédio muda.",
+    "🧱 Cada muralha desenha barreira e luz do topo numa única imagem, em vez de até 3 desenhos separados.",
+    "💨 Fumaça, bolhas e luzes pequenas viram sprites; fumaça limitada a ~70 partículas por quadro.",
+    "🧪 Painel A/B (Perfil › Configurações › Diagnóstico) ganhou 3 chaves para comparar essas otimizações no aparelho."
   ],
   "balanceOverridesUrl": "https://raw.githubusercontent.com/SturtEw/necromaquina-nexus-2184/main/patches/balance_v1.json",
   "maintenanceMode": false,

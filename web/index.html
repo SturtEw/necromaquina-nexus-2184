@@ -10477,7 +10477,7 @@ inherits: false;
     // k9 • PRÉ-CARREGADOR PROGRESSIVO (estilo Clash of Clans) + OTA via GitHub
     // 5 etapas sequenciais com pausas de quadro: nada pesado é criado ao mesmo tempo.
     // =========================================================================
-    const NM_CLIENT_VERSION = '1.15.0';
+    const NM_CLIENT_VERSION = '1.15.1';
     const NM_REPO = 'SturtEw/necromaquina-nexus-2184';
     const NM_OTA_URL = `https://raw.githubusercontent.com/${NM_REPO}/main/version.json`;
     const NM_RELEASES_URL = `https://github.com/${NM_REPO}/releases/latest`;
@@ -14339,8 +14339,8 @@ inherits: false;
     { const _dsb = drawSalvageBuilding; drawSalvageBuilding = function (b) {
         if (b && b.hp > 0 && !b.cleared) {
           const cx = NMZ.ox + (b.gx - b.gy) * (TILE_W / 2), cy = NMZ.oy + (b.gx + b.gy) * (TILE_H / 2);
-          if (b.category === 'WALL') _rawGshadow(cx, cy + 1, TILE_W * 0.42, TILE_H * 0.42, 0.3);
-          else if (b.level > 0 && b.category !== 'DEBRIS' && b.category !== 'ENCLAVE') {
+          if (b.category === 'WALL') { if (!window.NMGL_W) _rawGshadow(cx, cy + 1, TILE_W * 0.42, TILE_H * 0.42, 0.3); }
+          else if (!window.NMGL_R && b.level > 0 && b.category !== 'DEBRIS' && b.category !== 'ENCLAVE') {
             const a = NMZ.state === 'out' ? 0.62 : NMZ.state === 'in' ? 0.16 : 0.26;
             const hw = (b.size || 1) * 0.5 * TILE_W * 0.98, hh = (b.size || 1) * 0.5 * TILE_H * 0.98;
             ctx.strokeStyle = `rgba(${NMZ_TIER[nmzTierIdx(b.level)]},${a})`; ctx.lineWidth = Math.min(2.4, 1.4 / Math.max(0.5, camZoom));
@@ -14421,7 +14421,7 @@ inherits: false;
     function nmVcEvict() {
       if (NMVC.px < 18e6) return;
       const arr = []; NMVC.m.forEach((e, k) => arr.push([e.used, k, e])); arr.sort((a, b) => a[0] - b[0]);
-      for (const [, k, e] of arr) { if (NMVC.px < 12e6) break; NMVC.px -= e.px; if (e.c) e.c.width = e.c.height = 0; NMVC.m.delete(k); }
+      for (const [, k, e] of arr) { if (NMVC.px < 12e6) break; NMVC.px -= e.px; if (e.c) nmVcFree(e.c); NMVC.m.delete(k); }
     }
     // desenha `key` no ponto (ax, ay) do mundo; devolve false se ainda não há bitmap (quem chamou desenha o vetor)
     function nmVcDraw(key, ax, ay, box, fn, world) {
@@ -14431,7 +14431,7 @@ inherits: false;
         if (NMVC.budget > 0) {
           NMVC.budget--; NMVC.builds++;
           const ne = nmVcBuild(ax, ay, box, fn, world, Z);
-          if (ne) { if (e) { NMVC.px -= e.px; if (e.c) e.c.width = e.c.height = 0; } e = ne; NMVC.m.set(key, e); NMVC.px += e.px; nmVcEvict(); }
+          if (ne) { if (e) { NMVC.px -= e.px; if (e.c) nmVcFree(e.c); } e = ne; NMVC.m.set(key, e); NMVC.px += e.px; nmVcEvict(); }
         }
         if (!e) return false;
       }
@@ -14439,7 +14439,7 @@ inherits: false;
       if (e.c) ctx.drawImage(e.c, ax + e.ox, ay + e.oy, e.w, e.h);
       return true;
     }
-    function nmVcReset() { NMVC.m.forEach(e => { if (e.c) e.c.width = e.c.height = 0; }); NMVC.m.clear(); NMVC.px = 0; }
+    function nmVcReset() { NMVC.m.forEach(e => { if (e.c) nmVcFree(e.c); }); NMVC.m.clear(); NMVC.px = 0; }
 
     // cenário estático dentro do mapa: vira bitmap (a bandeira das estacas continua tremulando ao vivo)
     const NMVC_T = { block: 1, sign: 1, skull: 1, ribs: 1, hand: 1, gun: 1, cliff: 1, mesa: 1, scrap: 1, scrub: 1, tree: 1, stake: 1, plate: 1 };
@@ -16015,6 +16015,202 @@ inherits: false;
         return _r27.apply(this, arguments);
       }; }
     window.NM_ENC = { ENC_CORE, ENC_COST, ENC_USLOT, ENC_NAMES };
+
+    // =========================================================================
+    // k28 • 1.15.1 — CHÃO ESTÁTICO EM CACHE (bases grandes, muitas muralhas)
+    // Medido com ~250 prédios: por quadro saíam ~155 traços dos condutos de energia (5 por prédio,
+    // somados por cima do chão), um Path2D com ~300 sombras projetadas e ~210 sombras de contato das
+    // muralhas. Tudo isso é estático: vira 2 imagens do tamanho da base, refeitas só quando um prédio
+    // muda. Por quadro ficam 2 desenhos + 2 traços tracejados (pulso de energia unificado por cor).
+    // =========================================================================
+    var NMGL = { sig: '', fr: -99, cond: null, shad: null, x0: 0, y0: 0, s: 1, w: 0, h: 0, off: false, builds: 0, ms: 0, dash: null };
+    window.NMGL_W = false; window.NMGL_R = false;            // sombras de contato das muralhas já estão na imagem
+    function nmGlSig() {
+      const o = gp(0, 0);
+      let s = GRID_SIZE + '|' + gameMode + '|' + (GFX.shadows > 0 ? 1 : 0) + (GFX.flat ? 1 : 0) + '|' + o[0].toFixed(1) + ',' + o[1].toFixed(1) + '|';
+      for (const b of state.buildings) if (b.hp > 0 && !b.cleared) s += b.category.length + b.category.charCodeAt(0) + ':' + b.gx.toFixed(2) + ',' + b.gy.toFixed(2) + ',' + b.size + ',' + (b.level > 0 ? 1 : 0) + ',' + (b.height | 0) + ';';
+      return s;
+    }
+    function nmGlBuild() {
+      const t0 = performance.now(), G = GRID_SIZE, m = 4, pts = [gp(-m, -m), gp(G + m, -m), gp(-m, G + m), gp(G + m, G + m)];
+      const x0 = Math.min(...pts.map(p => p[0])), x1 = Math.max(...pts.map(p => p[0])), y0 = Math.min(...pts.map(p => p[1])) - 60, y1 = Math.max(...pts.map(p => p[1]));
+      let s = 1; while ((x1 - x0) * s > 2048 || (y1 - y0) * s > 2048) s *= 0.9;
+      const W = Math.ceil((x1 - x0) * s), H = Math.ceil((y1 - y0) * s);
+      const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
+      const core = state.buildings.find(b => b.category === 'CORE' && b.hp > 0);
+      const old = ctx;
+      try {
+        // --- condutos de energia (parte fixa) + caminhos do pulso por cor ---
+        let cc = null; const dash = { '255,184,0': new Path2D(), '0,229,255': new Path2D() };
+        if (core && !GFX.flat) {
+          cc = mk(); const g = cc.getContext('2d'); ctx = g; g.setTransform(s, 0, 0, s, -x0 * s, -y0 * s); g.lineJoin = 'round';
+          const routes = [], vert = { '255,184,0': [], '0,229,255': [] };
+          for (const b of state.buildings) {
+            if (b === core || b.hp <= 0 || b.cleared || b.category === 'WALL' || b.category === 'DEBRIS' || b.level === 0) continue;
+            const col = b.category.includes('CRYPTO') ? '255,184,0' : '0,229,255';
+            routes.push({ pts: [gp(b.gx, b.gy), gp(core.gx, b.gy), gp(core.gx, core.gy)], col });
+            const d = dash[col], a = gp(b.gx, b.gy), c = gp(core.gx, b.gy); d.moveTo(a[0], a[1]); d.lineTo(c[0], c[1]);
+            vert[col].push(b.gy);
+          }
+          // trecho comum ao longo do Núcleo: um único segmento por cor, sem repetir
+          for (const col in vert) {
+            const ys = vert[col]; if (!ys.length) continue;
+            const a = gp(core.gx, Math.min(core.gy, ...ys)), c = gp(core.gx, Math.max(core.gy, ...ys));
+            dash[col].moveTo(a[0], a[1]); dash[col].lineTo(c[0], c[1]);
+          }
+          const path = pts => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); };
+          for (const r of routes) { path(r.pts); g.strokeStyle = 'rgba(3,5,8,.9)'; g.lineWidth = 6; g.stroke(); g.strokeStyle = 'rgba(120,140,160,.22)'; g.lineWidth = 7.5; g.globalAlpha = 0.4; g.stroke(); g.globalAlpha = 1; }
+          g.globalCompositeOperation = 'lighter';
+          for (const r of routes) { path(r.pts); g.strokeStyle = `rgba(${r.col},.22)`; g.lineWidth = 4; g.stroke(); g.strokeStyle = `rgba(${r.col},.75)`; g.lineWidth = 1.2; g.stroke(); }
+        }
+        // --- sombras projetadas dos prédios + contato das muralhas ---
+        let sc = null;
+        if (GFX.shadows > 0) {
+          sc = mk(); const g = sc.getContext('2d'); ctx = g; g.setTransform(s, 0, 0, s, -x0 * s, -y0 * s);
+          const path = new Path2D();
+          for (const b of state.buildings) {
+            if (b.hp <= 0 || b.cleared) continue;
+            const half = b.category === 'WALL' ? 0.13 : b.category === 'DEBRIS' ? b.size * 0.32 : b.size * 0.42;
+            const h = b.category === 'WALL' ? b.height + 12 : b.category === 'DEBRIS' ? 14 : (b.height + 5) * (b.level === 0 ? 0.4 : 1);
+            addShadowHull(path, b.gx, b.gy, half, h);
+          }
+          g.fillStyle = 'rgba(10,5,2,.55)'; g.fill(path);
+          for (const b of state.buildings) if (b.category === 'WALL' && b.hp > 0 && !b.cleared) {
+            const cx = NMZ.ox + (b.gx - b.gy) * (TILE_W / 2), cy = NMZ.oy + (b.gx + b.gy) * (TILE_H / 2);
+            _rawGshadow(cx, cy + 1, TILE_W * 0.42, TILE_H * 0.42, 0.3);
+          }
+        }
+        // --- anéis de nível no chão (bronze/ciano/violeta/ouro), gravados com a opacidade do zoom afastado ---
+        const rc = mk(), rg = rc.getContext('2d'); rg.setTransform(s, 0, 0, s, -x0 * s, -y0 * s); rg.lineWidth = 1.6;
+        for (const b of state.buildings) {
+          if (b.hp <= 0 || b.cleared || !(b.level > 0) || b.category === 'WALL' || b.category === 'DEBRIS' || b.category === 'ENCLAVE') continue;
+          const cx = NMZ.ox + (b.gx - b.gy) * (TILE_W / 2), cy = NMZ.oy + (b.gx + b.gy) * (TILE_H / 2), hw = (b.size || 1) * 0.5 * TILE_W * 0.98, hh = (b.size || 1) * 0.5 * TILE_H * 0.98;
+          rg.strokeStyle = `rgba(${NMZ_TIER[nmzTierIdx(b.level)]},.62)`; rg.beginPath(); rg.moveTo(cx - hw, cy); rg.lineTo(cx, cy - hh); rg.lineTo(cx + hw, cy); rg.lineTo(cx, cy + hh); rg.closePath(); rg.stroke();
+        }
+        Object.assign(NMGL, { x0, y0, s, w: W, h: H, cond: cc, shad: sc, ring: rc, dash }); NMGL.builds++;
+        if (window.createImageBitmap) for (const [k, c] of [['cond', cc], ['shad', sc], ['ring', rc]]) if (c) createImageBitmap(c).then(bm => { if (NMGL[k] === c) { NMGL[k] = bm; c.width = c.height = 0; } else { try { bm.close(); } catch (e) { } } }, () => { });
+      } finally { ctx = old; NMGL.ms = +(performance.now() - t0).toFixed(1); }
+    }
+    function nmGlReady() {
+      if (NMGL.off || (window.NMAB && NMAB.chao) || !state || !state.buildings) return false;
+      if (NMZ.frames - NMGL.fr >= 20 || !NMGL.sig) {
+        NMGL.fr = NMZ.frames; const sig = nmGlSig();
+        if (sig !== NMGL.sig) { NMGL.sig = sig; try { nmGlBuild(); } catch (e) { NMGL.cond = NMGL.shad = null; NMGL.off = true; } }
+      }
+      return true;
+    }
+    function nmGlBlit(img) { ctx.drawImage(img, NMGL.x0, NMGL.y0, NMGL.w / NMGL.s, NMGL.h / NMGL.s); }
+
+    { const _ec28 = drawEnergyConduits; drawEnergyConduits = function () {
+        if (GFX.flat || !nmGlReady()) return _ec28.apply(this, arguments);
+        if (!NMGL.cond) return;
+        nmGlBlit(NMGL.cond);
+        const t = performance.now() / 1000;
+        ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineJoin = 'round';
+        ctx.setLineDash([4, 18]); ctx.lineDashOffset = -(t * 34); ctx.lineWidth = 2.4;
+        for (const col in NMGL.dash) { ctx.strokeStyle = `rgba(${col},1)`; ctx.stroke(NMGL.dash[col]); }
+        ctx.setLineDash([]); ctx.restore();
+      }; }
+    { const _cs28 = drawCastShadows; drawCastShadows = function () {
+        // se um dia houver atlas de sombras em sprite, segue no caminho antigo
+        const spriteShadows = nmsOK() && NMS.man && NMS.man.files_s && NMS.man.files_s.length;
+        if (spriteShadows || !(GFX.shadows > 0) || !nmGlReady() || !NMGL.shad) { window.NMGL_W = window.NMGL_R = false; return _cs28.apply(this, arguments); }
+        window.NMGL_W = true;
+        nmGlBlit(NMGL.shad);
+        if (NMGL.ring) { const a = NMZ.state === 'out' ? 0.62 : NMZ.state === 'in' ? 0.16 : 0.26; ctx.save(); ctx.globalAlpha = a / 0.62; nmGlBlit(NMGL.ring); ctx.restore(); window.NMGL_R = true; }
+        if (typeof activeUnits !== 'undefined' && activeUnits.length) {
+          const path = new Path2D(); let n = 0;
+          for (const u of activeUnits) {
+            if (u.hp <= 0) continue; n++;
+            const p = gp(u.gx, u.gy), air = u.domain === 'AIR', h = u.isHero ? 30 : u.type === 'JUGGERNAUT' ? 40 : u.type === 'MECH' ? 30 : 18, off = air ? 34 : h * 0.5;
+            path.moveTo(p[0] + SUN_V[0] * off + 8, p[1] + SUN_V[1] * off);
+            path.ellipse(p[0] + SUN_V[0] * off, p[1] + SUN_V[1] * off, (u.isHero ? 9 : 6) + h * 0.18, (u.isHero ? 4.5 : 3) + h * 0.05, 0.45, 0, Math.PI * 2);
+          }
+          if (n) { ctx.fillStyle = 'rgba(10,5,2,.55)'; ctx.fill(path); }
+        }
+        drawVultureShadows();
+      }; }
+    window.NMGL = NMGL;
+
+    function nmVcFree(c) { if (!c) return; if (typeof c.close === 'function') { try { c.close(); } catch (e) { } } else { c.width = c.height = 0; } }
+
+    // ---------- muralhas: barreira(s) + luz do topo numa única imagem aditiva por muralha ----------
+    // Antes cada muralha custava até 3 desenhos aditivos (2 painéis de barreira + brilho) + save/restore.
+    // Como tudo é aditivo, somar numa imagem só dá o mesmo resultado. Muralha danificada/mista: caminho antigo.
+    var NMWC = { on: true, n: 0, miss: 0 };
+    { const _fx28 = nmsBuildingFx; nmsBuildingFx = function (b, info, base, t, sd) {
+        if (!NMWC.on || (window.NMAB && NMAB.muro) || !info || info.arch !== 'WALL' || NMVC.off || NMVC.bake || ctx.canvas !== canvas || !nmsOK()) return _fx28.apply(this, arguments);
+        if (window.NMAB && (NMAB.fx || NMAB.hlb || NMAB.glow)) return _fx28.apply(this, arguments);
+        if (b.hp < b.maxHp || b.stunnedTimer > 0) return _fx28.apply(this, arguments);
+        if (NMZ.fxA < 0.02) return;
+        const nb = [];
+        for (const [dx, dy] of [[1, 0], [0, 1]]) { const n = wallIndex.get(wallKey(b.gx + dx, b.gy + dy)); if (n) { if (n.hp < n.maxHp) return _fx28.apply(this, arguments); nb.push(n); } }
+        const L = info.L, H = info.bm.h * NM_SZ * info.scl, hc = Math.max(18, H * 0.92), tt = performance.now() / 1000;
+        const A0 = gp(b.gx, b.gy, 4), top = gp(b.gx, b.gy, H + 2), seed = b.gx * 7 + b.gy * 3, hh = Math.round(hc - 4);
+        const F = NMK24.F, fi = ((Math.floor(tt * 1.8 * F / 3.3) + (seed % F)) % F + F) % F, ph = fi / F * Math.PI * 2, sv = (fi + 0.5) / F;
+        const parts = nb.map(n => {
+          const B0 = gp(n.gx, n.gy, 4), lv = Math.min(b.level || 1, n.level || 1), ti = lv >= 10 ? 3 : lv >= 7 ? 2 : lv >= 4 ? 1 : 0;
+          return { dx: Math.round(B0[0] - A0[0]), dy: Math.round(B0[1] - A0[1]), lv, ti, col: ['0,214,240', '0,240,255', '192,132,252', '255,200,80'][ti] };
+        });
+        const gx = Math.round(top[0] - A0[0]), gy = Math.round(top[1] - A0[1]), gcol = L >= 7 ? '#FF9500' : '#00F0FF';
+        const key = 'W3|' + hh + '|' + gx + ',' + gy + '|' + gcol + '|' + fi + '|' + parts.map(q => q.dx + ',' + q.dy + ',' + q.lv).join('/');
+        let x0 = Math.min(gx - 12, 0) - 12, y0 = Math.min(gy - 12, -hh - 14), x1 = Math.max(gx + 12, 0) + 12, y1 = 12;
+        for (const q of parts) { x0 = Math.min(x0, q.dx - 12); x1 = Math.max(x1, q.dx + 12); y1 = Math.max(y1, q.dy + 12); }
+        ctx.save(); ctx.globalCompositeOperation = 'lighter'; if (NMZ.fxA < 0.98) ctx.globalAlpha *= NMZ.fxA;
+        if (NMK24.fr !== NMZ.frames) { NMK24.fr = NMZ.frames; NMK24.bud = 6; }
+        const saved = NMVC.budget; NMVC.budget = NMK24.bud;
+        const ok = nmVcDraw(key, A0[0], A0[1], [x0, y0, x1, y1], () => {
+          for (const q of parts) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, 0.62 + q.lv * 0.045); nmHlbPanel2(q.dx, q.dy, hh, q.col, ph, q.ti, sv); ctx.restore(); }
+          ctx.save(); ctx.globalCompositeOperation = 'lighter'; gglow(gx, gy, 11, gcol, 0.45); ctx.restore();
+        }, false);
+        NMK24.bud = NMVC.budget; NMVC.budget = saved; ctx.restore();
+        if (!ok) { NMWC.miss++; return _fx28.apply(this, arguments); }
+        NMWC.n++;
+      }; }
+    // ---------- fumaça do cenário: no máximo ~70 partículas desenhadas por quadro ----------
+    { const _ss28 = drawSceneSmoke; drawSceneSmoke = function () {
+        if (typeof sceneSmoke === 'undefined' || sceneSmoke.length <= 70) return _ss28.apply(this, arguments);
+        for (const q of sceneSmoke) { q.life += renderDt; q.x += q.vx * renderDt; q.y += q.vy * renderDt; q.z += q.vz * renderDt; q.vz *= 0.99; }
+        for (let i = sceneSmoke.length - 1; i >= 0; i--) if (sceneSmoke[i].life >= sceneSmoke[i].max) sceneSmoke.splice(i, 1);
+        const step = Math.ceil(sceneSmoke.length / 70), k = Math.min(1, 0.55 + 0.45 * step);
+        for (let i = 0; i < sceneSmoke.length; i += step) { const q = sceneSmoke[i], p = gp(q.x, q.y, q.z), f = q.life / q.max; ctx.globalAlpha = Math.min(1, (1 - f) * q.a * k); gdot(p[0], p[1], (q.r0 + (q.r1 - q.r0) * f) * 1.15, q.col); }
+        ctx.globalAlpha = 1;
+      }; }
+
+    // ---------- pontos (gdot) viram sprite: um drawImage em vez de um caminho com arco ----------
+    // Partículas de fumaça, bolhas das câmaras, fauna, urubus e luzes de cenário: ~200 caminhos por quadro.
+    // No Android cada caminho anti-serrilhado custa bem mais que copiar uma imagem pronta.
+    var NMDOT = { on: true, spr: new Map(), col: new Map() };
+    function nmDotParse(col) {
+      let r = NMDOT.col.get(col); if (r) return r;
+      const m = /^rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*([\d.]+)\s*\)$/.exec(col);
+      r = m ? ['rgb(' + m[1] + ',' + m[2] + ',' + m[3] + ')', Math.max(0, Math.min(1, +m[4]))] : [col, 1];
+      if (NMDOT.col.size > 600) NMDOT.col.clear(); NMDOT.col.set(col, r); return r;
+    }
+    function nmDotSprite(base) {
+      let c = NMDOT.spr.get(base); if (c) return c;
+      c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d');
+      g.fillStyle = base; g.beginPath(); g.arc(16, 16, 15.5, 0, Math.PI * 2); g.fill();
+      if (NMDOT.spr.size > 160) NMDOT.spr.clear(); NMDOT.spr.set(base, c); return c;
+    }
+    { const _gd28 = gdot; gdot = function (x, y, r, col) {
+        if (!NMDOT.on || (window.NMAB && NMAB.ponto) || ctx.canvas !== canvas || NMVC.bake || typeof col !== 'string' || !(r < 14)) return _gd28.apply(this, arguments);
+        r = Math.max(0.5, r); const p = nmDotParse(col), ga = ctx.globalAlpha;
+        if (p[1] < 1) ctx.globalAlpha = ga * p[1];
+        ctx.drawImage(nmDotSprite(p[0]), x - r, y - r, r * 2, r * 2);
+        ctx.globalAlpha = ga;
+      }; }
+    // postes de energia caídos do cenário também viram bitmap (só a luz piscando some)
+    try { NMVC_T.pylon = 1; } catch (e) { }
+    window.NMDOT = NMDOT; window.NMWC = NMWC;
+
+    // painel A/B: as otimizações da 1.15.1 também podem ser desligadas para comparar no aparelho
+    try { NMAB_L.push(['chao', 'Otimização: chão em cache (condutos, sombras, anéis)'], ['muro', 'Otimização: muralha em imagem única'], ['ponto', 'Otimização: partículas como sprite']); } catch (e) { }
+    { const _pr28 = window.nmPerfReport; window.nmPerfReport = function () {
+        const r = _pr28.apply(this, arguments);
+        try { r.chao_cache = NMGL.builds + ' montagens • ' + NMGL.ms + ' ms'; r.muralhas_img = NMWC.n; r.muralhas_falha = NMWC.miss; } catch (e) { }
+        return r;
+      }; }
 
     function loop(now) {
       requestAnimationFrame(loop);
