@@ -9441,6 +9441,7 @@ inherits: false;
         }
       }
 
+      try { nmWallFxFlush(); } catch (e) { }
       if (gameMode === 'RAID') { activeZones.forEach(drawUapZoneTop); state.buildings.forEach(b => { if (b.pemT > 0 && b.hp > 0) drawOfflineTag(b); }); }
 
       // Selos #1, #2, #3... acima dos muros selecionados (desenhados por cima de tudo)
@@ -16124,17 +16125,23 @@ inherits: false;
       }; }
     window.NMGL = NMGL;
 
-    // ---------- cache vetorial (barreiras de Luz-Líquida, cenário, artes de prédio) vira ImageBitmap ----------
-    // Canvas pequenos não são acelerados no Chrome Android: cada drawImage reenviava a textura para a GPU.
-    // Com ~250 muralhas eram ~430 painéis de barreira por quadro. Como ImageBitmap a textura fica residente.
     function nmVcFree(c) { if (!c) return; if (typeof c.close === 'function') { try { c.close(); } catch (e) { } } else { c.width = c.height = 0; } }
-    { const _vb28 = nmVcBuild; nmVcBuild = function () {
-        const r = _vb28.apply(this, arguments);
-        if (r && r.c && window.createImageBitmap && !NMVC.noBitmap) {
-          const c = r.c;
-          createImageBitmap(c).then(bm => { if (r.c === c && c.width > 0) { r.c = bm; c.width = c.height = 0; } else { try { bm.close(); } catch (e) { } } }, () => { });
-        }
-        return r;
+
+    // ---------- efeitos das muralhas num passe aditivo único (modo Colônia) ----------
+    // Cada muralha alternava sprite normal → painel de barreira aditivo → brilho aditivo: com ~250 muralhas
+    // a GPU não conseguia agrupar nada. Na Colônia os efeitos das muralhas são guardados e desenhados juntos
+    // depois de todos os prédios (primeiro as barreiras, depois os brilhos). Na invasão segue o caminho antigo.
+    var NMWQ = { on: true, q: [], last: 0 };
+    { const _fx28 = nmsBuildingFx; nmsBuildingFx = function (b, info) {
+        if (NMWQ.on && info && info.arch === 'WALL' && gameMode === 'BASE' && ctx.canvas === canvas && !NMVC.bake) { NMWQ.q.push(arguments); return; }
+        return _fx28.apply(this, arguments);
+      };
+      window.nmWallFxFlush = function () {
+        const q = NMWQ.q; NMWQ.last = q.length; if (!q.length) return; NMWQ.q = [];
+        const glows = [], g0 = gglow;
+        gglow = function () { glows.push(arguments); };
+        try { for (const a of q) { try { _fx28.apply(null, a); } catch (e) { } } } finally { gglow = g0; }
+        if (glows.length) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const a of glows) gglow.apply(null, a); ctx.restore(); }
       }; }
 
     function loop(now) {
