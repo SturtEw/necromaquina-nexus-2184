@@ -1,9 +1,9 @@
 {
-  "version": "1.15.2",
+  "version": "1.15.3",
   "minClientVersion": "1.0.0",
   "patchNotesPT": [
-    "🧱 Muralhas: a imagem única de cada muralha agora fica pronta em poucos segundos também no celular (antes ficava na fila e o jogo voltava ao desenho antigo).",
-    "⏱ Novo TESTE AUTOMÁTICO em Perfil › Configurações › Diagnóstico: desliga um item por vez, mede o FPS e coloca o resultado no relatório (~90 s, com o celular parado na base)."
+    "⚡ Correção de desempenho: a paisagem (bioma) deixa de ser montada numa imagem única. No WebView do Android essa imagem não ficava na placa de vídeo e derrubava o jogo para ~10 FPS. O teste automático mostrou 45 FPS sem ela.",
+    "🧪 O teste automático não mexe mais na chave do bioma, então o resultado não se contamina."
   ],
   "balanceOverridesUrl": "https://raw.githubusercontent.com/SturtEw/necromaquina-nexus-2184/main/patches/balance_v1.json",
   "maintenanceMode": false,

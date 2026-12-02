@@ -1,3 +1,14 @@
+## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.15.3
+
+### ⚡ Correção de desempenho: bioma
+- O teste automático da 1.15.2 no POCO F7 achou a causa da lentidão:
+  - **45 FPS** enquanto a paisagem é desenhada direto dos blocos;
+  - **10 FPS** assim que ela vira imagem única (OffscreenCanvas → `transferToImageBitmap`), e fica assim até o fim do teste.
+- No WebView do Android essa imagem fica na memória comum, não na placa de vídeo, e é reenviada a cada quadro (~15 MB).
+- A imagem única do bioma agora fica **desligada**, e a paisagem é desenhada direto dos blocos.
+- A chave "Paisagem em imagem única" do painel A/B ainda permite religar para comparar.
+- O teste automático não mexe mais nessa chave.
+
 ## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.15.2
 
 ### 🧱 Muralhas

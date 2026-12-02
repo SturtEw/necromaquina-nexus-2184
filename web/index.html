@@ -10477,7 +10477,7 @@ inherits: false;
     // k9 • PRÉ-CARREGADOR PROGRESSIVO (estilo Clash of Clans) + OTA via GitHub
     // 5 etapas sequenciais com pausas de quadro: nada pesado é criado ao mesmo tempo.
     // =========================================================================
-    const NM_CLIENT_VERSION = '1.15.2';
+    const NM_CLIENT_VERSION = '1.15.3';
     const NM_REPO = 'SturtEw/necromaquina-nexus-2184';
     const NM_OTA_URL = `https://raw.githubusercontent.com/${NM_REPO}/main/version.json`;
     const NM_RELEASES_URL = `https://github.com/${NM_REPO}/releases/latest`;
@@ -16245,8 +16245,8 @@ inherits: false;
       const meas = async ms => { const fr = []; let last = performance.now(); const t0 = last;
         await new Promise(res => { function f(n) { fr.push(n - last); last = n; if (n - t0 < ms) requestAnimationFrame(f); else res(); } requestAnimationFrame(f); });
         fr.sort((a, b) => a - b); return { fps: Math.round(fr.length * 1000 / ms), med: Math.round(fr[fr.length >> 1]) }; };
-      const keys = ['bld', 'walls', 'hlb', 'fx', 'glow', 'shadow', 'terr', 'bio', 'props', 'atmo', 'sweep', 'smoke', 'ash', 'wild', 'chao', 'muro', 'ponto', 'dpr1'];
-      const prev = {}; NMAB_L.forEach(([k]) => { prev[k] = NMAB[k]; if (k !== 'hud' && NMAB[k]) nmAbSet(k, false); });
+      const keys = ['bld', 'walls', 'hlb', 'fx', 'glow', 'shadow', 'terr', 'props', 'atmo', 'sweep', 'smoke', 'ash', 'wild', 'chao', 'muro', 'ponto', 'dpr1'];
+      const prev = {}; NMAB_L.forEach(([k]) => { prev[k] = NMAB[k]; if (k !== 'hud' && k !== 'bio' && NMAB[k]) nmAbSet(k, false); });
       const out = {};
       try {
         say('⏱ teste automático: aquecendo…'); await wait(2500);
@@ -16260,7 +16260,7 @@ inherits: false;
         }
         b = await meas(2500); out.base_fim = b.fps + 'fps/' + b.med + 'ms';
       } finally {
-        NMAB_L.forEach(([k]) => { if (k !== 'hud' && !!NMAB[k] !== !!prev[k]) nmAbSet(k, !!prev[k]); });
+        NMAB_L.forEach(([k]) => { if (k !== 'hud' && k !== 'bio' && !!NMAB[k] !== !!prev[k]) nmAbSet(k, !!prev[k]); });
         NMBENCH.running = false; NMBENCH.res = out; NMBENCH.at = Date.now();
       }
       say('✅ teste automático pronto — copie o relatório');
@@ -16284,6 +16284,15 @@ inherits: false;
         if (NMBENCH.res) r.teste_auto = NMBENCH.res;
         return r;
       }; }
+
+    // =========================================================================
+    // k30 • 1.15.3 — BIOMA DIRETO DOS BLOCOS (sem imagem única composta)
+    // Teste automático no POCO F7 (1.15.2): 45 FPS enquanto o bioma era desenhado direto dos blocos e
+    // 10 FPS assim que a imagem única (OffscreenCanvas → transferToImageBitmap) ficava pronta. No WebView
+    // do Android essa imagem não fica na GPU e é reenviada a cada quadro (~15 MB). Fica desligada;
+    // a chave “bioma” do painel A/B ainda permite religar para comparar.
+    // =========================================================================
+    try { NMBC.off = true; NMBC.job = null; NMAB.bio = 1; if (NMBC.bm) { try { NMBC.bm.close(); } catch (e) { } NMBC.bm = null; } } catch (e) { }
 
     function loop(now) {
       requestAnimationFrame(loop);
