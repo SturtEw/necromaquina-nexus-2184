@@ -1,9 +1,11 @@
 {
-  "version": "1.15.3",
+  "version": "1.16.0",
   "minClientVersion": "1.0.0",
   "patchNotesPT": [
-    "⚡ Correção de desempenho: a paisagem (bioma) deixa de ser montada numa imagem única. No WebView do Android essa imagem não ficava na placa de vídeo e derrubava o jogo para ~10 FPS. O teste automático mostrou 45 FPS sem ela.",
-    "🧪 O teste automático não mexe mais na chave do bioma, então o resultado não se contamina."
+    "🧱 Só modelos HD: a opção 'Clássico' saiu. Destroços e Torre do Enclave danificada ganharam modelo do Blender.",
+    "🧹 Limpeza: ~75 KB de código antigo removidos (desenho clássico e 25 funções substituídas que não rodavam mais).",
+    "⏱ Teste automático corrigido: fecha o painel de Configurações antes de medir (com ele aberto o celular não desenha o jogo) e conta as operações de desenho por quadro.",
+    "↩️ A imagem única do bioma volta a ficar ligada: a queda medida na 1.15.2 vinha do painel fechando no meio do teste."
   ],
   "balanceOverridesUrl": "https://raw.githubusercontent.com/SturtEw/necromaquina-nexus-2184/main/patches/balance_v1.json",
   "maintenanceMode": false,

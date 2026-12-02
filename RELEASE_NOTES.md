@@ -1,3 +1,34 @@
+## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.16.0
+
+### 🧱 Só modelos HD
+- A opção **Modelos 3D/2.5D: Clássico** saiu das configurações. Quem estava no Clássico passa para o HD.
+- Os últimos itens que dependiam do desenho clássico ganharam modelo do Blender:
+  - **Destroços:** a Ruptura (pedra escura com cristais violeta) e a Sucata de Inquisidores (blindagem vermelha retorcida);
+  - **Torre do Enclave danificada (Nv. 0):** bunker rachado, mastro tombado e antena caída.
+- Nos primeiros segundos, enquanto os sprites carregam, prédios e tropas aparecem como silhuetas simples.
+
+### 🧹 Revisão de código
+- Cerca de 75 KB removidos do jogo (1,43 MB → 1,36 MB):
+  - **Desenho clássico:** prédios, tropas, Hangar, Bastião e a Torre do Enclave vetorial.
+  - **25 funções originais:** foram substituídas por versões novas e nunca mais rodavam. Cada uma foi conferida com um rastreador em testes de base, invasão, menus, muralhas e Torre de Interferência.
+  - **Mantidas:** 4 funções da lista inicial, porque rodam durante a abertura do jogo (`getStorageCaps`, `nmDprCap`, `nmQualitySync`, `tone`).
+- **Duplicações:** nenhuma função declarada duas vezes.
+- **Travamentos:** nenhum laço infinito encontrado.
+- **Barra de recursos:** a barra, atualizada 5×/s, só reescreve o estilo quando o valor muda.
+
+### ⏱ Teste automático corrigido
+- O painel de Configurações cobre o jogo inteiro. Com ele aberto, o celular para de desenhar a cena e o FPS sobe para 45–60.
+- Na 1.15.2 o teste começou com o painel aberto e a queda para 10 FPS veio quando ele fechou, não do bioma.
+- Agora o teste fecha o painel sozinho e mostra o progresso num selo pequeno no alto da tela.
+- O relatório ganha `ops`: operações de desenho por quadro (desenhos de imagem, preenchimentos, traços).
+
+### ↩️ Bioma
+- A desativação da imagem única do bioma (1.15.3) foi desfeita, porque a causa era outra.
+- A chave continua no painel A/B e entra no teste automático.
+
+### 📦 Dados Extras HD v5
+- O pacote foi refeito com destroços e Torre do Enclave danificada. A v4 fica desativada até você atualizar em Perfil › Configurações › Dados Extras HD.
+
 ## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.15.3
 
 ### ⚡ Correção de desempenho: bioma
