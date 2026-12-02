@@ -1,11 +1,8 @@
 {
-  "version": "1.16.0",
+  "version": "1.16.1",
   "minClientVersion": "1.0.0",
   "patchNotesPT": [
-    "🧱 Só modelos HD: a opção 'Clássico' saiu. Destroços e Torre do Enclave danificada ganharam modelo do Blender.",
-    "🧹 Limpeza: ~75 KB de código antigo removidos (desenho clássico e 25 funções substituídas que não rodavam mais).",
-    "⏱ Teste automático corrigido: fecha o painel de Configurações antes de medir (com ele aberto o celular não desenha o jogo) e conta as operações de desenho por quadro.",
-    "↩️ A imagem única do bioma volta a ficar ligada: a queda medida na 1.15.2 vinha do painel fechando no meio do teste."
+    "⏱ Teste automático mais fino: separa o sprite dos prédios, os selos de coleta e as barras de obra, e cada grupo de prédios (defesas, coletores/armazéns, Núcleo e grandes). Também conta textos desenhados por quadro."
   ],
   "balanceOverridesUrl": "https://raw.githubusercontent.com/SturtEw/necromaquina-nexus-2184/main/patches/balance_v1.json",
   "maintenanceMode": false,

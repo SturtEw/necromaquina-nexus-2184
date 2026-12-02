@@ -8208,7 +8208,7 @@ inherits: false;
       // Andaime de vergalhão e chapa corrugada durante a obra + barra de progresso diegética
       if (isUpgrading && b.batchId && (b.batchIndex || 0) > 0) {
         drawScaffoldCage(b);
-      } else if (isUpgrading) {
+      } else if (isUpgrading && !(window.NMAB && NMAB.badge)) {
         drawScaffoldCage(b);
         const rem = Math.max(0, (b.upgradeEndTime - Date.now()) / 1000);
         const pct = Math.min(1, Math.max(0.05, 1 - rem / b.upgradeDuration));
@@ -8220,7 +8220,7 @@ inherits: false;
       }
 
       // Selo flutuante de coleta
-      if (gameMode === 'BASE' && !isUpgrading && (b.category === 'RESOURCE_CRYPTO' || b.category === 'RESOURCE_NUTRIENT') && b.readyAmount >= 25) {
+      if (gameMode === 'BASE' && !isUpgrading && !(window.NMAB && NMAB.badge) && (b.category === 'RESOURCE_CRYPTO' || b.category === 'RESOURCE_NUTRIENT') && b.readyAmount >= 25) {
         const bob = Math.sin(performance.now() / 240) * 4;
         const badgeY = pos.y - bh - 26 + bob;
         gglow(pos.x, badgeY - 2, 26, b.color, 0.3);
@@ -9746,7 +9746,7 @@ inherits: false;
     // k9 • PRÉ-CARREGADOR PROGRESSIVO (estilo Clash of Clans) + OTA via GitHub
     // 5 etapas sequenciais com pausas de quadro: nada pesado é criado ao mesmo tempo.
     // =========================================================================
-    const NM_CLIENT_VERSION = '1.16.0';
+    const NM_CLIENT_VERSION = '1.16.1';
     const NM_REPO = 'SturtEw/necromaquina-nexus-2184';
     const NM_OTA_URL = `https://raw.githubusercontent.com/${NM_REPO}/main/version.json`;
     const NM_RELEASES_URL = `https://github.com/${NM_REPO}/releases/latest`;
@@ -15441,7 +15441,7 @@ inherits: false;
       const meas = async ms => { const fr = []; let last = performance.now(); const t0 = last;
         await new Promise(res => { function f(n) { fr.push(n - last); last = n; if (n - t0 < ms) requestAnimationFrame(f); else res(); } requestAnimationFrame(f); });
         fr.sort((a, b) => a - b); return { fps: Math.round(fr.length * 1000 / ms), med: Math.round(fr[fr.length >> 1]) }; };
-      const keys = ['bld', 'walls', 'hlb', 'fx', 'glow', 'shadow', 'terr', 'bio', 'props', 'atmo', 'sweep', 'smoke', 'ash', 'wild', 'chao', 'muro', 'ponto', 'dpr1'];
+      const keys = ['bld', 'walls', 'bspr', 'badge', 'gdef', 'gres', 'gbig', 'hlb', 'fx', 'glow', 'shadow', 'terr', 'bio', 'props', 'atmo', 'sweep', 'smoke', 'ash', 'wild', 'chao', 'muro', 'ponto', 'dpr1'];
       const prev = {}; NMAB_L.forEach(([k]) => { prev[k] = NMAB[k]; if (k !== 'hud' && NMAB[k]) nmAbSet(k, false); });
       const out = {};
       try {
@@ -15449,7 +15449,7 @@ inherits: false;
         let b = await meas(3000); out.base = b.fps + 'fps/' + b.med + 'ms';
         // operações de desenho por quadro (o que mais pesa no celular)
         { const P = CanvasRenderingContext2D.prototype, cnt = {}, o = {};
-          for (const m of ['drawImage', 'fill', 'stroke', 'fillRect', 'save']) { o[m] = P[m]; P[m] = function () { if (this.canvas === canvas) cnt[m] = (cnt[m] || 0) + 1; return o[m].apply(this, arguments); }; }
+          for (const m of ['drawImage', 'fill', 'stroke', 'fillRect', 'fillText', 'strokeText', 'save']) { o[m] = P[m]; P[m] = function () { if (this.canvas === canvas) cnt[m] = (cnt[m] || 0) + 1; return o[m].apply(this, arguments); }; }
           let f = 0; await new Promise(res => { const t0 = performance.now(); function g() { f++; if (performance.now() - t0 < 1500) requestAnimationFrame(g); else res(); } requestAnimationFrame(g); });
           for (const m in o) P[m] = o[m];
           out.ops = Object.keys(cnt).map(k => k + ' ' + Math.round(cnt[k] / f)).join(' • '); }
@@ -15502,6 +15502,25 @@ inherits: false;
         if (b && b.category === 'DEBRIS') return _bi31.call(this, Object.assign({}, b, { level: b.variant === 'rift' ? 1 : 2 }));
         return _bi31.apply(this, arguments);
       }; }
+
+    // =========================================================================
+    // k32 • 1.16.1 — teste automático mais fino (o que dentro dos prédios pesa no celular)
+    // 1.16.0 no POCO F7: esconder todos os prédios → 46 FPS; só as muralhas → 13 FPS. O custo está nos
+    // ~50 prédios que não são muralha. Estas chaves separam sprite, selos/barras e grupos de prédios.
+    // =========================================================================
+    try {
+      NMAB_L.push(['bspr', 'Teste: prédios sem o sprite (só sobreposições)'], ['badge', 'Teste: sem selos de coleta/barras de obra'],
+        ['gdef', 'Teste: esconder defesas'], ['gres', 'Teste: esconder coletores e armazéns'], ['gbig', 'Teste: esconder Núcleo, Enclave, Hangar, Bastião, Laboratório, Doca']);
+      const GRP = { gdef: c => c === 'DEFENSE' || c === 'JAMMER', gres: c => /^(RESOURCE|STORAGE)_/.test(c), gbig: c => !/^(RESOURCE|STORAGE)_/.test(c) && c !== 'DEFENSE' && c !== 'JAMMER' && c !== 'WALL' && c !== 'DEBRIS' };
+      const _dsb32 = drawSalvageBuilding; drawSalvageBuilding = function (b) {
+        if (b) for (const k in GRP) if (NMAB[k] && GRP[k](b.category)) return;
+        return _dsb32.apply(this, arguments);
+      };
+      const _ndb32 = nmsDrawBuilding; nmsDrawBuilding = function (b) {
+        if (NMAB.bspr && b && b.category !== 'WALL') return true;
+        return _ndb32.apply(this, arguments);
+      };
+    } catch (e) { }
 
     function loop(now) {
       requestAnimationFrame(loop);

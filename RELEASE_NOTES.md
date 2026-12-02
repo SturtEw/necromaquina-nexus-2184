@@ -1,3 +1,15 @@
+## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.16.1
+
+### ⏱ Teste automático mais fino
+- A 1.16.0 no POCO F7 mostrou que esconder **todos os prédios** leva o jogo de 11 para **46 FPS**, enquanto esconder **só as muralhas** fica em 13 FPS. Então o custo está nos ~50 prédios que não são muralha.
+- Novas chaves no teste e no painel A/B:
+  - prédios **sem o sprite** (só as sobreposições);
+  - **sem selos de coleta** (HASH/BIO) e **barras de obra**;
+  - esconder **defesas**;
+  - esconder **coletores e armazéns**;
+  - esconder **Núcleo, Enclave e demais prédios grandes**.
+- O campo `ops` passa a contar também os textos desenhados por quadro.
+
 ## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.16.0
 
 ### 🧱 Só modelos HD
