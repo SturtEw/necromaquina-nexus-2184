@@ -15359,7 +15359,9 @@ inherits: false;
           ctx.save(); ctx.globalCompositeOperation = 'lighter'; gglow(gx, gy, 11, gcol, 0.45); ctx.restore();
         }, false);
         NMK24.bud = NMVC.budget; NMVC.budget = saved; ctx.restore();
-        if (!ok) { NMWC.miss++; return _fx28.apply(this, arguments); }
+        // 1.16.2: sem a imagem pronta, a muralha fica sem a luz por um instante. O desenho vetorial antigo custava
+        // ~2 ms por muralha; com centenas delas o quadro passava de 300 ms e quase nada era montado (espiral de lentidão).
+        if (!ok) { NMWC.miss++; return; }
         NMWC.n++;
       }; }
     // ---------- fumaça do cenário: no máximo ~70 partículas desenhadas por quadro ----------
