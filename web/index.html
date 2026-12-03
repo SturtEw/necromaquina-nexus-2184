@@ -9746,7 +9746,7 @@ inherits: false;
     // k9 • PRÉ-CARREGADOR PROGRESSIVO (estilo Clash of Clans) + OTA via GitHub
     // 5 etapas sequenciais com pausas de quadro: nada pesado é criado ao mesmo tempo.
     // =========================================================================
-    const NM_CLIENT_VERSION = '1.16.1';
+    const NM_CLIENT_VERSION = '1.16.2';
     const NM_REPO = 'SturtEw/necromaquina-nexus-2184';
     const NM_OTA_URL = `https://raw.githubusercontent.com/${NM_REPO}/main/version.json`;
     const NM_RELEASES_URL = `https://github.com/${NM_REPO}/releases/latest`;
@@ -15214,7 +15214,7 @@ inherits: false;
     // muralhas. Tudo isso é estático: vira 2 imagens do tamanho da base, refeitas só quando um prédio
     // muda. Por quadro ficam 2 desenhos + 2 traços tracejados (pulso de energia unificado por cor).
     // =========================================================================
-    var NMGL = { sig: '', fr: -99, cond: null, shad: null, x0: 0, y0: 0, s: 1, w: 0, h: 0, off: false, builds: 0, ms: 0, dash: null };
+    var NMGL = { sig: '', fr: -99, all: null, hasShad: false, x0: 0, y0: 0, s: 1, w: 0, h: 0, off: false, builds: 0, ms: 0, dash: null };
     window.NMGL_W = false; window.NMGL_R = false;            // sombras de contato das muralhas já estão na imagem
     function nmGlSig() {
       const o = gp(0, 0);
@@ -15225,7 +15225,7 @@ inherits: false;
     function nmGlBuild() {
       const t0 = performance.now(), G = GRID_SIZE, m = 4, pts = [gp(-m, -m), gp(G + m, -m), gp(-m, G + m), gp(G + m, G + m)];
       const x0 = Math.min(...pts.map(p => p[0])), x1 = Math.max(...pts.map(p => p[0])), y0 = Math.min(...pts.map(p => p[1])) - 60, y1 = Math.max(...pts.map(p => p[1]));
-      let s = 1; while ((x1 - x0) * s > 2048 || (y1 - y0) * s > 2048) s *= 0.9;
+      let s = 1; while ((x1 - x0) * s > 1400 || (y1 - y0) * s > 1400) s *= 0.9;   // 1.16.2: uma camada só, menor (memória de GPU)
       const W = Math.ceil((x1 - x0) * s), H = Math.ceil((y1 - y0) * s);
       const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
       const core = state.buildings.find(b => b.category === 'CORE' && b.hp > 0);
@@ -15278,15 +15278,20 @@ inherits: false;
           const cx = NMZ.ox + (b.gx - b.gy) * (TILE_W / 2), cy = NMZ.oy + (b.gx + b.gy) * (TILE_H / 2), hw = (b.size || 1) * 0.5 * TILE_W * 0.98, hh = (b.size || 1) * 0.5 * TILE_H * 0.98;
           rg.strokeStyle = `rgba(${NMZ_TIER[nmzTierIdx(b.level)]},.62)`; rg.beginPath(); rg.moveTo(cx - hw, cy); rg.lineTo(cx, cy - hh); rg.lineTo(cx + hw, cy); rg.lineTo(cx, cy + hh); rg.closePath(); rg.stroke();
         }
-        Object.assign(NMGL, { x0, y0, s, w: W, h: H, cond: cc, shad: sc, ring: rc, dash }); NMGL.builds++;
-        if (window.createImageBitmap) for (const [k, c] of [['cond', cc], ['shad', sc], ['ring', rc]]) if (c) createImageBitmap(c).then(bm => { if (NMGL[k] === c) { NMGL[k] = bm; c.width = c.height = 0; } else { try { bm.close(); } catch (e) { } } }, () => { });
+        // 1.16.2: condutos + sombras + anéis numa imagem só (antes eram 3 de ~7,6 MB cada)
+        const fc = mk(), fg = fc.getContext('2d');
+        if (cc) fg.drawImage(cc, 0, 0); if (sc) fg.drawImage(sc, 0, 0); fg.globalAlpha = 0.26 / 0.62; fg.drawImage(rc, 0, 0); fg.globalAlpha = 1;
+        for (const c of [cc, sc, rc]) if (c) c.width = c.height = 0;
+        const old = NMGL.all; Object.assign(NMGL, { x0, y0, s, w: W, h: H, all: fc, hasShad: !!sc, dash }); NMGL.builds++;
+        if (old && typeof old.close === 'function') { try { old.close(); } catch (e) { } }
+        if (window.createImageBitmap) createImageBitmap(fc).then(bm => { if (NMGL.all === fc) { NMGL.all = bm; fc.width = fc.height = 0; } else { try { bm.close(); } catch (e) { } } }, () => { });
       } finally { ctx = old; NMGL.ms = +(performance.now() - t0).toFixed(1); }
     }
     function nmGlReady() {
       if (NMGL.off || (window.NMAB && NMAB.chao) || !state || !state.buildings) return false;
       if (NMZ.frames - NMGL.fr >= 20 || !NMGL.sig) {
         NMGL.fr = NMZ.frames; const sig = nmGlSig();
-        if (sig !== NMGL.sig) { NMGL.sig = sig; try { nmGlBuild(); } catch (e) { NMGL.cond = NMGL.shad = null; NMGL.off = true; } }
+        if (sig !== NMGL.sig) { NMGL.sig = sig; try { nmGlBuild(); } catch (e) { NMGL.all = null; NMGL.off = true; } }
       }
       return true;
     }
@@ -15294,8 +15299,8 @@ inherits: false;
 
     { const _ec28 = drawEnergyConduits; drawEnergyConduits = function () {
         if (GFX.flat || !nmGlReady()) return _ec28.apply(this, arguments);
-        if (!NMGL.cond) return;
-        nmGlBlit(NMGL.cond);
+        if (!NMGL.all) return;
+        nmGlBlit(NMGL.all); window.NMGL_R = true;
         const t = performance.now() / 1000;
         ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineJoin = 'round';
         ctx.setLineDash([4, 18]); ctx.lineDashOffset = -(t * 34); ctx.lineWidth = 2.4;
@@ -15305,10 +15310,9 @@ inherits: false;
     { const _cs28 = drawCastShadows; drawCastShadows = function () {
         // se um dia houver atlas de sombras em sprite, segue no caminho antigo
         const spriteShadows = nmsOK() && NMS.man && NMS.man.files_s && NMS.man.files_s.length;
-        if (spriteShadows || !(GFX.shadows > 0) || !nmGlReady() || !NMGL.shad) { window.NMGL_W = window.NMGL_R = false; return _cs28.apply(this, arguments); }
-        window.NMGL_W = true;
-        nmGlBlit(NMGL.shad);
-        if (NMGL.ring) { const a = NMZ.state === 'out' ? 0.62 : NMZ.state === 'in' ? 0.16 : 0.26; ctx.save(); ctx.globalAlpha = a / 0.62; nmGlBlit(NMGL.ring); ctx.restore(); window.NMGL_R = true; }
+        if (spriteShadows || !(GFX.shadows > 0) || !nmGlReady() || !NMGL.all || !NMGL.hasShad) { window.NMGL_W = false; window.NMGL_R = !!(NMGL.all && nmGlReady()); return _cs28.apply(this, arguments); }
+        window.NMGL_W = window.NMGL_R = true;
+        if (GFX.flat) nmGlBlit(NMGL.all);                   // sem condutos a camada não foi desenhada antes
         if (typeof activeUnits !== 'undefined' && activeUnits.length) {
           const path = new Path2D(); let n = 0;
           for (const u of activeUnits) {
@@ -15441,7 +15445,7 @@ inherits: false;
       const meas = async ms => { const fr = []; let last = performance.now(); const t0 = last;
         await new Promise(res => { function f(n) { fr.push(n - last); last = n; if (n - t0 < ms) requestAnimationFrame(f); else res(); } requestAnimationFrame(f); });
         fr.sort((a, b) => a - b); return { fps: Math.round(fr.length * 1000 / ms), med: Math.round(fr[fr.length >> 1]) }; };
-      const keys = ['bld', 'walls', 'bspr', 'badge', 'gdef', 'gres', 'gbig', 'hlb', 'fx', 'glow', 'shadow', 'terr', 'bio', 'props', 'atmo', 'sweep', 'smoke', 'ash', 'wild', 'chao', 'muro', 'ponto', 'dpr1'];
+      const keys = ['atlas', 'bld', 'walls', 'bspr', 'badge', 'gdef', 'gres', 'gbig', 'hlb', 'fx', 'glow', 'shadow', 'terr', 'bio', 'props', 'atmo', 'sweep', 'smoke', 'ash', 'wild', 'chao', 'muro', 'ponto', 'dpr1'];
       const prev = {}; NMAB_L.forEach(([k]) => { prev[k] = NMAB[k]; if (k !== 'hud' && NMAB[k]) nmAbSet(k, false); });
       const out = {};
       try {
@@ -15521,6 +15525,89 @@ inherits: false;
         return _ndb32.apply(this, arguments);
       };
     } catch (e) { }
+
+    // =========================================================================
+    // k33 • 1.16.2 — ATLAS DE CENA (memória de GPU)
+    // Medido: a cada quadro o jogo usava ~71 MB de texturas (páginas de atlas 2048² inteiras, camadas do chão)
+    // e com o pacote HD passava de 100 MB. No WebView do Android isso estoura a cota de texturas do canvas e
+    // tudo é reenviado à GPU a cada quadro (3–11 FPS). A base usa só ~107 sprites (~1 Mpx): eles são copiados
+    // para UMA imagem pequena montada em tempo de execução e desenhados dela; as páginas grandes deixam de ser
+    // tocadas por quadro. Sprite novo (tropa que entrou, prédio evoluído) cai no caminho antigo até a próxima montagem.
+    // =========================================================================
+    var NMSA = { on: true, img: null, map: new Map(), used: new Map(), chk: 0, lastBuild: -1e9, builds: 0, ms: 0, w: 0, h: 0, miss: 0, hit: 0, n: 0 };
+    function nmSaBuild() {
+      const t0 = performance.now(), now = NMZ.frames, items = [];
+      for (const [id, f] of NMSA.used) {
+        if (now - f > 900) { NMSA.used.delete(id); continue; }       // fora de uso há ~15 s
+        const i = id.indexOf('|'), g = id.slice(0, i), key = id.slice(i + 1), e = nmsEntry(g, key);
+        const im = e && NMS.img[g] && NMS.img[g][e[0]];
+        if (!im || !(im.naturalWidth || im.width)) continue;
+        items.push({ id, e, im, w: Math.ceil(e[3]), h: Math.ceil(e[4]) });
+      }
+      if (!items.length) return;
+      items.sort((a, b) => b.h - a.h);
+      // prateleiras: largura até 2048, altura até 2048 (o que não couber segue no caminho antigo)
+      const PAD = 2, MAXW = 2048, MAXH = 2048;
+      const area = items.reduce((s, it) => s + (it.w + PAD) * (it.h + PAD), 0);
+      let W = 256; while (W < MAXW && W * W < area * 1.25) W *= 2;
+      let x = 0, y = 0, rowH = 0; const pos = [];
+      for (const it of items) {
+        if (it.w + PAD > W) continue;
+        if (x + it.w + PAD > W) { x = 0; y += rowH; rowH = 0; }
+        if (y + it.h + PAD > MAXH) break;
+        pos.push([it, x, y]); x += it.w + PAD; rowH = Math.max(rowH, it.h + PAD);
+      }
+      const H = Math.min(MAXH, y + rowH);
+      if (!pos.length || H <= 0) return;
+      const c = document.createElement('canvas'); c.width = W; c.height = H;
+      const g = c.getContext('2d'); if (!g) return;
+      const map = new Map();
+      for (const [it, px, py] of pos) {
+        try { g.drawImage(it.im, it.e[1], it.e[2], it.e[3], it.e[4], px, py, it.e[3], it.e[4]); map.set(it.id, [px, py]); } catch (e) { }
+      }
+      NMSA.builds++; NMSA.ms = +(performance.now() - t0).toFixed(1); NMSA.lastBuild = performance.now();
+      const swap = img => { const old = NMSA.img; NMSA.img = img; NMSA.map = map; NMSA.w = W; NMSA.h = H; NMSA.n = map.size;
+        if (old && old !== img) { if (typeof old.close === 'function') { try { old.close(); } catch (e) { } } else { old.width = old.height = 0; } } };
+      if (window.createImageBitmap) createImageBitmap(c).then(bm => { swap(bm); c.width = c.height = 0; }, () => swap(c));
+      else swap(c);
+    }
+    { const _bl33 = nmsBlit; nmsBlit = function (grp, key, x, y, sc, flip, alpha) {
+        if (!NMSA.on || (window.NMAB && NMAB.atlas) || ctx.canvas !== canvas || (grp !== 'b' && grp !== 'u')) return _bl33.apply(this, arguments);
+        const id = grp + '|' + key;
+        NMSA.used.set(id, NMZ.frames);
+        // a cada ~0,5 s: se houver sprite em uso fora do atlas de cena, remonta (no máximo 1×/1,5 s)
+        if (NMZ.frames - NMSA.chk > 30) {
+          NMSA.chk = NMZ.frames;
+          if (performance.now() - NMSA.lastBuild > 1500) { for (const k of NMSA.used.keys()) if (!NMSA.map.has(k)) { nmSaBuild(); break; } }
+        }
+        const p = NMSA.img && NMSA.map.get(id);
+        if (!p) { NMSA.miss++; return _bl33.apply(this, arguments); }
+        const e = nmsEntry(grp, key); if (!e) return null;
+        NMSA.hit++;
+        const im = NMSA.img, sx = p[0], sy = p[1], w = e[3], h = e[4], ox = e[5], oy = e[6];
+        const ga = ctx.globalAlpha; if (alpha != null) ctx.globalAlpha = ga * alpha;
+        let dx = ox * sc, dy = y + oy * sc;
+        if (flip) {
+          ctx.translate(x, 0); ctx.scale(-1, 1);
+          ctx.drawImage(im, sx, sy, w, h, dx, dy, w * sc, h * sc);
+          ctx.scale(-1, 1); ctx.translate(-x, 0);
+        } else {
+          dx += x;
+          if (NMZ.crisp && grp !== 'u') { const Z = RENDER_DPR * camZoom, cx = RENDER_DPR * camX, cy = RENDER_DPR * camY; dx = (Math.round(dx * Z + cx) - cx) / Z; dy = (Math.round(dy * Z + cy) - cy) / Z; }
+          ctx.drawImage(im, sx, sy, w, h, dx, dy, w * sc, h * sc);
+        }
+        ctx.globalAlpha = ga;
+        return e;
+      }; }
+    // trocou o pacote (padrão ↔ HD) ou recarregou o atlas: a imagem de cena precisa ser refeita
+    { const _nl33 = nmsLoad; nmsLoad = function () { NMSA.map = new Map(); NMSA.lastBuild = -1e9; return _nl33.apply(this, arguments); }; }
+    try { NMAB_L.push(['atlas', 'Otimização: atlas de cena (sprites em uso numa imagem só)']); } catch (e) { }
+    { const _pr33 = window.nmPerfReport; window.nmPerfReport = function () {
+        const r = _pr33.apply(this, arguments);
+        try { r.atlas_cena = `${NMSA.n} sprites • ${NMSA.w}x${NMSA.h} • ${(NMSA.w * NMSA.h * 4 / 1048576).toFixed(1)} MB • ${NMSA.builds} montagens • ${NMSA.ms} ms`; r.atlas_cena_falha = NMSA.miss; } catch (e) { }
+        return r;
+      }; }
+    window.NMSA = NMSA;
 
     function loop(now) {
       requestAnimationFrame(loop);
