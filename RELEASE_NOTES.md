@@ -1,3 +1,30 @@
+## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.16.2
+
+### 🎯 Causa da lentidão: memória de textura
+- Teste automático da 1.16.1 com o pacote HD: **3 FPS** (no pacote padrão eram 11).
+- Esconder só os sprites dos prédios levou a 16 FPS. Resolução, efeitos e número de muralhas quase não mudaram nada.
+- Medido no notebook com uma base de ~250 prédios: o jogo usava **~71 MB de imagens a cada quadro**:
+  - páginas de atlas 2048² inteiras: 15,3 + 6,5 MB;
+  - bioma: 13,5 MB;
+  - três camadas de chão: 3 × 7,6 MB;
+  - outras.
+- Com o HD passava de 100 MB. No WebView do Android isso estoura a cota de texturas do canvas e tudo é reenviado à placa de vídeo a cada quadro.
+
+### 🧩 Atlas de cena (como fazem os jogos de base para celular)
+- A base usa só ~100 sprites (~1 megapixel). Eles são copiados para **uma imagem pequena** montada na hora: ~4 MB no pacote padrão, até 16 MB no HD.
+- As páginas grandes deixam de ser usadas a cada quadro.
+- Sprite novo (tropa que entrou, prédio evoluído) usa o caminho antigo por até 1,5 s, até a próxima montagem.
+- Nova chave no painel A/B e no teste automático: **atlas de cena**.
+- O relatório mostra `atlas_cena`.
+
+### 🟫 Chão em uma camada só
+- Condutos de energia, sombras e anéis de nível viram **uma** imagem de ~3 MB, antes eram três de 7,6 MB.
+
+### 🧱 Muralhas sem espiral de lentidão
+- Sem a imagem pronta, a muralha caía no desenho vetorial antigo, que custa ~2 ms por muralha.
+- Com centenas de muralhas o quadro passava de 300 ms, quase nada era montado, e a lentidão se alimentava.
+- Agora a muralha fica sem a luz por um instante até a imagem ficar pronta.
+
 ## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.16.1
 
 ### ⏱ Teste automático mais fino
