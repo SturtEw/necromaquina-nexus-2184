@@ -8589,7 +8589,7 @@ inherits: false;
         <div class="gfx-presets">${Object.entries(GFX_PRESETS).map(([id, p]) => `<button type="button" class="gfx-pre ${GFX.preset === id ? 'on' : ''}" onclick="applyGfxPreset('${id}')">
           <b>${id === 'perf' ? '🔋' : id === 'bal' ? '⚖️' : id === 'turbo' ? '🔥' : '✨'} ${p.label}</b><small>${p.sub}</small><em>${Math.round(p.scale * 100)}% • ${p.fps} FPS • sombras ${['off', 'simples', 'completas'][p.shadows]}</em></button>`).join('')}</div>
         <div class="gfx-row"><span>Escala de Resolução</span>${seg('scale', [[0.5, '50%'], [0.75, '75%'], [0.8, '80%'], [1, '100%']])}</div>
-        <div class="gfx-row"><span>Taxa de Quadros</span>${seg('fps', [[30, '30 FPS'], [60, '60 FPS']])}</div>
+        <div class="gfx-row"><span>Taxa de Quadros</span>${seg('fps', [[30, '30'], [60, '60'], [90, '90'], [120, '120 FPS']])}</div>
         <div class="gfx-row"><span>Qualidade de Sombras</span>${seg('shadows', [[0, 'Desativadas'], [1, 'Simples'], [2, 'Completas']])}</div>
         <div class="gfx-row"><span>Vida Ambiente & Partículas</span>${seg('vfx', [[0, 'Desativado'], [1, 'Reduzido'], [2, 'Completo']])}</div>
         <div class="gfx-row"><span>Terreno</span>${seg('flat', [[true, 'Plano (rápido)'], [false, 'Detalhado']])}</div>
@@ -9746,7 +9746,7 @@ inherits: false;
     // k9 • PRÉ-CARREGADOR PROGRESSIVO (estilo Clash of Clans) + OTA via GitHub
     // 5 etapas sequenciais com pausas de quadro: nada pesado é criado ao mesmo tempo.
     // =========================================================================
-    const NM_CLIENT_VERSION = '1.16.3';
+    const NM_CLIENT_VERSION = '1.17.0';
     const NM_REPO = 'SturtEw/necromaquina-nexus-2184';
     const NM_OTA_URL = `https://raw.githubusercontent.com/${NM_REPO}/main/version.json`;
     const NM_RELEASES_URL = `https://github.com/${NM_REPO}/releases/latest`;
@@ -15622,6 +15622,37 @@ inherits: false;
         return r;
       }; }
     window.NMSA = NMSA;
+
+    // =========================================================================
+    // k34 • 1.17.0 — TAXA DE QUADROS 90/120
+    // O WebView entrega 60 quadros/s por padrão. A opção “Taxa de Quadros” agora vai até 120 e pede ao app
+    // Android o modo de tela correspondente (NexusAndroid.setRefreshRate). App antigo sem a ponte: fica em 60.
+    // =========================================================================
+    var NMHZ = { asked: 0, info: null };
+    function nmHzInfo() {
+      try { if (window.NexusAndroid && typeof NexusAndroid.displayInfo === 'function') NMHZ.info = JSON.parse(NexusAndroid.displayInfo() || '{}'); } catch (e) { }
+      return NMHZ.info;
+    }
+    function nmHzSync() {
+      const want = Math.max(60, GFX.fps || 60);
+      if (NMHZ.asked === want) return;
+      NMHZ.asked = want;
+      try { if (window.NexusAndroid && typeof NexusAndroid.setRefreshRate === 'function') NexusAndroid.setRefreshRate(want); } catch (e) { }
+      setTimeout(nmHzInfo, 600);
+    }
+    { const _ag34 = applyGfx; applyGfx = function () { const r = _ag34.apply(this, arguments); try { nmHzSync(); } catch (e) { } return r; }; }
+    setTimeout(() => { try { nmHzSync(); nmHzInfo(); } catch (e) { } }, 1500);
+    { const _pr34 = window.nmPerfReport; window.nmPerfReport = function () {
+        const r = _pr34.apply(this, arguments);
+        try {
+          const i = nmHzInfo() || {}, cap = GFX.fps || 60, budget = 1000 / cap;
+          r.fps_alvo = cap;
+          r.tela_hz = i.cur ? `${i.cur} Hz agora • modos ${(i.modes || []).join('/')} • pedido ${i.pref}` : 'sem ponte (app antigo ou navegador)';
+          r.folga_ms = +(budget - NMDR.rMs).toFixed(1);     // tempo do quadro que sobra depois do JS (negativo = JS sozinho já estoura)
+        } catch (e) { }
+        return r;
+      }; }
+    window.NMHZ = NMHZ;
 
     function loop(now) {
       requestAnimationFrame(loop);

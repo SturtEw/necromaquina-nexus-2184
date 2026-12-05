@@ -1,3 +1,20 @@
+## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.17.0
+
+### 🖥️ Taxa de Quadros até 120
+- **Configurações › Gráficos › Taxa de Quadros** agora tem **30, 60, 90 e 120**.
+- O WebView entrega 60 quadros/s por padrão, mesmo em telas de 90/120 Hz. Agora o app pede ao Android o modo de tela correspondente, mantendo a mesma resolução e a taxa mais próxima sem passar dela.
+- A escolha fica salva para a próxima abertura.
+- Nas taxas altas, a resolução dinâmica usa o orçamento menor (11,1 ms a 90, 8,3 ms a 120) e pode baixar a resolução se o quadro não couber.
+- 90/120 FPS esquentam mais o aparelho e gastam mais bateria.
+
+### 📊 Relatório
+- `tela_hz`: taxa real da tela agora, modos disponíveis e o que foi pedido.
+- `fps_alvo`: taxa escolhida.
+- `folga_ms`: quanto do quadro sobra depois do JavaScript. Se der negativo, o JS sozinho já passa do tempo do quadro.
+
+### ⚠️ Instalação
+- Esta versão muda o app Android: é preciso **instalar o APK novo**. A atualização rápida só do jogo não traz a ponte da taxa de tela.
+
 ## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.16.3
 
 ### 🧩 Atlas de cena corrigido para o pacote HD

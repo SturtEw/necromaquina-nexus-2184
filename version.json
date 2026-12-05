@@ -1,9 +1,10 @@
 {
-  "version": "1.16.3",
+  "version": "1.17.0",
   "minClientVersion": "1.0.0",
   "patchNotesPT": [
-    "🧩 Atlas de cena corrigido para o pacote HD: cada sprite entra no tamanho em que aparece na tela (os sprites HD são desenhados a ~40–60%). Antes só cabiam 39 e a imagem era remontada sem parar (41 vezes), causando travamentos.",
-    "📐 Se ainda não couber, a qualidade cai um pouco em vez de remontar em ciclo. Ao dar zoom, a imagem é refeita com mais detalhe."
+    "🖥️ Taxa de Quadros até 120: Configurações › Gráficos › Taxa de Quadros agora tem 30, 60, 90 e 120. O app pede ao Android o modo de tela correspondente (o WebView ficava em 60 Hz).",
+    "📊 Relatório de desempenho mostra a taxa real da tela (tela_hz), o alvo (fps_alvo) e quanto do quadro sobra depois do JavaScript (folga_ms).",
+    "⚠️ Requer instalar o APK novo (não só a atualização rápida). 90/120 FPS esquentam mais e gastam mais bateria."
   ],
   "balanceOverridesUrl": "https://raw.githubusercontent.com/SturtEw/necromaquina-nexus-2184/main/patches/balance_v1.json",
   "maintenanceMode": false,

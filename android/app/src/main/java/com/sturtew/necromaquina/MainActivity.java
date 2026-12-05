@@ -10,6 +10,7 @@ import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.os.VibratorManager;
 import android.util.Log;
+import android.view.Display;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
@@ -65,6 +66,8 @@ public class MainActivity extends ComponentActivity implements Updater.Host {
             window.setAttributes(lp);
         }
         WindowCompat.setDecorFitsSystemWindows(window, false);
+        // 1.17: taxa de atualização da tela (60/90/120 Hz) escolhida no jogo; por padrão o WebView entrega 60
+        applyRefreshRate(getSharedPreferences("nm_app", MODE_PRIVATE).getInt("refresh_hz", 60));
 
         webView = new WebView(this);
         webView.setBackgroundColor(Color.parseColor("#1A0F0A"));
@@ -249,6 +252,53 @@ public class MainActivity extends ComponentActivity implements Updater.Host {
         super.onDestroy();
     }
 
+    /** Modo de tela com a mesma resolução e a taxa mais próxima de `hz` (sem passar dela). */
+    private void applyRefreshRate(int hz) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return;
+        try {
+            Display d = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R ? getDisplay() : getWindowManager().getDefaultDisplay();
+            if (d == null) return;
+            Display.Mode cur = d.getMode(), best = null;
+            for (Display.Mode m : d.getSupportedModes()) {
+                if (m.getPhysicalWidth() != cur.getPhysicalWidth() || m.getPhysicalHeight() != cur.getPhysicalHeight()) continue;
+                float r = m.getRefreshRate();
+                if (r > hz + 1.5f) continue;
+                if (best == null || r > best.getRefreshRate()) best = m;
+            }
+            if (best == null) return;
+            WindowManager.LayoutParams lp = getWindow().getAttributes();
+            lp.preferredDisplayModeId = best.getModeId();
+            lp.preferredRefreshRate = best.getRefreshRate();
+            getWindow().setAttributes(lp);
+        } catch (Exception e) {
+            Log.w(TAG, "refresh", e);
+        }
+    }
+
+    /** {"modes":[60,90,120],"cur":60,"pref":60} */
+    private String displayInfoJson() {
+        try {
+            JSONObject o = new JSONObject();
+            org.json.JSONArray arr = new org.json.JSONArray();
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                Display d = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R ? getDisplay() : getWindowManager().getDefaultDisplay();
+                if (d != null) {
+                    Display.Mode cur = d.getMode();
+                    java.util.TreeSet<Integer> rates = new java.util.TreeSet<>();
+                    for (Display.Mode m : d.getSupportedModes())
+                        if (m.getPhysicalWidth() == cur.getPhysicalWidth() && m.getPhysicalHeight() == cur.getPhysicalHeight()) rates.add(Math.round(m.getRefreshRate()));
+                    for (Integer r : rates) arr.put(r);
+                    o.put("cur", Math.round(d.getRefreshRate()));
+                }
+            }
+            o.put("modes", arr);
+            o.put("pref", getSharedPreferences("nm_app", MODE_PRIVATE).getInt("refresh_hz", 60));
+            return o.toString();
+        } catch (Exception e) {
+            return "{}";
+        }
+    }
+
     /** Ponte JavaScript: window.NexusAndroid.vibrate(ms) / exitApp() / isNative() */
     public class NexusBridge {
         @JavascriptInterface
@@ -300,6 +350,19 @@ public class MainActivity extends ComponentActivity implements Updater.Host {
             runOnUiThread(() -> {
                 if (updater != null) updater.check(true);
             });
+        }
+
+        /** Taxa da tela pedida pelo jogo (Configurações › Taxa de Quadros). Fica salva para a próxima abertura. */
+        @JavascriptInterface
+        public void setRefreshRate(int hz) {
+            final int v = Math.max(30, Math.min(hz, 165));
+            getSharedPreferences("nm_app", MODE_PRIVATE).edit().putInt("refresh_hz", v).apply();
+            runOnUiThread(() -> applyRefreshRate(v));
+        }
+
+        @JavascriptInterface
+        public String displayInfo() {
+            return displayInfoJson();
         }
 
         @JavascriptInterface
