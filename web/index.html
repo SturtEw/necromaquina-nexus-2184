@@ -15447,7 +15447,7 @@ inherits: false;
       const meas = async ms => { const fr = []; let last = performance.now(); const t0 = last;
         await new Promise(res => { function f(n) { fr.push(n - last); last = n; if (n - t0 < ms) requestAnimationFrame(f); else res(); } requestAnimationFrame(f); });
         fr.sort((a, b) => a - b); return { fps: Math.round(fr.length * 1000 / ms), med: Math.round(fr[fr.length >> 1]) }; };
-      const keys = ['atlas', 'bld', 'walls', 'bspr', 'badge', 'gdef', 'gres', 'gbig', 'hlb', 'fx', 'glow', 'shadow', 'terr', 'bio', 'props', 'atmo', 'sweep', 'smoke', 'ash', 'wild', 'chao', 'muro', 'ponto', 'dpr1'];
+      const keys = ['atlas', 'vatlas', 'bld', 'walls', 'bspr', 'badge', 'gdef', 'gres', 'gbig', 'hlb', 'fx', 'glow', 'shadow', 'terr', 'bio', 'props', 'atmo', 'sweep', 'smoke', 'ash', 'wild', 'chao', 'muro', 'ponto', 'dpr1'];
       const prev = {}; NMAB_L.forEach(([k]) => { prev[k] = NMAB[k]; if (k !== 'hud' && NMAB[k]) nmAbSet(k, false); });
       const out = {};
       try {
@@ -15687,6 +15687,66 @@ inherits: false;
       }
       return false;
     }
+
+    // ---------- atlas vetorial: imagens do cache vetorial (cenário, muralhas) numa página só ----------
+    // Cada peça de cenário e cada variante de muralha era um canvas pequeno separado (~100 texturas por quadro).
+    // Mesma ideia do atlas de cena (k33): o que está em uso é copiado para uma página e desenhado de lá.
+    var NMVA = { on: true, img: null, map: new Map(), used: new Map(), over: new Set(), chk: 0, lastBuild: -1e9, builds: 0, ms: 0, w: 0, h: 0, n: 0, hit: 0, miss: 0 };
+    function nmVaBuild() {
+      const t0 = performance.now(), now = NMZ.frames, items = [];
+      for (const [k, f] of NMVA.used) {
+        if (now - f > 600) { NMVA.used.delete(k); continue; }
+        const e = NMVC.m.get(k); if (!e || !e.c || !e.c.width) continue;
+        items.push({ k, e, c: e.c, w: e.c.width, h: e.c.height });
+      }
+      if (!items.length) return;
+      items.sort((a, b) => b.h - a.h);
+      const PAD = 2, MAX = 2048, area = items.reduce((s, it) => s + (it.w + PAD) * (it.h + PAD), 0);
+      let W = 256; while (W < MAX && W * W < area * 1.3) W *= 2;
+      let x = 0, y = 0, rowH = 0; const pos = [], over = new Set();
+      for (const it of items) {
+        if (x + it.w + PAD > W) { x = 0; y += rowH; rowH = 0; }
+        if (it.w + PAD > W || y + it.h + PAD > MAX) { over.add(it.k); continue; }
+        pos.push([it, x, y]); x += it.w + PAD; rowH = Math.max(rowH, it.h + PAD);
+      }
+      const H = y + rowH;
+      NMVA.over = over; NMVA.lastBuild = performance.now();
+      if (!pos.length || H <= 0) return;
+      const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      const g = cv.getContext('2d'); if (!g) return;
+      const map = new Map();
+      for (const [it, px, py] of pos) { try { g.drawImage(it.c, px, py); map.set(it.k, { x: px, y: py, w: it.w, h: it.h, c: it.c }); } catch (e) { } }
+      NMVA.builds++; NMVA.ms = +(performance.now() - t0).toFixed(1);
+      const swap = img => { const old = NMVA.img; NMVA.img = img; NMVA.map = map; NMVA.w = W; NMVA.h = H; NMVA.n = map.size;
+        if (old && old !== img) { if (typeof old.close === 'function') { try { old.close(); } catch (e) { } } else { old.width = old.height = 0; } } };
+      if (window.createImageBitmap) createImageBitmap(cv).then(bm => { swap(bm); cv.width = cv.height = 0; }, () => swap(cv));
+      else swap(cv);
+    }
+    { const _vd35 = nmVcDraw; nmVcDraw = function (key, ax, ay) {
+        if (!NMVA.on || (window.NMAB && NMAB.vatlas) || NMVC.off || NMVC.bake || ctx.canvas !== canvas) return _vd35.apply(this, arguments);
+        const e = NMVC.m.get(key), Z = nmVcZ();
+        if (!e || e.Z !== Z) return _vd35.apply(this, arguments);          // montar/remontar fica com o caminho normal
+        e.used = NMZ.frames; NMVC.hits++;
+        NMVA.used.set(key, NMZ.frames);
+        if (NMZ.frames - NMVA.chk > 30) {
+          NMVA.chk = NMZ.frames;
+          if (performance.now() - NMVA.lastBuild > 1500) {
+            for (const [k, f] of NMVA.used) { if (NMZ.frames - f > 60 || NMVA.over.has(k)) continue; const q = NMVA.map.get(k), ek = NMVC.m.get(k); if (!q || !ek || q.c !== ek.c) { nmVaBuild(); break; } }
+          }
+        }
+        if (!e.c) return true;
+        const p = NMVA.img && NMVA.map.get(key);
+        if (p && p.c === e.c) { NMVA.hit++; ctx.drawImage(NMVA.img, p.x, p.y, p.w, p.h, ax + e.ox, ay + e.oy, e.w, e.h); }
+        else { NMVA.miss++; ctx.drawImage(e.c, ax + e.ox, ay + e.oy, e.w, e.h); }
+        return true;
+      }; }
+    try { NMAB_L.push(['vatlas', 'Otimização: atlas vetorial (cenário e muralhas numa imagem só)']); } catch (e) { }
+    { const _pr35 = window.nmPerfReport; window.nmPerfReport = function () {
+        const r = _pr35.apply(this, arguments);
+        try { r.atlas_vetorial = `${NMVA.n} imagens • ${NMVA.w}x${NMVA.h} • ${(NMVA.w * NMVA.h * 4 / 1048576).toFixed(1)} MB • ${NMVA.builds} montagens • fora ${NMVA.over.size}`; } catch (e) { }
+        return r;
+      }; }
+    window.NMVA = NMVA;
 
     function loop(now) {
       requestAnimationFrame(loop);
