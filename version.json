@@ -1,11 +1,9 @@
 {
-  "version": "1.16.2",
+  "version": "1.16.3",
   "minClientVersion": "1.0.0",
   "patchNotesPT": [
-    "🎯 Causa da lentidão encontrada: memória de textura. O jogo usava ~71 MB de imagens por quadro (mais de 100 MB com o pacote HD) e o WebView do Android reenviava tudo à placa de vídeo a cada quadro.",
-    "🧩 Atlas de cena: só os sprites que a base usa (~100) ficam numa imagem pequena (~4–8 MB). As páginas grandes de 16 MB deixam de ser usadas por quadro.",
-    "🟫 Chão: condutos, sombras e anéis numa camada só e menor (3 MB em vez de 3 × 7,6 MB).",
-    "🧱 Muralhas: sem a imagem pronta, a muralha fica sem a luz por um instante, em vez de usar o desenho antigo, que travava bases grandes ao abrir."
+    "🧩 Atlas de cena corrigido para o pacote HD: cada sprite entra no tamanho em que aparece na tela (os sprites HD são desenhados a ~40–60%). Antes só cabiam 39 e a imagem era remontada sem parar (41 vezes), causando travamentos.",
+    "📐 Se ainda não couber, a qualidade cai um pouco em vez de remontar em ciclo. Ao dar zoom, a imagem é refeita com mais detalhe."
   ],
   "balanceOverridesUrl": "https://raw.githubusercontent.com/SturtEw/necromaquina-nexus-2184/main/patches/balance_v1.json",
   "maintenanceMode": false,

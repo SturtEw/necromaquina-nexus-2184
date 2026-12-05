@@ -1,3 +1,16 @@
+## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.16.3
+
+### 🧩 Atlas de cena corrigido para o pacote HD
+- Teste da 1.16.2 no POCO F7 com HD: o atlas de cena só tinha **39 sprites** (2048×1896) e foi remontado **41 vezes**, com 102.605 desenhos fora dele.
+- Os sprites HD têm o dobro do tamanho e não cabiam todos. A cada 1,5 s o jogo tentava de novo, sem sucesso, e isso travava a navegação.
+- Agora cada sprite entra no atlas **no tamanho em que aparece na tela**, em degraus de 1/8. Os sprites HD são desenhados a ~40–60% do tamanho original.
+- Se ainda não couber em 2048², a qualidade cai um pouco (×0,82 por tentativa) em vez de remontar em ciclo.
+- Ao dar zoom e o sprite pedir bem mais detalhe, a imagem é refeita, no máximo uma vez a cada 1,5 s.
+- Medido aqui com o pacote HD e uma base de ~250 prédios:
+  - **182 sprites** em 2048×1450 (~11 MB);
+  - 5 montagens no começo, depois estável nos zooms 0,5, 0,8 e 1,6.
+- O relatório mostra a qualidade usada em `atlas_cena`.
+
 ## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.16.2
 
 ### 🎯 Causa da lentidão: memória de textura
