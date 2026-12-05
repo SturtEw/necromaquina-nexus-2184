@@ -9746,7 +9746,7 @@ inherits: false;
     // k9 • PRÉ-CARREGADOR PROGRESSIVO (estilo Clash of Clans) + OTA via GitHub
     // 5 etapas sequenciais com pausas de quadro: nada pesado é criado ao mesmo tempo.
     // =========================================================================
-    const NM_CLIENT_VERSION = '1.17.0';
+    const NM_CLIENT_VERSION = '1.17.1';
     const NM_REPO = 'SturtEw/necromaquina-nexus-2184';
     const NM_OTA_URL = `https://raw.githubusercontent.com/${NM_REPO}/main/version.json`;
     const NM_RELEASES_URL = `https://github.com/${NM_REPO}/releases/latest`;
@@ -14019,7 +14019,7 @@ inherits: false;
     nmDynResTick = function () {
       const now = performance.now();
       if (!NMDR.on || document.hidden || (window.NMBOOT && NMBOOT.active) || now - NMDR.at < 4000 || now - NMK_lastT > 400) { NMDR.low = NMDR.high = 0; return; }
-      const cap = GFX.fps || 60, budget = 1000 / cap, med = nmFrameP(0.5);   // mediana: um engasgo isolado não derruba a resolução
+      const cap = nmFpsEff(), budget = 1000 / cap, med = nmFrameP(0.5);   // mediana: um engasgo isolado não derruba a resolução
       if (!med) return;
       if (med > budget * 1.35) NMDR.low++; else NMDR.low = 0;
       if (med < budget * 1.08 && NMDR.rMs < budget * 0.45 && NMDR.k < 1) NMDR.high++; else NMDR.high = 0;
@@ -15624,7 +15624,7 @@ inherits: false;
     window.NMSA = NMSA;
 
     // =========================================================================
-    // k34 • 1.17.0 — TAXA DE QUADROS 90/120
+    // k34 • 1.17.0/1.17.1 — TAXA DE QUADROS 90/120
     // O WebView entrega 60 quadros/s por padrão. A opção “Taxa de Quadros” agora vai até 120 e pede ao app
     // Android o modo de tela correspondente (NexusAndroid.setRefreshRate). App antigo sem a ponte: fica em 60.
     // =========================================================================
@@ -15645,13 +15645,30 @@ inherits: false;
     { const _pr34 = window.nmPerfReport; window.nmPerfReport = function () {
         const r = _pr34.apply(this, arguments);
         try {
-          const i = nmHzInfo() || {}, cap = GFX.fps || 60, budget = 1000 / cap;
-          r.fps_alvo = cap;
+          const i = nmHzInfo() || {}, cap = nmFpsEff(), budget = 1000 / cap;
+          r.fps_alvo = (GFX.fps || 60) + (cap !== (GFX.fps || 60) ? ` (efetivo ${cap})` : '');
           r.tela_hz = i.cur ? `${i.cur} Hz agora • modos ${(i.modes || []).join('/')} • pedido ${i.pref}` : 'sem ponte (app antigo ou navegador)';
           r.folga_ms = +(budget - NMDR.rMs).toFixed(1);     // tempo do quadro que sobra depois do JS (negativo = JS sozinho já estoura)
         } catch (e) { }
         return r;
       }; }
+    // 1.17.1: taxa efetiva = a menor entre a escolhida e a que a tela entrega de verdade (o HyperOS pode manter 60 Hz).
+    // A resolução dinâmica usa esta: sem isso ela cortava a resolução tentando caber em 8,3 ms com a tela a 60 Hz.
+    function nmFpsEff() {
+      const cap = GFX.fps || 60, hz = NMHZ.info && NMHZ.info.cur;
+      return hz ? Math.min(cap, Math.max(30, hz)) : Math.min(cap, 60);
+    }
+    setInterval(() => { if ((GFX.fps || 60) > 60) nmHzInfo(); }, 5000);   // a tela pode trocar de modo depois
+    // Taxa de Quadros não tira mais do preset (antes escolher 90/120 virava "Personalizado", com teto de resolução menor)
+    { const _ag35 = applyGfx; applyGfx = function (changes, keepPreset) {
+        if (changes && Object.keys(changes).length === 1 && 'fps' in changes) keepPreset = true;
+        return _ag35.call(this, changes, keepPreset);
+      }; }
+    try {
+      if (GFX.preset === 'custom') for (const [id, p] of Object.entries(GFX_PRESETS)) {
+        if (p.scale === GFX.scale && p.shadows === GFX.shadows && p.vfx === GFX.vfx && p.flat === GFX.flat) { GFX.preset = id; saveGfx(); try { resize(); } catch (e) { } break; }
+      }
+    } catch (e) { }
     window.NMHZ = NMHZ;
 
     function loop(now) {

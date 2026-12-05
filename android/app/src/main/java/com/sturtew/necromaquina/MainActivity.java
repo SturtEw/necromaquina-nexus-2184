@@ -79,6 +79,8 @@ public class MainActivity extends ComponentActivity implements Updater.Host {
         webView.setHorizontalScrollBarEnabled(false);
         webView.setHapticFeedbackEnabled(false);
 
+        applyRefreshRate(getSharedPreferences("nm_app", MODE_PRIVATE).getInt("refresh_hz", 60));
+
         WebSettings s = webView.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);              // localStorage = progresso da vila
@@ -270,6 +272,17 @@ public class MainActivity extends ComponentActivity implements Updater.Host {
             lp.preferredDisplayModeId = best.getModeId();
             lp.preferredRefreshRate = best.getRefreshRate();
             getWindow().setAttributes(lp);
+            // Android 15+: pedido de taxa direto na view do jogo (o HyperOS costuma respeitar mais que o modo de tela).
+            // Chamado por reflexão para compilar com compileSdk 34.
+            if (webView != null) {
+                try {
+                    java.lang.reflect.Method m = View.class.getMethod("setRequestedFrameRate", float.class);
+                    m.invoke(webView, best.getRefreshRate());
+                } catch (NoSuchMethodException ignored) {
+                } catch (Exception e) {
+                    Log.w(TAG, "frameRate", e);
+                }
+            }
         } catch (Exception e) {
             Log.w(TAG, "refresh", e);
         }

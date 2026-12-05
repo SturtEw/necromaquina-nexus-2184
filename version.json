@@ -1,10 +1,10 @@
 {
-  "version": "1.17.0",
+  "version": "1.17.1",
   "minClientVersion": "1.0.0",
   "patchNotesPT": [
-    "🖥️ Taxa de Quadros até 120: Configurações › Gráficos › Taxa de Quadros agora tem 30, 60, 90 e 120. O app pede ao Android o modo de tela correspondente (o WebView ficava em 60 Hz).",
-    "📊 Relatório de desempenho mostra a taxa real da tela (tela_hz), o alvo (fps_alvo) e quanto do quadro sobra depois do JavaScript (folga_ms).",
-    "⚠️ Requer instalar o APK novo (não só a atualização rápida). 90/120 FPS esquentam mais e gastam mais bateria."
+    "🖥️ Taxa de Quadros não tira mais do preset: escolher 90/120 virava 'Personalizado', que tem teto de resolução menor (a qualidade caía).",
+    "📐 A resolução automática usa a taxa que a tela entrega de verdade: se o aparelho mantiver 60 Hz, ela não corta a resolução tentando chegar a 120.",
+    "📱 Android 15+: o app também pede a taxa direto na view do jogo (API nova, que o HyperOS respeita mais que o modo de tela)."
   ],
   "balanceOverridesUrl": "https://raw.githubusercontent.com/SturtEw/necromaquina-nexus-2184/main/patches/balance_v1.json",
   "maintenanceMode": false,

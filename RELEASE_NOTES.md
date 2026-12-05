@@ -1,3 +1,13 @@
+## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.17.1
+
+### 🖥️ Taxa de Quadros sem perder qualidade
+- Relatório da 1.17.0 no POCO F7: com **120** escolhido, a tela continuou em **60 Hz**. O HyperOS ignorou o pedido de modo de tela.
+- Ao mesmo tempo a resolução caiu para DPR 1,05 e canvas 896×414, por dois motivos:
+  - **Preset:** escolher a taxa mudava o preset de *Qualidade Máxima* para *Personalizado*, que tem teto de resolução 2× menor. Agora a Taxa de Quadros não mexe no preset. Saves que ficaram em *Personalizado* com os mesmos valores de um preset voltam para ele.
+  - **Resolução automática:** ela tentava caber em 8,3 ms por quadro (120 FPS) com a tela a 60 Hz. Agora usa a **taxa efetiva**, a menor entre a escolhida e a que a tela entrega. O relatório mostra, por exemplo, `120 (efetivo 60)`.
+- **Android 15+:** além do modo de tela, o app pede a taxa direto na view do jogo (`setRequestedFrameRate`), API mais nova que o HyperOS costuma respeitar.
+- Se mesmo assim ficar em 60 Hz, o limite vem do sistema. No HyperOS, procure em Configurações › Tela › Taxa de atualização, em Personalizado ou por app.
+
 ## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.17.0
 
 ### 🖥️ Taxa de Quadros até 120
