@@ -1,3 +1,13 @@
+## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.17.2
+
+### 🧩 Atlas vetorial do cenário
+- O teste A/B da 1.17.1 mostrou que o cenário em volta da base pesa: escondendo as peças, o FPS subia de 43 para 59.
+- Placas, estacas e as imagens prontas das muralhas eram cada uma uma textura pequena separada. A GPU trocava de textura dezenas de vezes por quadro.
+- Agora essas imagens são empacotadas numa **única textura** (até 2048×2048), refeita no máximo a cada 1,5 s quando aparece peça nova.
+- Base pesada de teste: **128 → 38** texturas usadas por quadro.
+- Peças do cenário que ficam atrás da base passam a ser desenhadas junto com o chão, uma vez só.
+- Teste A/B ganhou a chave `vatlas` (desliga o atlas vetorial). O relatório mostra `atlas_vetorial`.
+
 ## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.17.1
 
 ### 🖥️ Taxa de Quadros sem perder qualidade
