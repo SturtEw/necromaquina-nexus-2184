@@ -9746,7 +9746,7 @@ inherits: false;
     // k9 • PRÉ-CARREGADOR PROGRESSIVO (estilo Clash of Clans) + OTA via GitHub
     // 5 etapas sequenciais com pausas de quadro: nada pesado é criado ao mesmo tempo.
     // =========================================================================
-    const NM_CLIENT_VERSION = '1.17.1';
+    const NM_CLIENT_VERSION = '1.17.2';
     const NM_REPO = 'SturtEw/necromaquina-nexus-2184';
     const NM_OTA_URL = `https://raw.githubusercontent.com/${NM_REPO}/main/version.json`;
     const NM_RELEASES_URL = `https://github.com/${NM_REPO}/releases/latest`;
@@ -10359,7 +10359,7 @@ inherits: false;
       if (sig === NMB.sig) return NMB.statics;
       NMB.sig = sig; NMB.statics = []; const G = GRID_SIZE, M = 2.5;
       for (const p of SCENE_PROPS) {
-        p.__nb = !!(p.x != null && !Array.isArray(p.a) && NM_STATIC_T[p.t] && !p.spark && (p.x < -M || p.y < -M || p.x > G + M || p.y > G + M));
+        p.__nb = nmStaticEdge(p, G) || !!(p.x != null && !Array.isArray(p.a) && NM_STATIC_T[p.t] && !p.spark && (p.x < -M || p.y < -M || p.x > G + M || p.y > G + M));
         if (p.__nb) NMB.statics.push(p);
       }
       NMB.statics.sort((a, b) => a.k - b.k);
@@ -10404,7 +10404,7 @@ inherits: false;
           try {
             const lg = nmBakeLayer(); ctx = lg; lg.setTransform(Z, 0, 0, Z, d * camX + pad, d * camY + pad);
             const ex = 520 * camZoom + 60 + e;
-            for (const p of statics) { const w = gridToScreen(p.x, p.y), sx = w.x * camZoom + camX, sy = w.y * camZoom + camY; if (sx < -ex || sy < -ex || sx > width + ex || sy > height + ex) continue; drawSceneProp(p); }
+            for (const p of statics) { const w = gridToScreen(p.x ?? p.cx, p.y ?? p.cy), sx = w.x * camZoom + camX, sy = w.y * camZoom + camY; if (sx < -ex || sy < -ex || sx > width + ex || sy > height + ex) continue; drawSceneProp(p); }
             nmBakeLayerFlush(g); NMB.propsBaked = true;
           } catch (err) { NMB.propsBaked = false; }
           finally { ctx = real; g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
@@ -14205,7 +14205,7 @@ inherits: false;
           const real = ctx, Zs = [S, 0, 0, S, -S * wx0, -S * wy0];
           try {
             ctx = lg; lg.setTransform(...Zs); NMVC.off = true;
-            for (const p of statics) { const q = gp(p.x, p.y); if (q[0] < wx0 - 300 || q[1] < wy0 - 300 || q[0] > wx0 + w / S + 300 || q[1] > wy0 + h / S + 400) continue; drawSceneProp(p); }
+            for (const p of statics) { const q = gp(p.x ?? p.cx, p.y ?? p.cy); if (q[0] < wx0 - 300 || q[1] < wy0 - 300 || q[0] > wx0 + w / S + 300 || q[1] > wy0 + h / S + 400) continue; drawSceneProp(p); }
           } finally { ctx = real; NMVC.off = false; }
           g.setTransform(1, 0, 0, 1, 0, 0); const T = nmTheme(); if (T.filter && 'filter' in g) g.filter = T.filter; g.drawImage(L, 0, 0); g.filter = 'none';
           if (decor.length) {
@@ -15670,6 +15670,23 @@ inherits: false;
       }
     } catch (e) { }
     window.NMHZ = NMHZ;
+
+    // =========================================================================
+    // k35 • 1.17.2 — cerca e estacas dos fundos da base vão para a imagem do chão
+    // Medido: com o cenário já “assado”, ~45 peças ainda eram desenhadas a cada quadro, a maioria placas da cerca
+    // de sucata (17) e estacas de perigo (13) da borda da base. As dos lados de trás (norte e oeste) ficam sempre
+    // atrás de tudo, então entram na imagem do chão sem erro de sobreposição. As da frente seguem dinâmicas
+    // (podem ficar na frente de prédios e tropas); placas com neon piscando também.
+    // =========================================================================
+    function nmStaticEdge(p, G) {
+      if (!p || p.spark) return false;
+      if (p.t === 'stake' && p.x != null) return (p.x < 0 || p.y < 0) && p.x < G && p.y < G;
+      if (p.t === 'plate' && Array.isArray(p.a) && Array.isArray(p.b) && !p.neon) {
+        const mx = (p.a[0] + p.b[0]) / 2, my = (p.a[1] + p.b[1]) / 2;
+        if ((mx < 0 || my < 0) && mx < G && my < G) { p.cx = mx; p.cy = my; return true; }
+      }
+      return false;
+    }
 
     function loop(now) {
       requestAnimationFrame(loop);
