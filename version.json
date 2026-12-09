@@ -1,10 +1,11 @@
 {
-  "version": "1.17.2",
+  "version": "1.17.3",
   "minClientVersion": "1.0.0",
   "patchNotesPT": [
-    "🧩 Atlas vetorial: placas, estacas e muralhas do cenário agora saem de uma única textura (antes ~128 texturas por quadro, agora ~38). Menos troca de textura na GPU do celular.",
-    "🌄 Peças do cenário atrás da base passam a ser desenhadas junto com o chão (uma vez só).",
-    "🔬 Teste A/B ganhou a chave 'vatlas' e o relatório mostra 'atlas_vetorial'."
+    "🏜️ Turbinas, gasodutos, canos, fogueiras, letreiros neon, naves caídas e placas com neon viram imagem pronta. Só fumaça, chama, farol e neon são desenhados a cada quadro.",
+    "🚩 Bandeirinhas das estacas: 8 quadros prontos em vez de desenho vetorial.",
+    "📉 No teste: desenhos vetoriais por quadro caíram de ~195 para ~58.",
+    "🔬 Teste A/B ganhou a chave 'cena2'; o relatório mostra 'cenario_bitmap'."
   ],
   "balanceOverridesUrl": "https://raw.githubusercontent.com/SturtEw/necromaquina-nexus-2184/main/patches/balance_v1.json",
   "maintenanceMode": false,

@@ -1,3 +1,13 @@
+## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.17.3
+
+### 🏜️ Cenário em imagem pronta
+- Relatório da 1.17.2: o JavaScript sozinho levava **18,4 ms** por quadro, acima dos 16,7 ms de 60 FPS. O atlas vetorial não mudou o FPS (`vatlas` 42 contra 41).
+- A medição mostrou que `drawSceneProp` ainda desenhava ~290 linhas e preenchimentos por quadro.
+- Turbinas, gasodutos, canos, fogueiras, letreiros neon, naves caídas e placas com neon passam a ser **imagem pronta** (cache + atlas vetorial). Só a parte animada é desenhada a cada quadro: fumaça, chama, farol e o traço de neon.
+- Bandeirinhas das estacas: **8 quadros prontos** em vez de polígono vetorial.
+- Base pesada de teste: stroke+fill por quadro de **~195 → ~58**.
+- Teste A/B ganhou a chave `cena2` (desliga essa otimização). O relatório mostra `cenario_bitmap`.
+
 ## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.17.2
 
 ### 🧩 Atlas vetorial do cenário
