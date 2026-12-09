@@ -8031,7 +8031,7 @@ inherits: false;
           const n = pr.len;
           for (let i = 0; i < n; i++) { const x = pr.x + pr.dx * i, y = pr.y + pr.dy * i; gcyl(x, y, 0.16, 0, 6, '#5a3a26', '#7a4a2c'); }
           for (let i = 0; i < n - 1; i++) { const a = gp(pr.x + pr.dx * i, pr.y + pr.dy * i, 6), b = gp(pr.x + pr.dx * (i + 1), pr.y + pr.dy * (i + 1), 6); gline(a, b, '#4a2e1c', 9); gline(a, b, '#8C3F19', 6); gline([a[0], a[1] - 2], [b[0], b[1] - 2], 'rgba(245,158,11,.35)', 1.2); }
-          for (let i = 1; i < n - 1; i += 3) { const lx = pr.x + pr.dx * (i + 0.5), ly = pr.y + pr.dy * (i + 0.5), q = gp(lx, ly, 8); gdot(q[0], q[1], 2.4, '#1a0e06'); if (Math.random() < 0.22) puffSmoke(lx, ly, 9, false, true); }
+          for (let i = 1; i < n - 1; i += 3) { const lx = pr.x + pr.dx * (i + 0.5), ly = pr.y + pr.dy * (i + 0.5), q = gp(lx, ly, 8); gdot(q[0], q[1], 2.4, '#1a0e06'); if (!NMVC.bake && Math.random() < 0.22) puffSmoke(lx, ly, 9, false, true); }
           break;
         }
         case 'stake': {
@@ -8057,7 +8057,7 @@ inherits: false;
           gpoly([A0, B0, B1, M, [N1[0], N1[1] + 4], A1], pr.col, 'rgba(10,6,4,.7)');
           ctx.strokeStyle = 'rgba(0,0,0,.28)'; ctx.lineWidth = 1; ctx.beginPath(); for (let i = 1; i < 5; i++) { const a = lerp2(A0, B0, i / 5), c = lerp2(A1, B1, i / 5); ctx.moveTo(a[0], a[1]); ctx.lineTo(c[0], c[1] + 3); } ctx.stroke();
           grivets(lerp2(A0, A1, 0.85), lerp2(B0, B1, 0.85), 3);
-          if (pr.neon) { const f = gflick(pr.seed), a = lerp2(A0, A1, 0.6), c = lerp2(B0, B1, 0.6); gline(a, c, pr.neon, 2); if (f > 0.9) gglow((a[0] + c[0]) / 2, (a[1] + c[1]) / 2, 16, pr.neon, 0.35); }
+          if (pr.neon && !NMVC.bake) { const f = gflick(pr.seed), a = lerp2(A0, A1, 0.6), c = lerp2(B0, B1, 0.6); gline(a, c, pr.neon, 2); if (f > 0.9) gglow((a[0] + c[0]) / 2, (a[1] + c[1]) / 2, 16, pr.neon, 0.35); }
           break;
         }
         case 'sign': {
@@ -8072,16 +8072,16 @@ inherits: false;
           const w = 54, h = 14; ctx.fillStyle = '#120d0a'; ctx.fillRect(c[0] - w / 2, c[1] - h / 2, w, h); ctx.strokeStyle = RUST_B; ctx.lineWidth = 1.5; ctx.strokeRect(c[0] - w / 2, c[1] - h / 2, w, h);
           const f = gflick(pr.x * 3 + pr.y); ctx.font = '700 9px Orbitron, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
           ctx.fillStyle = f > 0.5 ? pr.c : 'rgba(80,60,60,.6)'; if (f > 0.5) { ctx.shadowColor = pr.c; ctx.shadowBlur = 10; } ctx.fillText(pr.txt, c[0], c[1] + 1); ctx.shadowBlur = 0; ctx.textBaseline = 'alphabetic';
-          if (f > 0.5) gglow(c[0], c[1], 34, pr.c, 0.22);
+          if (f > 0.5 && !NMVC.bake) gglow(c[0], c[1], 34, pr.c, 0.22);
           break;
         }
         case 'pipe': {
           gcyl(pr.x, pr.y, 0.2, 0, 22, '#5a3a26', RUST_A); const t0 = gp(pr.x, pr.y, 22), t1 = gp(pr.x + 0.45, pr.y - 0.3, 26); gline(t0, t1, '#5a3a26', 6); gdot(t1[0], t1[1], 2.5, '#0b0806');
-          if (Math.random() < (Math.sin(tt * 0.7 + pr.x) > -0.2 ? 0.3 : 0.03)) puffSmoke(pr.x + 0.5, pr.y - 0.32, 26, false, true);
+          if (!NMVC.bake && Math.random() < (Math.sin(tt * 0.7 + pr.x) > -0.2 ? 0.3 : 0.03)) puffSmoke(pr.x + 0.5, pr.y - 0.32, 26, false, true);
           break;
         }
         case 'fire': {
-          gcyl(pr.x, pr.y, 0.24, 0, 15, RUST_B, '#1a0e06'); const p = gp(pr.x, pr.y, 17), f = 0.7 + 0.3 * Math.sin(tt * 13 + pr.x) * Math.sin(tt * 7);
+          gcyl(pr.x, pr.y, 0.24, 0, 15, RUST_B, '#1a0e06'); if (NMVC.bake) break; const p = gp(pr.x, pr.y, 17), f = 0.7 + 0.3 * Math.sin(tt * 13 + pr.x) * Math.sin(tt * 7);
           gglow(p[0], p[1] - 3, 22 * f, '#FF9500', 0.75); gglow(p[0], p[1] - 8, 10, '#ffd070', 0.8 * f);
           for (let i = 0; i < 3; i++) gdot(p[0] + Math.sin(tt * 9 + i * 2) * 2.5, p[1] - (5 + i * 3.5 + Math.sin(tt * 11 + i) * 2), 2.4 - i * 0.6, i ? '#ff6a1a' : '#ffd070');
           if (Math.random() < 0.18) puffSmoke(pr.x, pr.y, 26, true, false);
@@ -8550,7 +8550,7 @@ inherits: false;
         for (let i = 0; i < 4; i++) gline([-1 + i * 5, -29 + i], [1 + i * 5, -16 + i * 2], '#5a4a3a', 1.4);
         if (inq) { // rotor partido e canhão do caça-inquisidor
           gline([-14, -34], [-40, -52], '#3f3a33', 3); gline([-14, -34], [8, -48], '#3f3a33', 3); gdot(-14, -34, 3.5, '#57534e');
-          gline([40, -12], [64, -18], '#2a2f38', 4); gdot(26, -20, 3, '#ff3b30'); gglow(26, -20, 10, '#ff3b30', 0.35 + 0.3 * Math.sin(tt * 2));
+          gline([40, -12], [64, -18], '#2a2f38', 4); gdot(26, -20, 3, '#ff3b30'); if (!NMVC.bake) gglow(26, -20, 10, '#ff3b30', 0.35 + 0.3 * Math.sin(tt * 2));
         } else { // nacela do motor e janelas
           ctx.fillStyle = '#5b564f'; ctx.beginPath(); ctx.ellipse(30, -6, 12, 7, 0.1, 0, 7); ctx.fill(); ctx.fillStyle = '#0b0806'; ctx.beginPath(); ctx.ellipse(40, -6, 4, 5, 0, 0, 7); ctx.fill();
           for (let i = 0; i < 4; i++) gdot(-36 + i * 8, -18, 1.8, '#1a2a30');
@@ -8558,9 +8558,9 @@ inherits: false;
         // areia por cima do casco
         ctx.fillStyle = '#5a3a24'; ctx.beginPath(); ctx.moveTo(-60, 8); ctx.quadraticCurveTo(-40, -8, -18, 4); ctx.quadraticCurveTo(10, 12, 60, 6); ctx.lineTo(60, 14); ctx.lineTo(-60, 14); ctx.fill();
         const bon = Math.floor(tt * 1.4 + pr.seed) % 2 === 0, bx = inq ? 6 : -18, by = inq ? -36 : -36;
-        gdot(bx, by, 2.2, bon ? '#ff3b30' : '#4a1210'); if (bon) gglow(bx, by, 12, '#ff3b30', 0.85);   // farol de socorro
+        if (!NMVC.bake) { gdot(bx, by, 2.2, bon ? '#ff3b30' : '#4a1210'); if (bon) gglow(bx, by, 12, '#ff3b30', 0.85); }   // farol de socorro
         ctx.restore();
-        if (GFX.vfx > 0 && Math.random() < 0.04 * GFX.vfx) puffSmoke(pr.x + (Math.random() - 0.5) * 0.6, pr.y + (Math.random() - 0.5) * 0.4, 22, true, false);
+        if (!NMVC.bake && GFX.vfx > 0 && Math.random() < 0.04 * GFX.vfx) puffSmoke(pr.x + (Math.random() - 0.5) * 0.6, pr.y + (Math.random() - 0.5) * 0.4, 22, true, false);
       }
     }
 
@@ -9746,7 +9746,7 @@ inherits: false;
     // k9 • PRÉ-CARREGADOR PROGRESSIVO (estilo Clash of Clans) + OTA via GitHub
     // 5 etapas sequenciais com pausas de quadro: nada pesado é criado ao mesmo tempo.
     // =========================================================================
-    const NM_CLIENT_VERSION = '1.17.2';
+    const NM_CLIENT_VERSION = '1.17.3';
     const NM_REPO = 'SturtEw/necromaquina-nexus-2184';
     const NM_OTA_URL = `https://raw.githubusercontent.com/${NM_REPO}/main/version.json`;
     const NM_RELEASES_URL = `https://github.com/${NM_REPO}/releases/latest`;
@@ -13656,7 +13656,7 @@ inherits: false;
         if (!nmVcDraw(key, a[0], a[1], box, () => _dsp.call(this, pr), true)) return _dsp.apply(this, arguments);
         if (pr.t === 'stake') {
           const t0 = [a[0] + pr.lean * pr.h, a[1] - pr.h];
-          gpoly([t0, [t0[0] + 7, t0[1] + 2 + Math.sin(performance.now() / 300 + pr.seed) * 1.5], [t0[0] + 1, t0[1] + 5]], '#b91c1c');
+          nmK36Flag(t0, pr.seed);
         }
       }; }
     // destroços (vetoriais) também viram bitmap
@@ -15447,7 +15447,7 @@ inherits: false;
       const meas = async ms => { const fr = []; let last = performance.now(); const t0 = last;
         await new Promise(res => { function f(n) { fr.push(n - last); last = n; if (n - t0 < ms) requestAnimationFrame(f); else res(); } requestAnimationFrame(f); });
         fr.sort((a, b) => a - b); return { fps: Math.round(fr.length * 1000 / ms), med: Math.round(fr[fr.length >> 1]) }; };
-      const keys = ['atlas', 'vatlas', 'bld', 'walls', 'bspr', 'badge', 'gdef', 'gres', 'gbig', 'hlb', 'fx', 'glow', 'shadow', 'terr', 'bio', 'props', 'atmo', 'sweep', 'smoke', 'ash', 'wild', 'chao', 'muro', 'ponto', 'dpr1'];
+      const keys = ['atlas', 'vatlas', 'cena2', 'bld', 'walls', 'bspr', 'badge', 'gdef', 'gres', 'gbig', 'hlb', 'fx', 'glow', 'shadow', 'terr', 'bio', 'props', 'atmo', 'sweep', 'smoke', 'ash', 'wild', 'chao', 'muro', 'ponto', 'dpr1'];
       const prev = {}; NMAB_L.forEach(([k]) => { prev[k] = NMAB[k]; if (k !== 'hud' && NMAB[k]) nmAbSet(k, false); });
       const out = {};
       try {
@@ -15747,6 +15747,85 @@ inherits: false;
         return r;
       }; }
     window.NMVA = NMVA;
+
+    // ---------- k36 (1.17.3): mais cenário vira bitmap; só a parte animada é desenhada ao vivo ----------
+    // turbina, gasoduto, cano, fogueira, letreiro neon, nave caída e placa com neon: corpo em cache (nmVc → atlas vetorial),
+    // fumaça, chama, farol e neon por cima a cada quadro. Bandeira das estacas: 8 quadros prontos.
+    var NMK36 = { on: true, hit: 0, vec: 0 };
+    function nmK36Off() { return !NMK36.on || (window.NMAB && (NMAB.cena2 || NMAB.props)); }
+    function nmK36Flag(t0, seed) {
+      const s = Math.sin(performance.now() / 300 + seed), q = Math.max(0, Math.min(7, Math.round((s + 1) * 3.5))), sv = q / 3.5 - 1;
+      if (!nmK36Off() && nmVcDraw('SF|' + q, t0[0], t0[1], [-3, -3, 11, 11], () => gpoly([[0, 0], [7, 2 + sv * 1.5], [1, 5]], '#b91c1c'), false)) return;
+      gpoly([t0, [t0[0] + 7, t0[1] + 2 + s * 1.5], [t0[0] + 1, t0[1] + 5]], '#b91c1c');
+    }
+    function nmK36Live(pr, a) {
+      const tt = performance.now() / 1000;
+      switch (pr.t) {
+        case 'geo': {
+          const n = pr.len;
+          for (let i = 1; i < n - 1; i += 3) if (Math.random() < 0.22) puffSmoke(pr.x + pr.dx * (i + 0.5), pr.y + pr.dy * (i + 0.5), 9, false, true);
+          break;
+        }
+        case 'pipe':
+          if (Math.random() < (Math.sin(tt * 0.7 + pr.x) > -0.2 ? 0.3 : 0.03)) puffSmoke(pr.x + 0.5, pr.y - 0.32, 26, false, true);
+          break;
+        case 'fire': {
+          const p = gp(pr.x, pr.y, 17), f = 0.7 + 0.3 * Math.sin(tt * 13 + pr.x) * Math.sin(tt * 7);
+          gglow(p[0], p[1] - 3, 22 * f, '#FF9500', 0.75); gglow(p[0], p[1] - 8, 10, '#ffd070', 0.8 * f);
+          for (let i = 0; i < 3; i++) gdot(p[0] + Math.sin(tt * 9 + i * 2) * 2.5, p[1] - (5 + i * 3.5 + Math.sin(tt * 11 + i) * 2), 2.4 - i * 0.6, i ? '#ff6a1a' : '#ffd070');
+          if (Math.random() < 0.18) puffSmoke(pr.x, pr.y, 26, true, false);
+          break;
+        }
+        case 'neon': {
+          if (gflick(pr.x * 3 + pr.y) > 0.5) { const c = gp(pr.x, pr.y, 40); gglow(c[0], c[1], 34, pr.c, 0.22); }
+          break;
+        }
+        case 'plate': {
+          const L = pr.lean, n = pr.n, A0 = gp(pr.a[0], pr.a[1]), B0 = gp(pr.b[0], pr.b[1]);
+          const A1 = gp(pr.a[0] + n[0] * L, pr.a[1] + n[1] * L, pr.h[0]), B1 = gp(pr.b[0] + n[0] * L, pr.b[1] + n[1] * L, pr.h[2]);
+          const f = gflick(pr.seed), p = lerp2(A0, A1, 0.6), q = lerp2(B0, B1, 0.6);
+          gline(p, q, pr.neon, 2); if (f > 0.9) gglow((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, 16, pr.neon, 0.35);
+          break;
+        }
+        case 'ship': {
+          const inq = pr.v === 'inq', sc = inq ? 1.0 : 1.25;
+          ctx.save(); ctx.translate(a[0], a[1]); ctx.scale(pr.flip * sc, sc); ctx.rotate(pr.tilt);
+          if (inq) gglow(26, -20, 10, '#ff3b30', 0.35 + 0.3 * Math.sin(tt * 2));
+          const bon = Math.floor(tt * 1.4 + pr.seed) % 2 === 0, bx = inq ? 6 : -18, by = -36;
+          gdot(bx, by, 2.2, bon ? '#ff3b30' : '#4a1210'); if (bon) gglow(bx, by, 12, '#ff3b30', 0.85);
+          ctx.restore();
+          if (GFX.vfx > 0 && Math.random() < 0.04 * GFX.vfx) puffSmoke(pr.x + (Math.random() - 0.5) * 0.6, pr.y + (Math.random() - 0.5) * 0.4, 22, true, false);
+          break;
+        }
+      }
+    }
+    const NMK36_T = { turbine: [-90, -100, 90, 45], pipe: [-40, -60, 50, 30], fire: [-30, -40, 30, 20], neon: [-60, -80, 60, 20], ship: [-95, -85, 95, 35] };
+    { const _dsp = drawSceneProp; drawSceneProp = function (pr) {
+        if (!pr || nmK36Off() || NMVC.off || NMVC.bake || ctx.canvas !== canvas) return _dsp.apply(this, arguments);
+        const t = pr.t; let a, box;
+        if (t === 'plate') {
+          if (!pr.neon || !Array.isArray(pr.a)) return _dsp.apply(this, arguments);
+          a = gp(pr.a[0], pr.a[1]); box = [-160, -120, 160, 90];
+        } else if (t === 'geo' && pr.x != null) {
+          a = gp(pr.x, pr.y); const n = Math.max(1, pr.len), e = gp(pr.x + pr.dx * (n - 1), pr.y + pr.dy * (n - 1)), ex = e[0] - a[0], ey = e[1] - a[1];
+          box = [Math.min(0, ex) - 30, Math.min(0, ey) - 40, Math.max(0, ex) + 30, Math.max(0, ey) + 25];
+        } else if (NMK36_T[t] && pr.x != null && (t !== 'ship' || pr.wl)) {
+          a = gp(pr.x, pr.y); box = NMK36_T[t];
+        } else return _dsp.apply(this, arguments);
+        const s = worldToScreen(a[0], a[1]), m = 420 * camZoom + 60;
+        if (t !== 'plate' && t !== 'geo' && (s.x < -m || s.y < -m || s.x > width + m || s.y > height + m)) return;
+        const id = pr.__vc || (pr.__vc = ++NMVC.seq);
+        const key = 'K' + id + '|' + (t === 'neon' ? (gflick(pr.x * 3 + pr.y) > 0.5 ? 1 : 0) : '') + '|' + nmThemeId();
+        if (!nmVcDraw(key, a[0], a[1], box, () => _dsp.call(this, pr), true)) { NMK36.vec++; return _dsp.apply(this, arguments); }
+        NMK36.hit++; nmK36Live(pr, a);
+      }; }
+    try { NMAB_L.push(['cena2', 'Otimização: turbinas, canos, fogueiras, neon e naves em bitmap']); } catch (e) { }
+    { const _pr36 = window.nmPerfReport; window.nmPerfReport = function () {
+        const r = _pr36.apply(this, arguments);
+        try { r.cenario_bitmap = `${NMK36.hit} em cache • ${NMK36.vec} vetoriais`; } catch (e) { }
+        return r;
+      }; }
+    window.NMK36 = NMK36;
 
     function loop(now) {
       requestAnimationFrame(loop);
