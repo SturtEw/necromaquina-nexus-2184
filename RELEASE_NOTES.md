@@ -1,3 +1,12 @@
+## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.17.4
+
+### 🧊 Menos engasgos
+- Relatório da 1.17.3: JavaScript caiu para **12,9 ms** por quadro, mas ainda havia picos de 66 ms (p95).
+- Teste de GPU no POCO F7 (Adreno 825): o Canvas 2D pinta **64+ telas cheias** e **6.500 sprites** a 60 FPS. O jogo usa muito menos que isso, então a placa de vídeo não é o limite.
+- Causa dos picos: quando a resolução automática mudava, todas as imagens prontas do cenário (~90) e os atlas eram refeitos de uma vez. E a resolução ficava em gangorra: baixava, subia 8 s depois, baixava de novo.
+- Agora a imagem já pronta em resolução maior é reaproveitada (só é refeita ao ficar borrada, no zoom). Depois de baixar, a resolução só sobe de novo após 60 s estável.
+- O relatório mostra `cache_remontagens` (total de imagens refeitas) e `resolucao_trocas`.
+
 ## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.17.3
 
 ### 🏜️ Cenário em imagem pronta

@@ -9746,7 +9746,7 @@ inherits: false;
     // k9 • PRÉ-CARREGADOR PROGRESSIVO (estilo Clash of Clans) + OTA via GitHub
     // 5 etapas sequenciais com pausas de quadro: nada pesado é criado ao mesmo tempo.
     // =========================================================================
-    const NM_CLIENT_VERSION = '1.17.3';
+    const NM_CLIENT_VERSION = '1.17.4';
     const NM_REPO = 'SturtEw/necromaquina-nexus-2184';
     const NM_OTA_URL = `https://raw.githubusercontent.com/${NM_REPO}/main/version.json`;
     const NM_RELEASES_URL = `https://github.com/${NM_REPO}/releases/latest`;
@@ -13632,7 +13632,7 @@ inherits: false;
     function nmVcDraw(key, ax, ay, box, fn, world) {
       if (NMVC.off || NMVC.bake) return false;
       const Z = nmVcZ(); let e = NMVC.m.get(key);
-      if (!e || (e.Z !== Z && performance.now() - NMB.zoomAt > 350)) {
+      if (!e || (nmVcStale(e, Z) && performance.now() - NMB.zoomAt > 350 && performance.now() - NMDR.at > 1500)) {
         if (NMVC.budget > 0) {
           NMVC.budget--; NMVC.builds++;
           const ne = nmVcBuild(ax, ay, box, fn, world, Z);
@@ -14024,8 +14024,8 @@ inherits: false;
       if (med > budget * 1.35) NMDR.low++; else NMDR.low = 0;
       if (med < budget * 1.08 && NMDR.rMs < budget * 0.45 && NMDR.k < 1) NMDR.high++; else NMDR.high = 0;
       let k = NMDR.k;
-      if (NMDR.low >= 6 && k > 0.71) k = Math.max(0.7, k * 0.88);
-      else if (NMDR.high >= 16) k = Math.min(1, k * 1.1);
+      if (NMDR.low >= 6 && k > 0.71) { k = Math.max(0.7, k * 0.88); NMDR.dropAt = now; NMDR.drops = (NMDR.drops || 0) + 1; }
+      else if (NMDR.high >= (now - (NMDR.dropAt || -1e9) < 60000 ? 120 : 16)) k = Math.min(1, k * 1.1);
       if (k !== NMDR.k) { NMDR.k = k; NMDR.at = now; NMDR.low = NMDR.high = 0; try { resize(); } catch (e) { } }
     };
     // a resolução dinâmica nunca começa abaixo de 70% (quem já estava em 55% volta)
@@ -15725,7 +15725,7 @@ inherits: false;
     { const _vd35 = nmVcDraw; nmVcDraw = function (key, ax, ay) {
         if (!NMVA.on || (window.NMAB && NMAB.vatlas) || NMVC.off || NMVC.bake || ctx.canvas !== canvas) return _vd35.apply(this, arguments);
         const e = NMVC.m.get(key), Z = nmVcZ();
-        if (!e || e.Z !== Z) return _vd35.apply(this, arguments);          // montar/remontar fica com o caminho normal
+        if (!e || nmVcStale(e, Z)) return _vd35.apply(this, arguments);          // montar/remontar fica com o caminho normal
         e.used = NMZ.frames; NMVC.hits++;
         NMVA.used.set(key, NMZ.frames);
         if (NMZ.frames - NMVA.chk > 30) {
@@ -15826,6 +15826,14 @@ inherits: false;
         return r;
       }; }
     window.NMK36 = NMK36;
+
+    // ---------- k37 (1.17.4): cache vetorial estável quando a resolução muda ----------
+    function nmVcStale(e, Z) { return e.Z < Z / 1.15 || e.Z > Z * 2.5; }
+    { const _pr37 = window.nmPerfReport; window.nmPerfReport = function () {
+        const r = _pr37.apply(this, arguments);
+        try { r.cache_remontagens = NMVC.builds; r.resolucao_trocas = NMDR.drops || 0; } catch (e) { }
+        return r;
+      }; }
 
     function loop(now) {
       requestAnimationFrame(loop);

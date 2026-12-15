@@ -1,11 +1,10 @@
 {
-  "version": "1.17.3",
+  "version": "1.17.4",
   "minClientVersion": "1.0.0",
   "patchNotesPT": [
-    "🏜️ Turbinas, gasodutos, canos, fogueiras, letreiros neon, naves caídas e placas com neon viram imagem pronta. Só fumaça, chama, farol e neon são desenhados a cada quadro.",
-    "🚩 Bandeirinhas das estacas: 8 quadros prontos em vez de desenho vetorial.",
-    "📉 No teste: desenhos vetoriais por quadro caíram de ~195 para ~58.",
-    "🔬 Teste A/B ganhou a chave 'cena2'; o relatório mostra 'cenario_bitmap'."
+    "🧊 Menos engasgos: quando a resolução automática baixava, todas as imagens prontas do cenário eram refeitas (~90 de uma vez). Agora a imagem maior é reaproveitada.",
+    "⚖️ Resolução automática sem gangorra: depois de baixar, só volta a subir após 60 s estável (antes 8 s, e ficava baixando e subindo).",
+    "🔬 Relatório mostra 'cache_remontagens' e 'resolucao_trocas'."
   ],
   "balanceOverridesUrl": "https://raw.githubusercontent.com/SturtEw/necromaquina-nexus-2184/main/patches/balance_v1.json",
   "maintenanceMode": false,
