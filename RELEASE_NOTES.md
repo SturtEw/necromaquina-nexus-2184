@@ -1,3 +1,13 @@
+## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.18.0
+
+### 🧪 Renderizador WebGL experimental — etapa 1
+- Primeira etapa da migração para WebGL: **todas as imagens da passada principal** (prédios, muralhas, unidades, cenário pronto, brilhos) vão para a placa de vídeo em lote, na mesma ordem de profundidade.
+- Camadas, de baixo para cima: Canvas 2D (fundo, chão, sombras) → WebGL (imagens) → Canvas 2D de cima (linhas, formas, barras de vida, seleção).
+- Desligado por padrão. Para ligar: **Configurações › Gráficos › Renderizador › WebGL (experimental)**.
+- Limitação conhecida: o que ainda é desenho vetorial dentro da passada (alguns traços de unidades e do cenário) aparece por cima das imagens.
+- O teste automático mede as duas formas: a chave `gl` liga o WebGL. O relatório ganhou o campo `webgl` (imagens e lotes por quadro, texturas, envios).
+- Próximas etapas: juntar brilhos e efeitos num atlas único (menos lotes), passar o chão e as muralhas para a GPU e depois os traços vetoriais.
+
 ## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.17.7
 
 ### ♻️ Menos lixo de memória por quadro

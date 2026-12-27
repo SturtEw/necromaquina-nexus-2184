@@ -1,9 +1,9 @@
 {
-  "version": "1.17.7",
+  "version": "1.18.0",
   "minClientVersion": "1.0.0",
   "patchNotesPT": [
-    "♻️ Menos lixo de memória por quadro (-31%): o índice das muralhas e a luz de cada muralha deixam de ser recriados a cada quadro. Menos pausas da coleta de lixo do JavaScript, que eram os picos 'sem causa conhecida'.",
-    "🔬 Relatório ganhou 'heap_mb' e 'indice_muralhas'."
+    "🧪 Renderizador WebGL experimental (etapa 1): prédios, muralhas, unidades, cenário pronto e brilhos são desenhados em lote pela placa de vídeo. Ligue em Configurações › Gráficos › Renderizador › WebGL. O padrão continua Canvas 2D.",
+    "🔬 O teste automático compara os dois: a chave 'gl' liga o WebGL. O relatório ganhou o campo 'webgl'."
   ],
   "balanceOverridesUrl": "https://raw.githubusercontent.com/SturtEw/necromaquina-nexus-2184/main/patches/balance_v1.json",
   "maintenanceMode": false,
