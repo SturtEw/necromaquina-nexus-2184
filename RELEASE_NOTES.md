@@ -1,3 +1,13 @@
+## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.18.6
+
+### ⚔️ Batalhar Online: oponentes do seu nível
+- A busca agora só encontra colônias com **Núcleo do seu nível (±1)** e troféus na faixa (a mesma patente). Antes contava só os troféus.
+
+### 🤖 Bases-fantasma quando não há ninguém
+- Se ninguém do seu nível estiver disponível, a partir da faixa de ±300 🏆 o radar traz uma **base-fantasma** gerada no servidor, com o **mesmo nível do seu Núcleo**. São 6 bases diferentes por nível, com a quantidade de estruturas e muralhas que aquele nível permite.
+- O radar avisa que o alvo é um bot. A partida conta para o ranking, mas vale menos: **vitória +4 / +6 / +8 🏆** (1/2/3★) e **derrota −3 🏆**. Ninguém perde troféus, escudo ou alerta do outro lado.
+- Jogador real continua tendo prioridade: o bot só aparece quando a busca não acha ninguém na faixa.
+
 ## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.18.5
 
 ### ⚔️ Kael e Valeria com os modelos novos

@@ -1,9 +1,9 @@
 {
-  "version": "1.18.5",
+  "version": "1.18.6",
   "minClientVersion": "1.0.0",
   "patchNotesPT": [
-    "⚔️ Kael e Valeria com os modelos novos do Blender (os mesmos da vitrine), pisando no chão. O pacote Modelos HD passa para a versão 7.",
-    "📦 Editor de Layout: o inventário de construções agora rola com o dedo. Deslize para cima ou para baixo para rolar; arraste para o lado para levar a estrutura ao mapa."
+    "⚔️ Batalhar Online equilibrado: a busca só encontra colônias com Núcleo do seu nível (±1) e troféus próximos (mesma patente).",
+    "🤖 Sem ninguém na faixa, entra uma base-fantasma do mesmo nível do seu Núcleo. Vale menos: vitória +4 a +8 🏆, derrota −3 🏆."
   ],
   "balanceOverridesUrl": "https://raw.githubusercontent.com/SturtEw/necromaquina-nexus-2184/main/patches/balance_v1.json",
   "maintenanceMode": false,

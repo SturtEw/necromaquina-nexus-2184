@@ -24,6 +24,12 @@ O antigo código de amigo (`NXB1-…`) saiu da interface; agora o Batalhar Onlin
 
 A base que os outros atacam é o **layout Em Uso** (Centro de Edição de Layouts).
 
+## Busca por nível e bases-fantasma (1.18.6)
+- A busca só considera colônias com **Núcleo ±1** do seu e troféus na faixa atual (a faixa começa em ±150 e dobra até ±1000).
+- Sem ninguém na faixa e com faixa **≥ ±300**, o servidor devolve uma **base-fantasma** (`public.bot_bases`) do mesmo nível do Núcleo: 6 por nível, geradas por `tools/gen_bot_bases.py` respeitando `BUILD_LIMITS`.
+- Contra bot: vitória +4/+6/+8 🏆 (1/2/3★), derrota −3 🏆; sem escudo, trava ou alerta. A tabela `bot_bases` não é legível pelo cliente; só as funções a usam.
+- Para atualizar o servidor: rode `supabase/arena_v5.sql` e depois `supabase/bots.sql` no SQL Editor (os dois são idempotentes).
+
 ## Ligar o servidor (uma vez, cerca de 10 minutos)
 1. Crie um projeto gratuito em **supabase.com** (região *South America (São Paulo)*).
 2. Em **Authentication → Sign In / Providers**, ligue **Allow anonymous sign-ins**.
