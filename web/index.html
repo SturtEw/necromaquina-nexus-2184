@@ -9746,7 +9746,7 @@ inherits: false;
     // k9 • PRÉ-CARREGADOR PROGRESSIVO (estilo Clash of Clans) + OTA via GitHub
     // 5 etapas sequenciais com pausas de quadro: nada pesado é criado ao mesmo tempo.
     // =========================================================================
-    const NM_CLIENT_VERSION = '1.17.5';
+    const NM_CLIENT_VERSION = '1.17.6';
     const NM_REPO = 'SturtEw/necromaquina-nexus-2184';
     const NM_OTA_URL = `https://raw.githubusercontent.com/${NM_REPO}/main/version.json`;
     const NM_RELEASES_URL = `https://github.com/${NM_REPO}/releases/latest`;
@@ -13612,6 +13612,17 @@ inherits: false;
     // ---------- cache de desenho vetorial (rasteriza uma vez por faixa de zoom, depois só blit) ----------
     function nmVcZ() { const Z = Math.max(0.25, camZoom * RENDER_DPR); return Math.pow(2, Math.round(Math.log2(Z) * 4) / 4); }
     function nmVcBuild(ax, ay, box, fn, world, Z) {
+      if (NMVC.fast) {   // k39
+        const b = box, W = Math.ceil((b[2] - b[0]) * Z) + 4, H = Math.ceil((b[3] - b[1]) * Z) + 4;
+        if (W * H > 3.2e6 || W < 1 || H < 1) return null;
+        const c = document.createElement('canvas'); c.width = W; c.height = H;
+        const g = c.getContext('2d');
+        g.setTransform(Z, 0, 0, Z, 2 - b[0] * Z, 2 - b[1] * Z); if (world) g.translate(-ax, -ay);
+        const real = ctx; NMVC.bake = true;
+        try { ctx = g; fn(); } catch (err) { return null; } finally { ctx = real; NMVC.bake = false; }
+        NMVC.fastN = (NMVC.fastN || 0) + 1;
+        return { c, Z, ox: b[0] - 2 / Z, oy: b[1] - 2 / Z, w: W / Z, h: H / Z, px: W * H, used: 0 };
+      }
       let b = box.slice();
       for (let attempt = 0; attempt < 2; attempt++) {
         const W = Math.ceil((b[2] - b[0]) * Z) + 4, H = Math.ceil((b[3] - b[1]) * Z) + 4;
@@ -13643,9 +13654,13 @@ inherits: false;
       if (NMVC.off || NMVC.bake) return false;
       const Z = nmVcZ(); let e = NMVC.m.get(key);
       if (!e || (nmVcStale(e, Z) && performance.now() - NMB.zoomAt > 350 && performance.now() - NMDR.at > 1500)) {
-        if (NMVC.budget > 0) {
-          NMVC.budget--; NMVC.builds++;
-          const ne = nmVcBuild(ax, ay, box, fn, world, Z);
+        if (NMVC.msFr !== NMZ.frames) { NMVC.msFr = NMZ.frames; NMVC.msF = 0; NMVC.nF = 0; }
+        if (NMVC.budget > 0 && (NMVC.nF === 0 || NMVC.msF < 3)) {
+          NMVC.budget--; NMVC.builds++; NMVC.nF++;
+          const t39 = performance.now();
+          NMVC.fast = typeof key === 'string' && (key.startsWith('W3|') || key.startsWith('SF|') || (key.charCodeAt(0) === 75 && key.charCodeAt(1) >= 48 && key.charCodeAt(1) <= 57));
+          let ne; try { ne = nmVcBuild(ax, ay, box, fn, world, Z); } finally { NMVC.fast = false; }
+          NMVC.msF += performance.now() - t39;
           if (ne) { if (e) { NMVC.px -= e.px; if (e.c) nmVcFree(e.c); } e = ne; NMVC.m.set(key, e); NMVC.px += e.px; nmVcEvict(); }
         }
         if (!e) return false;
@@ -15429,7 +15444,7 @@ inherits: false;
     { const _vd29 = nmVcDraw; nmVcDraw = function (key) {
         if (typeof key === 'string' && key.charCodeAt(0) === 87 && key.startsWith('W3|')) {   // 'W'
           if (NMWB.fr !== NMZ.frames) { NMWB.fr = NMZ.frames; NMWB.n = 0; }
-          const saved = NMVC.budget, b0 = NMVC.builds; NMVC.budget = NMWB.n < 2 ? 20 : 0;
+          const saved = NMVC.budget, b0 = NMVC.builds; NMVC.budget = NMWB.n < 6 ? 20 : 0;
           try { return _vd29.apply(this, arguments); } finally { if (NMVC.builds > b0) NMWB.n++; NMVC.budget = saved; }
         }
         return _vd29.apply(this, arguments);
@@ -15866,6 +15881,13 @@ inherits: false;
     { const _pr38 = window.nmPerfReport; window.nmPerfReport = function () {
         const r = _pr38.apply(this, arguments);
         try { r.picos = `${NMPK.n} quadros >40 ms • chão ${NMPK.bake} • bitmaps ${NMPK.vc} • atlas cena ${NMPK.sa} • atlas vetorial ${NMPK.va} • fatia cenário ${NMPK.fatia} • sem causa conhecida ${NMPK.nada}`; } catch (e) { }
+        return r;
+      }; }
+
+    // ---------- k39 (1.17.6): relatório da montagem de bitmaps ----------
+    { const _pr39 = window.nmPerfReport; window.nmPerfReport = function () {
+        const r = _pr39.apply(this, arguments);
+        try { r.bitmaps_rapidos = NMVC.fastN || 0; } catch (e) { }
         return r;
       }; }
 

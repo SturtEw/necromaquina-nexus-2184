@@ -1,9 +1,10 @@
 {
-  "version": "1.17.5",
+  "version": "1.17.6",
   "minClientVersion": "1.0.0",
   "patchNotesPT": [
-    "🧊 Menos travadas ao arrastar a câmera: o chão é refeito na hora, mas o cenário parado (placas, estacas, turbinas…) é montado aos poucos, no máximo 4 ms por quadro e só com a câmera parada. Antes tudo saía num quadro só (~113 ms).",
-    "🔬 Relatório ganhou o campo 'picos': quantos quadros passaram de 40 ms e o que aconteceu em cada um."
+    "🧱 Muralhas, peças animadas do cenário e bandeiras agora montam a imagem pronta direto na placa de vídeo, sem ler os pixels de volta. Montar ficou bem mais barato e as muralhas aparecem com a luz muito mais rápido.",
+    "⏱️ As outras imagens prontas do cenário respeitam um teto de ~3 ms de montagem por quadro, para não travar.",
+    "🔬 Relatório ganhou 'bitmaps_rapidos'."
   ],
   "balanceOverridesUrl": "https://raw.githubusercontent.com/SturtEw/necromaquina-nexus-2184/main/patches/balance_v1.json",
   "maintenanceMode": false,

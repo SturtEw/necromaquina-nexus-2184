@@ -1,3 +1,13 @@
+## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.17.6
+
+### 🧱 Imagens do cenário sem travar
+- Relatório da 1.17.5: p95 caiu de 65 para **37 ms** e a montagem do chão de 113 para **5 ms**. Dos 179 picos, 89 vinham de bitmaps sendo refeitos, e as muralhas ficavam sem a imagem pronta em 9.000 de 19.500 quadros.
+- Causa: cada imagem pronta era desenhada na CPU e depois lida pixel a pixel (`getImageData`) para cortar as bordas. Com DPR 2,64 isso custa dezenas de milissegundos nas peças grandes.
+- Muralhas, peças animadas do cenário e bandeiras já têm o tamanho conhecido, então passam a ser montadas **direto na placa de vídeo**, sem leitura de pixels. Até 6 muralhas por quadro (antes 2).
+- As demais imagens respeitam um teto de **~3 ms** de montagem por quadro.
+- Teste de bancada: muralhas sem a imagem pronta caíram de **57% para 17%** dos quadros e as montagens de 579 para 327.
+- Relatório ganhou `bitmaps_rapidos`.
+
 ## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.17.5
 
 ### 🧊 Câmera sem travadas
