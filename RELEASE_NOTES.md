@@ -1,3 +1,14 @@
+## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.18.5
+
+### ⚔️ Kael e Valeria com os modelos novos
+- Os dois agora usam os modelos refeitos no Blender (os mesmos da vitrine), com os pés no chão, nas 5 direções e nos 3 níveis de herói, parados, andando e atacando.
+- As cores saem com a mesma curva da Lyr nova, sem desbotar.
+- O pacote **Modelos HD** passa para a **versão 7**, com os três heróis novos em alta resolução. Atualize no quadro **Dados Extras HD**, nas configurações do perfil.
+
+### 📦 Editor de Layout: inventário com rolagem pelo dedo
+- Antes, encostar numa construção da lista já começava a arrastá-la para o mapa, então não dava para rolar a lista com o dedo; sobrava só a barrinha lateral.
+- Agora o jogo olha a direção do gesto: **para cima ou para baixo rola a lista**, **para o lado leva a estrutura ao mapa**, e um toque parado escolhe a estrutura como antes.
+
 ## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.18.4
 
 ### 💎 Lyr refeita

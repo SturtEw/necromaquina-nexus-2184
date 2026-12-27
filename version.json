@@ -1,9 +1,9 @@
 {
-  "version": "1.18.4",
+  "version": "1.18.5",
   "minClientVersion": "1.0.0",
   "patchNotesPT": [
-    "💎 Lyr refeita no Blender: corpo de cristal contínuo (sem juntas de boneco), cristais em violeta vivo com brilho interno, rosto e fragmentos em losango novos.",
-    "🦶 A Lyr agora pisa no chão (antes flutuava um pouco). Quem usa o pacote Modelos HD recebe a versão 6 do pacote com a Lyr nova."
+    "⚔️ Kael e Valeria com os modelos novos do Blender (os mesmos da vitrine), pisando no chão. O pacote Modelos HD passa para a versão 7.",
+    "📦 Editor de Layout: o inventário de construções agora rola com o dedo. Deslize para cima ou para baixo para rolar; arraste para o lado para levar a estrutura ao mapa."
   ],
   "balanceOverridesUrl": "https://raw.githubusercontent.com/SturtEw/necromaquina-nexus-2184/main/patches/balance_v1.json",
   "maintenanceMode": false,

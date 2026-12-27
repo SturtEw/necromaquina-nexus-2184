@@ -1,16 +1,18 @@
-# Lyr v3 (Blender, corpo contínuo com esqueleto): troca só os quadros HERO_LYR nos dois atlas.
+# Heróis refeitos no Blender: troca só os quadros U:<HERO>:* nos dois atlas (1.18.4 Lyr; 1.18.5 Kael e Valeria).
 #   - HD: copia packs/sprites_hd_v5 → v6, acrescenta uma página nm_u_N.webp com a Lyr e repõe as chaves U:HERO_LYR:*
 #   - padrão: acrescenta web/nm_sprites/nm_u_N.webp (escala 0,5) e atualiza o manifesto embutido no index.html
 #   - packs/index.json: sprites_hd ver 6
-# uso: python3 tools/patch_lyr_v3.py <pasta com units_HERO_LYR.json e PNGs>
+# uso: python3 tools/patch_lyr_v3.py <ver_origem> <ver_destino> <pasta com units_<HERO>.json e PNGs> [mais pastas...]
+#   1.18.4: python3 tools/patch_lyr_v3.py 5 6 bake_lyr
+#   1.18.5: python3 tools/patch_lyr_v3.py 6 7 bake_kael bake_valeria   (uma página nova por herói)
 import json, os, sys, shutil
 from PIL import Image
 
-BAKE = sys.argv[1]
+V_SRC, V_DST = int(sys.argv[1]), int(sys.argv[2])
+BAKES = sys.argv[3:]
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HTML = os.path.join(REPO, 'web', 'index.html')
 PAGE = 2048
-UNIT = 'HERO_LYR'
 
 
 def crop(path):
@@ -19,15 +21,18 @@ def crop(path):
     return (im.crop(bb), bb) if bb else (None, None)
 
 
-def collect():
-    data = json.load(open(os.path.join(BAKE, 'units_%s.json' % UNIT), encoding='utf-8'))
+def collect(BAKE):
+    import glob
+    js = glob.glob(os.path.join(BAKE, 'units_*.json')); assert len(js) == 1, js
+    UNIT = os.path.basename(js[0])[6:-5]
+    data = json.load(open(js[0], encoding='utf-8'))
     items = []
     for uk, v in data.items():
         for key, f in v['frames'].items():
             im, bb = crop(os.path.join(BAKE, f['f']))
             assert im is not None, f['f']
             items.append((key, im, bb[0] - f['ax'], bb[1] - f['ay'], f['mz'] or [0, 0]))
-    return items
+    return UNIT, items
 
 
 def pack_page(items, s, page_idx):
@@ -47,7 +52,7 @@ def pack_page(items, s, page_idx):
     return page.crop((0, 0, PAGE, maxy)), atlas
 
 
-def apply(man, page, atlas, out_dir):
+def apply(man, page, atlas, out_dir, UNIT):
     idx = len(man['files_u'])
     fn = 'nm_u_%d.webp' % idx
     assert all(e[0] == idx for e in atlas.values())
@@ -61,23 +66,23 @@ def apply(man, page, atlas, out_dir):
     return fn
 
 
-items = collect()
-print('quadros', len(items))
+sets = [collect(b) for b in BAKES]
+print('quadros', [(u, len(it)) for u, it in sets])
 
-# ---------- HD (pacote v6) ----------
-src, dst = os.path.join(REPO, 'packs', 'sprites_hd_v5'), os.path.join(REPO, 'packs', 'sprites_hd_v6')
+# ---------- HD (pacote novo) ----------
+src, dst = os.path.join(REPO, 'packs', 'sprites_hd_v%d' % V_SRC), os.path.join(REPO, 'packs', 'sprites_hd_v%d' % V_DST)
 if os.path.exists(dst): shutil.rmtree(dst)
 shutil.copytree(src, dst)
 man = json.load(open(os.path.join(dst, 'manifest.json'), encoding='utf-8'))
-page, atlas = pack_page(items, 1, len(man['files_u']))
-fn = apply(man, page, atlas, dst)
+for UNIT, items in sets:
+    page, atlas = pack_page(items, 1, len(man['files_u']))
+    print('HD', UNIT, apply(man, page, atlas, dst, UNIT), page.size)
 json.dump(man, open(os.path.join(dst, 'manifest.json'), 'w'), separators=(',', ':'))
-print('HD', fn, page.size)
 
 idx = json.load(open(os.path.join(REPO, 'packs', 'index.json'), encoding='utf-8'))
 for p in idx['packs']:
     if p['id'] == 'sprites_hd':
-        p['ver'] = 6; p['base'] = 'packs/sprites_hd_v6/'
+        p['ver'] = V_DST; p['base'] = 'packs/sprites_hd_v%d/' % V_DST
         names = ['manifest.json'] + man['files_b'] + man['files_u'] + man.get('files_s', [])
         p['files'] = [{'p': n, 'b': os.path.getsize(os.path.join(dst, n)), 't': 'application/json' if n.endswith('.json') else 'image/webp'} for n in names]
         if 'bytes' in p: p['bytes'] = sum(f['b'] for f in p['files'])
@@ -88,8 +93,8 @@ html = open(HTML, encoding='utf-8').read()
 tag = 'window.NM_SPRITE_MANIFEST = '
 i = html.index(tag) + len(tag)
 man_s, end = json.JSONDecoder().raw_decode(html[i:])
-page, atlas = pack_page(items, 0.5, len(man_s['files_u']))
-fn = apply(man_s, page, atlas, os.path.join(REPO, 'web', 'nm_sprites'))
+for UNIT, items in sets:
+    page, atlas = pack_page(items, 0.5, len(man_s['files_u']))
+    print('padrão', UNIT, apply(man_s, page, atlas, os.path.join(REPO, 'web', 'nm_sprites'), UNIT), page.size)
 html = html[:i] + json.dumps(man_s, separators=(',', ':'), ensure_ascii=False) + html[i + end:]
 open(HTML, 'w', encoding='utf-8').write(html)
-print('padrão', fn, page.size)
