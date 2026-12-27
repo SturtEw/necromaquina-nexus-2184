@@ -1,9 +1,9 @@
 {
-  "version": "1.18.3",
+  "version": "1.18.4",
   "minClientVersion": "1.0.0",
   "patchNotesPT": [
-    "⚡ WebGL agora é o renderizador padrão. Para voltar: Configurações › Gráficos › Renderizador › Canvas 2D.",
-    "🌵 Com WebGL, as decorações paradas (placas, estacas, pedras, árvores…) são desenhadas ao vivo pela placa de vídeo em vez de assadas no chão. Elas não somem mais ao arrastar a tela rápido."
+    "💎 Lyr refeita no Blender: corpo de cristal contínuo (sem juntas de boneco), cristais em violeta vivo com brilho interno, rosto e fragmentos em losango novos.",
+    "🦶 A Lyr agora pisa no chão (antes flutuava um pouco). Quem usa o pacote Modelos HD recebe a versão 6 do pacote com a Lyr nova."
   ],
   "balanceOverridesUrl": "https://raw.githubusercontent.com/SturtEw/necromaquina-nexus-2184/main/patches/balance_v1.json",
   "maintenanceMode": false,

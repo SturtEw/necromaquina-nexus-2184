@@ -1,3 +1,15 @@
+## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.18.4
+
+### 💎 Lyr refeita
+- Modelo novo no Blender, seguindo a folha de referência: corpo de cristal **contínuo** (sem as juntas em bola), braços e pernas mais finos e quadril um pouco mais largo.
+- Os braços e as pernas se dobram com o corpo junto nas animações de andar e atacar, sem abrir costuras.
+- Cristais em violeta vivo com brilho interno, que contrastam com o corpo lilás-escuro e continuam legíveis no zoom do jogo.
+- Olhos maiores, orelhas mais longas, rosado nas bochechas e fragmentos flutuantes em losango.
+- Os pés ficam no chão (antes ela flutuava um pouco).
+
+### 📦 Pacote Modelos HD
+- O pacote passa para a **versão 6**, com a Lyr nova em alta resolução. Quem já tem o pacote verá a atualização no quadro **Dados Extras HD**, nas configurações do perfil.
+
 ## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.18.3
 
 ### ⚡ WebGL é o padrão
