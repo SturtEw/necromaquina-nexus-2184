@@ -1,9 +1,9 @@
 {
-  "version": "1.18.1",
+  "version": "1.18.2",
   "minClientVersion": "1.0.0",
   "patchNotesPT": [
-    "🧪 WebGL experimental corrigido: os vértices de cada quadro vão para a placa de vídeo de uma vez só. Na 1.18.0 iam lote por lote (354 por quadro) e o celular parava a cada envio, caindo para 13 FPS.",
-    "Texturas não são mais reenviadas no meio do quadro. O padrão continua Canvas 2D."
+    "🧪 WebGL etapa 2: o quadro inteiro sai em 1 lote em vez de ~350. Brilhos, pontos e imagens pequenas ficam num atlas único na placa de vídeo, até 8 texturas por lote, e o brilho aditivo usa a mesma mistura das imagens normais.",
+    "O padrão continua Canvas 2D. Ligue em Configurações › Gráficos › Renderizador › WebGL."
   ],
   "balanceOverridesUrl": "https://raw.githubusercontent.com/SturtEw/necromaquina-nexus-2184/main/patches/balance_v1.json",
   "maintenanceMode": false,

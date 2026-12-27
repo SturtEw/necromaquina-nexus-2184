@@ -1,3 +1,14 @@
+## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.18.2
+
+### 🧪 WebGL etapa 2: o quadro inteiro em 1 lote
+- Teste da 1.18.1: o WebGL segurou **61 FPS em todas as chaves** do teste automático, mesmo com 28% mais pixels, enquanto o Canvas 2D caía para 45–50. Os picos caíram de 314 para 171.
+- Mesmo assim, cada quadro ia em ~350 lotes para a GPU, com 205 texturas.
+- **Atlas único na GPU** para imagens de até 256 px (brilhos, pontos, bitmaps avulsos): vira uma textura só.
+- **Até 8 texturas por lote**: cada vértice diz de qual textura lê, então prédios, muralhas, cenário e brilhos cabem no mesmo lote.
+- **Brilho aditivo sem trocar a mistura**: com alfa pré-multiplicado, o brilho soma cor sem cobrir o que está embaixo. Isso também corrige um leve escurecimento que o modo aditivo antigo causava na camada.
+- Teste de bancada: **224 → 1 lote por quadro**, imagem igual à do Canvas 2D.
+- Próxima etapa: passar o chão e as sombras para a GPU juntos, eliminando a camada 2D de baixo.
+
 ## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.18.1
 
 ### 🧪 WebGL experimental: correção da queda para 13 FPS

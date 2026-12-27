@@ -9755,7 +9755,7 @@ inherits: false;
     // k9 • PRÉ-CARREGADOR PROGRESSIVO (estilo Clash of Clans) + OTA via GitHub
     // 5 etapas sequenciais com pausas de quadro: nada pesado é criado ao mesmo tempo.
     // =========================================================================
-    const NM_CLIENT_VERSION = '1.18.1';
+    const NM_CLIENT_VERSION = '1.18.2';
     const NM_REPO = 'SturtEw/necromaquina-nexus-2184';
     const NM_OTA_URL = `https://raw.githubusercontent.com/${NM_REPO}/main/version.json`;
     const NM_RELEASES_URL = `https://github.com/${NM_REPO}/releases/latest`;
@@ -15934,7 +15934,26 @@ inherits: false;
     }
     window.nmGlToggle = nmGlToggle;
     function nmGHide() { if (NMG.cv) NMG.cv.style.display = 'none'; if (NMG.ov) NMG.ov.style.display = 'none'; }
-    const NMG_MAXQ = 16000;
+    const NMG_MAXQ = 16000, NMG_AS = 2048, NMG_SMALL = 256;
+    // 1.18.2: atlas único na GPU para imagens até 256 px (brilhos, pontos, bitmaps avulsos) → menos lotes e texturas
+    function nmGAtlasReset() {
+      const gl = NMG.gl;
+      if (!NMG.at) { NMG.at = { tex: gl.createTexture(), x: 2, y: 2, rowH: 0, n: 0, resets: 0 };
+        gl.bindTexture(gl.TEXTURE_2D, NMG.at.tex);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      } else { NMG.at.resets++; NMG.tex.forEach((T, k) => { if (T.at) { NMG.tex.delete(k); NMG.texN--; } }); }
+      gl.bindTexture(gl.TEXTURE_2D, NMG.at.tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, NMG_AS, NMG_AS, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);   // zera (bordas transparentes)
+      Object.assign(NMG.at, { x: 2, y: 2, rowH: 0, n: 0 }); NMG.atFull = false;
+    }
+    function nmGAtlasAlloc(w, h) {
+      const A = NMG.at;
+      if (A.x + w + 2 > NMG_AS) { A.x = 2; A.y += A.rowH + 2; A.rowH = 0; }
+      if (A.y + h + 2 > NMG_AS) return null;
+      const r = [A.x, A.y]; A.x += w + 2; if (h > A.rowH) A.rowH = h; A.n++;
+      return r;
+    }
     function nmGInit() {
       if (NMG.ok !== null) return NMG.ok;
       try {
@@ -15946,20 +15965,31 @@ inherits: false;
         const sh = (t, src) => { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
         const pr = gl.createProgram();
         gl.attachShader(pr, sh(gl.VERTEX_SHADER, `#version 300 es
-          layout(location=0) in vec2 p; layout(location=1) in vec2 t; layout(location=2) in float a;
-          uniform vec2 res; out vec2 vt; out float va;
-          void main(){ vt=t; va=a; gl_Position=vec4(p.x/res.x*2.0-1.0, 1.0-p.y/res.y*2.0, 0.0, 1.0); }`));
+          layout(location=0) in vec2 p; layout(location=1) in vec2 t; layout(location=2) in float a; layout(location=3) in float ti;
+          uniform vec2 res; out vec2 vt; out float va; flat out int vi;
+          void main(){ vt=t; va=a; vi=int(ti+0.5); gl_Position=vec4(p.x/res.x*2.0-1.0, 1.0-p.y/res.y*2.0, 0.0, 1.0); }`));
         gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, `#version 300 es
-          precision mediump float; in vec2 vt; in float va; uniform sampler2D tx; out vec4 o;
-          void main(){ o = texture(tx, vt) * va; }`));
+          precision mediump float; in vec2 vt; in float va; flat in int vi; out vec4 o;
+          uniform sampler2D t0, t1, t2, t3, t4, t5, t6, t7;
+          void main(){
+            vec4 c;
+            if (vi < 4) { if (vi < 2) c = vi == 0 ? texture(t0, vt) : texture(t1, vt); else c = vi == 2 ? texture(t2, vt) : texture(t3, vt); }
+            else { if (vi < 6) c = vi == 4 ? texture(t4, vt) : texture(t5, vt); else c = vi == 6 ? texture(t6, vt) : texture(t7, vt); }
+            c *= abs(va);
+            if (va < 0.0) c.a = 0.0;   // aditivo ('lighter') com a mesma mistura: cor soma, alfa não cobre
+            o = c;
+          }`));
         gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
         gl.useProgram(pr); NMG.uRes = gl.getUniformLocation(pr, 'res');
+        for (let i = 0; i < 8; i++) gl.uniform1i(gl.getUniformLocation(pr, 't' + i), i);
         const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
-        NMG.vb = new Float32Array(NMG_MAXQ * 4 * 5);
+        NMG.vb = new Float32Array(NMG_MAXQ * 4 * 6);
         const vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, NMG.vb.byteLength, gl.DYNAMIC_DRAW);
-        gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 20, 0);
-        gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 20, 8);
-        gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 1, gl.FLOAT, false, 20, 16);
+        gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 24, 0);
+        gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 24, 8);
+        gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 1, gl.FLOAT, false, 24, 16);
+        gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 1, gl.FLOAT, false, 24, 20);
+        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
         const ib = new Uint16Array(NMG_MAXQ * 6);
         for (let i = 0, v = 0; i < ib.length; i += 6, v += 4) { ib[i] = v; ib[i + 1] = v + 1; ib[i + 2] = v + 2; ib[i + 3] = v + 1; ib[i + 4] = v + 3; ib[i + 5] = v + 2; }
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ib, gl.STATIC_DRAW);
@@ -16013,13 +16043,29 @@ inherits: false;
       let T = NMG.tex.get(img);
       if (T && T.bad) return null;
       const ver = img.__nmv | 0;
-      if (!T) { T = { tex: gl.createTexture(), ver: -1, w: 0, h: 0, ups: 0, t0: NMZ.frames, used: 0 }; NMG.tex.set(img, T); NMG.texN++; }
-      if (T.ver !== ver || T.w !== w || T.h !== h) {
+      if (!T) {
+        const small = w <= NMG_SMALL && h <= NMG_SMALL;
+        T = { tex: small ? NMG.at.tex : gl.createTexture(), at: small, ox: 0, oy: 0, aw: w, ah: h, ver: -1, w: 0, h: 0, ups: 0, t0: NMZ.frames, used: 0 };
+        NMG.tex.set(img, T); NMG.texN++;
+      }
+      if (T.at && (T.ver !== ver || T.w !== w || T.h !== h)) {
+        if (T.ver !== -1 && (NMG.upA >= 24 || T.used === NMZ.frames)) return null;
+        if (T.ver === -1 || T.w !== w || T.h !== h) {
+          if (w > NMG_SMALL || h > NMG_SMALL) { NMG.tex.delete(img); NMG.texN--; return null; }   // cresceu: no próximo quadro vira textura própria
+          const r = nmGAtlasAlloc(w, h); if (!r) { NMG.atFull = true; return null; }
+          T.ox = r[0]; T.oy = r[1];
+        }
+        gl.bindTexture(gl.TEXTURE_2D, NMG.at.tex);
+        try { gl.texSubImage2D(gl.TEXTURE_2D, 0, T.ox, T.oy, gl.RGBA, gl.UNSIGNED_BYTE, img); } catch (e) { T.bad = true; NMG.bad++; return null; }
+        T.ver = ver; T.w = w; T.h = h; T.aw = T.ah = NMG_AS; T.ups++; NMG.ups++; NMG.upA++;
+        if (T.ups > 40 && NMZ.frames - T.t0 < T.ups * 4) { T.bad = true; NMG.bad++; return null; }
+      }
+      if (!T.at && (T.ver !== ver || T.w !== w || T.h !== h)) {
         if (T.ver !== -1 && (NMG.upF >= 2 || T.used === NMZ.frames)) return null;   // limite de envios / já usada neste quadro: vai em 2D
         gl.bindTexture(gl.TEXTURE_2D, T.tex);
         try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); } catch (e) { T.bad = true; NMG.bad++; return null; }
         if (T.ver === -1) { gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); }
-        T.ver = ver; T.w = w; T.h = h; T.ups++; NMG.ups++; NMG.upF++;
+        T.ver = ver; T.w = w; T.h = h; T.aw = w; T.ah = h; T.ups++; NMG.ups++; NMG.upF++;
         if (T.ups > 40 && NMZ.frames - T.t0 < T.ups * 4) { T.bad = true; NMG.bad++; return null; }   // muda quase todo quadro: fica no 2D
       }
       T.used = NMZ.frames;
@@ -16040,35 +16086,37 @@ inherits: false;
       else return false;
       if (!(sw > 0 && sh > 0)) return false;
       if (NMG.q >= NMG_MAXQ) nmGSubmit();
-      if (T.tex !== NMG.curTex || bl !== NMG.curBl) { nmGCut(); NMG.curTex = T.tex; NMG.curBl = bl; NMG.bs = NMG.q; }
-      const M = NMG.m, u0 = sx / T.w, v0 = sy / T.h, u1 = (sx + sw) / T.w, v1 = (sy + sh) / T.h;
-      const x1 = dx + dw, y1 = dy + dh, V = NMG.vb; let i = NMG.q * 20;
-      V[i++] = M[0] * dx + M[2] * dy + M[4]; V[i++] = M[1] * dx + M[3] * dy + M[5]; V[i++] = u0; V[i++] = v0; V[i++] = al;
-      V[i++] = M[0] * x1 + M[2] * dy + M[4]; V[i++] = M[1] * x1 + M[3] * dy + M[5]; V[i++] = u1; V[i++] = v0; V[i++] = al;
-      V[i++] = M[0] * dx + M[2] * y1 + M[4]; V[i++] = M[1] * dx + M[3] * y1 + M[5]; V[i++] = u0; V[i++] = v1; V[i++] = al;
-      V[i++] = M[0] * x1 + M[2] * y1 + M[4]; V[i++] = M[1] * x1 + M[3] * y1 + M[5]; V[i++] = u1; V[i++] = v1; V[i++] = al;
+      let ti = NMG.bt.indexOf(T.tex);
+      if (ti < 0) { if (NMG.bt.length >= 8) nmGCut(); ti = NMG.bt.length; NMG.bt.push(T.tex); }
+      const aa = bl === 1 ? -al : al;
+      const M = NMG.m, u0 = (T.ox + sx) / T.aw, v0 = (T.oy + sy) / T.ah, u1 = (T.ox + sx + sw) / T.aw, v1 = (T.oy + sy + sh) / T.ah;
+      const x1 = dx + dw, y1 = dy + dh, V = NMG.vb; let i = NMG.q * 24;
+      V[i++] = M[0] * dx + M[2] * dy + M[4]; V[i++] = M[1] * dx + M[3] * dy + M[5]; V[i++] = u0; V[i++] = v0; V[i++] = aa; V[i++] = ti;
+      V[i++] = M[0] * x1 + M[2] * dy + M[4]; V[i++] = M[1] * x1 + M[3] * dy + M[5]; V[i++] = u1; V[i++] = v0; V[i++] = aa; V[i++] = ti;
+      V[i++] = M[0] * dx + M[2] * y1 + M[4]; V[i++] = M[1] * dx + M[3] * y1 + M[5]; V[i++] = u0; V[i++] = v1; V[i++] = aa; V[i++] = ti;
+      V[i++] = M[0] * x1 + M[2] * y1 + M[4]; V[i++] = M[1] * x1 + M[3] * y1 + M[5]; V[i++] = u1; V[i++] = v1; V[i++] = aa; V[i++] = ti;
       NMG.q++;
       return true;
     }
     // 1.18.1: um único envio de vértices por quadro (antes: 1 por lote → o driver do celular parava a GPU a cada lote)
     const NMG_B = [];
-    function nmGCut() { if (NMG.q > NMG.bs && NMG.curTex) NMG_B.push(NMG.bs, NMG.q - NMG.bs, NMG.curTex, NMG.curBl); NMG.bs = NMG.q; }
+    NMG.bt = [];
+    function nmGCut() { if (NMG.q > NMG.bs && NMG.bt.length) NMG_B.push(NMG.bs, NMG.q - NMG.bs, NMG.bt.slice()); NMG.bs = NMG.q; NMG.bt.length = 0; }
     function nmGSubmit() {
       nmGCut();
       if (NMG.q) {
         const gl = NMG.gl;
-        gl.bufferData(gl.ARRAY_BUFFER, NMG.vb.subarray(0, NMG.q * 20), gl.STREAM_DRAW);   // buffer novo do tamanho exato (sem esperar o anterior)
-        let bl = -1, tx = null;
-        for (let i = 0; i < NMG_B.length; i += 4) {
-          const t = NMG_B[i + 2], b = NMG_B[i + 3];
-          if (t !== tx) { gl.bindTexture(gl.TEXTURE_2D, t); tx = t; }
-          if (b !== bl) { if (b === 1) gl.blendFunc(gl.ONE, gl.ONE); else gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); bl = b; }
+        gl.bufferData(gl.ARRAY_BUFFER, NMG.vb.subarray(0, NMG.q * 24), gl.STREAM_DRAW);   // buffer novo do tamanho exato (sem esperar o anterior)
+        for (let i = 0; i < NMG_B.length; i += 3) {
+          const ts = NMG_B[i + 2];
+          for (let u = 0; u < ts.length; u++) { gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, ts[u]); }
           gl.drawElements(gl.TRIANGLES, NMG_B[i + 1] * 6, gl.UNSIGNED_SHORT, NMG_B[i] * 12);
           NMG.draws++;
         }
+        gl.activeTexture(gl.TEXTURE0);
         NMG.quads += NMG.q;
       }
-      NMG_B.length = 0; NMG.q = 0; NMG.bs = 0; NMG.curTex = null; NMG.curBl = -1;
+      NMG_B.length = 0; NMG.q = 0; NMG.bs = 0; NMG.bt.length = 0; NMG.curTex = null; NMG.curBl = -1;
     }
     function nmGFlush() { nmGSubmit(); }
     // início da passada principal (lista por profundidade): troca o ctx para a camada de cima e liga o lote
@@ -16081,6 +16129,7 @@ inherits: false;
         for (const c of [NMG.cv, NMG.ov]) { c.width = W; c.height = H; c.style.width = canvas.style.width; c.style.height = canvas.style.height; c.style.display = 'block'; }
         const r = canvas.getBoundingClientRect(); for (const c of [NMG.cv, NMG.ov]) { c.style.left = r.left + 'px'; c.style.top = r.top + 'px'; }
       }
+      if (!NMG.at || NMG.atFull) nmGAtlasReset();
       gl.viewport(0, 0, W, H); gl.uniform2f(NMG.uRes, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       const o = NMG.octx, P = CanvasRenderingContext2D.prototype;
       P.setTransform.call(o, 1, 0, 0, 1, 0, 0); P.clearRect.call(o, 0, 0, W, H);
@@ -16088,7 +16137,7 @@ inherits: false;
       o.globalAlpha = 1; o.globalCompositeOperation = 'source-over'; o.filter = 'none'; o.shadowBlur = 0;
       o.imageSmoothingEnabled = ctx.imageSmoothingEnabled;
       o.setTransform(ctx.getTransform());
-      NMG.real = ctx; ctx = o; NMG.act = true; NMG.upF = 0; NMG.fb = 0; NMG.quads = 0; NMG.draws = 0; NMG.curTex = null; NMG.curBl = -1; NMG.q = 0; NMG.bs = 0; NMG_B.length = 0;
+      NMG.real = ctx; ctx = o; NMG.act = true; NMG.upF = 0; NMG.fb = 0; NMG.quads = 0; NMG.draws = 0; NMG.curTex = null; NMG.curBl = -1; NMG.q = 0; NMG.bs = 0; NMG_B.length = 0; NMG.bt.length = 0; NMG.upA = 0;
       return true;
     }
     // fim da passada principal: envia o lote; o resto do quadro continua na camada de cima
@@ -16098,7 +16147,7 @@ inherits: false;
       NMG.lq = NMG.quads; NMG.ld = NMG.draws; NMG.lfb = NMG.fb;
       if (NMZ.frames - NMG.sweepAt > 300) {      // texturas sem uso há ~10 s: libera
         NMG.sweepAt = NMZ.frames;
-        NMG.tex.forEach((T, k) => { if (NMZ.frames - T.used > 600) { NMG.gl.deleteTexture(T.tex); NMG.tex.delete(k); NMG.texN--; } });
+        NMG.tex.forEach((T, k) => { if (NMZ.frames - T.used > 600) { if (!T.at) NMG.gl.deleteTexture(T.tex); NMG.tex.delete(k); NMG.texN--; } });
       }
     }
     function nmGFinish() { if (NMG.act) nmGEnd(); if (NMG.real && ctx === NMG.octx) ctx = NMG.real; }
@@ -16111,7 +16160,7 @@ inherits: false;
         const r = _pr41.apply(this, arguments);
         try {
           r.webgl = NMG.ok === false ? 'indisponível: ' + NMG.err : !nmGlWant() ? 'desligado' :
-            `ligado • ${NMG.lq} imagens em ${NMG.ld} lotes/quadro • ${NMG.lfb} em 2D • ${NMG.texN} texturas • ${NMG.ups} envios • ${NMG.bad} fora`;
+            `ligado • ${NMG.lq} imagens em ${NMG.ld} lotes/quadro • ${NMG.lfb} em 2D • ${NMG.texN} imagens (${NMG.at ? NMG.at.n : 0} no atlas, ${NMG.at ? NMG.at.resets : 0} reinícios) • ${NMG.ups} envios • ${NMG.bad} fora`;
         } catch (e) { }
         return r;
       }; }

@@ -1,5 +1,5 @@
 # k42 (1.18.1): WebGL com um único envio de vértices por quadro. O código fica em tools/k41_webgl.js;
-# este script troca o bloco k41 já inserido em web/index.html pela versão atual do arquivo e sobe a versão.
+# este script troca o bloco k41 já inserido em web/index.html pela versão atual do arquivo e sobe a versão (1.18.1; na 1.18.2 a versão foi trocada à mão para 1.18.2).
 import sys, os
 p = sys.argv[1] if len(sys.argv) > 1 else 'web/index.html'
 h = open(p, encoding='utf-8').read()
