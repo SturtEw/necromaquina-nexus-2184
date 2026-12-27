@@ -1,4 +1,4 @@
-    // ---------- k41 (1.18.0): Renderizador WebGL experimental — etapa 1: imagens da passada principal em lote na GPU ----------
+    // ---------- k41 (1.18.0/1.18.1): Renderizador WebGL experimental — etapa 1: imagens da passada principal em lote na GPU ----------
     // Camadas (de baixo para cima): canvas 2D do jogo (fundo + chão + sombras) → canvas WebGL (todas as imagens dos prédios,
     // muralhas, unidades, cenário pronto e brilhos, na ordem de profundidade) → canvas 2D de cima (linhas, formas, barras de vida,
     // seleção e o resto da passada). Desligado por padrão: Configurações › Gráficos › Renderizador, ou chave "gl" do teste A/B.
@@ -14,7 +14,7 @@
     }
     window.nmGlToggle = nmGlToggle;
     function nmGHide() { if (NMG.cv) NMG.cv.style.display = 'none'; if (NMG.ov) NMG.ov.style.display = 'none'; }
-    const NMG_MAXQ = 8192;
+    const NMG_MAXQ = 16000;
     function nmGInit() {
       if (NMG.ok !== null) return NMG.ok;
       try {
@@ -95,8 +95,7 @@
       const ver = img.__nmv | 0;
       if (!T) { T = { tex: gl.createTexture(), ver: -1, w: 0, h: 0, ups: 0, t0: NMZ.frames, used: 0 }; NMG.tex.set(img, T); NMG.texN++; }
       if (T.ver !== ver || T.w !== w || T.h !== h) {
-        if (NMG.upF >= 6 && T.ver !== -1) return null;        // muitos envios neste quadro: este vai em 2D
-        if (NMG.curTex === T.tex) nmGFlush();
+        if (T.ver !== -1 && (NMG.upF >= 2 || T.used === NMZ.frames)) return null;   // limite de envios / já usada neste quadro: vai em 2D
         gl.bindTexture(gl.TEXTURE_2D, T.tex);
         try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); } catch (e) { T.bad = true; NMG.bad++; return null; }
         if (T.ver === -1) { gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); }
@@ -120,7 +119,8 @@
       else if (n === 9) { sx = a1; sy = a2; sw = a3; sh = a4; dx = a5; dy = a6; dw = a7; dh = a8; }
       else return false;
       if (!(sw > 0 && sh > 0)) return false;
-      if (T.tex !== NMG.curTex || bl !== NMG.curBl || NMG.q >= NMG_MAXQ) { nmGFlush(); NMG.curTex = T.tex; NMG.curBl = bl; }
+      if (NMG.q >= NMG_MAXQ) nmGSubmit();
+      if (T.tex !== NMG.curTex || bl !== NMG.curBl) { nmGCut(); NMG.curTex = T.tex; NMG.curBl = bl; NMG.bs = NMG.q; }
       const M = NMG.m, u0 = sx / T.w, v0 = sy / T.h, u1 = (sx + sw) / T.w, v1 = (sy + sh) / T.h;
       const x1 = dx + dw, y1 = dy + dh, V = NMG.vb; let i = NMG.q * 20;
       V[i++] = M[0] * dx + M[2] * dy + M[4]; V[i++] = M[1] * dx + M[3] * dy + M[5]; V[i++] = u0; V[i++] = v0; V[i++] = al;
@@ -130,15 +130,27 @@
       NMG.q++;
       return true;
     }
-    function nmGFlush() {
-      if (!NMG.q) return;
-      const gl = NMG.gl;
-      gl.bindTexture(gl.TEXTURE_2D, NMG.curTex);
-      if (NMG.curBl === 1) gl.blendFunc(gl.ONE, gl.ONE); else gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      gl.bufferSubData(gl.ARRAY_BUFFER, 0, NMG.vb, 0, NMG.q * 20);
-      gl.drawElements(gl.TRIANGLES, NMG.q * 6, gl.UNSIGNED_SHORT, 0);
-      NMG.draws++; NMG.quads += NMG.q; NMG.q = 0;
+    // 1.18.1: um único envio de vértices por quadro (antes: 1 por lote → o driver do celular parava a GPU a cada lote)
+    const NMG_B = [];
+    function nmGCut() { if (NMG.q > NMG.bs && NMG.curTex) NMG_B.push(NMG.bs, NMG.q - NMG.bs, NMG.curTex, NMG.curBl); NMG.bs = NMG.q; }
+    function nmGSubmit() {
+      nmGCut();
+      if (NMG.q) {
+        const gl = NMG.gl;
+        gl.bufferData(gl.ARRAY_BUFFER, NMG.vb.subarray(0, NMG.q * 20), gl.STREAM_DRAW);   // buffer novo do tamanho exato (sem esperar o anterior)
+        let bl = -1, tx = null;
+        for (let i = 0; i < NMG_B.length; i += 4) {
+          const t = NMG_B[i + 2], b = NMG_B[i + 3];
+          if (t !== tx) { gl.bindTexture(gl.TEXTURE_2D, t); tx = t; }
+          if (b !== bl) { if (b === 1) gl.blendFunc(gl.ONE, gl.ONE); else gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); bl = b; }
+          gl.drawElements(gl.TRIANGLES, NMG_B[i + 1] * 6, gl.UNSIGNED_SHORT, NMG_B[i] * 12);
+          NMG.draws++;
+        }
+        NMG.quads += NMG.q;
+      }
+      NMG_B.length = 0; NMG.q = 0; NMG.bs = 0; NMG.curTex = null; NMG.curBl = -1;
     }
+    function nmGFlush() { nmGSubmit(); }
     // início da passada principal (lista por profundidade): troca o ctx para a camada de cima e liga o lote
     function nmGBegin() {
       if (!nmGlWant() || NMG.act) return false;
@@ -156,13 +168,13 @@
       o.globalAlpha = 1; o.globalCompositeOperation = 'source-over'; o.filter = 'none'; o.shadowBlur = 0;
       o.imageSmoothingEnabled = ctx.imageSmoothingEnabled;
       o.setTransform(ctx.getTransform());
-      NMG.real = ctx; ctx = o; NMG.act = true; NMG.upF = 0; NMG.fb = 0; NMG.quads = 0; NMG.draws = 0; NMG.curTex = null; NMG.curBl = -1;
+      NMG.real = ctx; ctx = o; NMG.act = true; NMG.upF = 0; NMG.fb = 0; NMG.quads = 0; NMG.draws = 0; NMG.curTex = null; NMG.curBl = -1; NMG.q = 0; NMG.bs = 0; NMG_B.length = 0;
       return true;
     }
     // fim da passada principal: envia o lote; o resto do quadro continua na camada de cima
     function nmGEnd() {
       if (!NMG.act) return;
-      nmGFlush(); NMG.act = false;
+      nmGSubmit(); NMG.act = false;
       NMG.lq = NMG.quads; NMG.ld = NMG.draws; NMG.lfb = NMG.fb;
       if (NMZ.frames - NMG.sweepAt > 300) {      // texturas sem uso há ~10 s: libera
         NMG.sweepAt = NMZ.frames;

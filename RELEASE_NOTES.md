@@ -1,3 +1,12 @@
+## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.18.1
+
+### 🧪 WebGL experimental: correção da queda para 13 FPS
+- Relatório da 1.18.0 com WebGL ligado: **13 FPS**, quadro de 88 ms, mas o JavaScript gastava só 11,8 ms. Ou seja, a placa de vídeo estava esperando.
+- Causa: cada um dos 354 lotes por quadro reenviava o buffer de vértices, e o driver do celular parava a GPU a cada envio.
+- Agora os vértices do quadro inteiro vão **numa única vez**, e cada lote é desenhado a partir de um trecho desse buffer.
+- Uma textura já usada no quadro não é mais reenviada no meio dele (no máximo 2 envios por quadro).
+- O padrão continua **Canvas 2D**.
+
 ## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.18.0
 
 ### 🧪 Renderizador WebGL experimental — etapa 1
