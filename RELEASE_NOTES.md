@@ -7,7 +7,12 @@
 - **Até 8 texturas por lote**: cada vértice diz de qual textura lê, então prédios, muralhas, cenário e brilhos cabem no mesmo lote.
 - **Brilho aditivo sem trocar a mistura**: com alfa pré-multiplicado, o brilho soma cor sem cobrir o que está embaixo. Isso também corrige um leve escurecimento que o modo aditivo antigo causava na camada.
 - Teste de bancada: **224 → 1 lote por quadro**, imagem igual à do Canvas 2D.
-- Próxima etapa: passar o chão e as sombras para a GPU juntos, eliminando a camada 2D de baixo.
+
+### 🔍 Zoom rápido sem bordas arrastadas
+- Durante o zoom, o jogo estica a imagem pronta do chão (com as decorações paradas) para não refazê-la a cada quadro. Ao afastar rápido, essa imagem ficava menor que a tela: as bordas mostravam um "arrasto" e as decorações de fora sumiam até o zoom parar.
+- Agora a imagem esticada só é usada quando cobre a tela inteira. Fora disso o chão é refeito na hora (desde a 1.17.5 isso custa poucos ms).
+
+- Próxima etapa do WebGL: passar o chão e as sombras para a GPU juntos, eliminando a camada 2D de baixo.
 
 ## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.18.1
 
