@@ -1,10 +1,9 @@
 {
-  "version": "1.17.4",
+  "version": "1.17.5",
   "minClientVersion": "1.0.0",
   "patchNotesPT": [
-    "🧊 Menos engasgos: quando a resolução automática baixava, todas as imagens prontas do cenário eram refeitas (~90 de uma vez). Agora a imagem maior é reaproveitada.",
-    "⚖️ Resolução automática sem gangorra: depois de baixar, só volta a subir após 60 s estável (antes 8 s, e ficava baixando e subindo).",
-    "🔬 Relatório mostra 'cache_remontagens' e 'resolucao_trocas'."
+    "🧊 Menos travadas ao arrastar a câmera: o chão é refeito na hora, mas o cenário parado (placas, estacas, turbinas…) é montado aos poucos, no máximo 4 ms por quadro e só com a câmera parada. Antes tudo saía num quadro só (~113 ms).",
+    "🔬 Relatório ganhou o campo 'picos': quantos quadros passaram de 40 ms e o que aconteceu em cada um."
   ],
   "balanceOverridesUrl": "https://raw.githubusercontent.com/SturtEw/necromaquina-nexus-2184/main/patches/balance_v1.json",
   "maintenanceMode": false,

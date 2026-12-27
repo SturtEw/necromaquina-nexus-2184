@@ -1,3 +1,11 @@
+## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.17.5
+
+### 🧊 Câmera sem travadas
+- Relatório da 1.17.4: o teste automático deu **60 FPS** na base pesada e `resolucao_trocas` 0, mas ainda havia picos (p95 65 ms) e `ultimo_bake_ms` de **113 ms** em 9 montagens do chão.
+- Causa: ao arrastar a câmera ~150 px, o chão era refeito e, junto, todo o cenário parado era redesenhado no mesmo quadro.
+- Agora o chão é refeito na hora e o cenário parado é montado **aos poucos** (no máximo 4 ms por quadro) e **só com a câmera parada**. Até terminar, ele continua desenhado normalmente.
+- Novo campo `picos` no relatório: quantos quadros passaram de 40 ms e o que aconteceu neles (chão, bitmaps, atlas, fatia do cenário ou sem causa conhecida).
+
 ## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.17.4
 
 ### 🧊 Menos engasgos
