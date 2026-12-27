@@ -1,10 +1,9 @@
 {
-  "version": "1.18.2",
+  "version": "1.18.3",
   "minClientVersion": "1.0.0",
   "patchNotesPT": [
-    "🧪 WebGL etapa 2: o quadro inteiro sai em 1 lote em vez de ~350. Brilhos, pontos e imagens pequenas ficam num atlas único na placa de vídeo, até 8 texturas por lote, e o brilho aditivo usa a mesma mistura das imagens normais.",
-    "🔍 Zoom rápido para fora: sem 'arrasto' nas bordas e sem decorações sumindo. A imagem do chão esticada só é usada quando cobre a tela inteira; fora disso o chão é refeito na hora.",
-    "O padrão continua Canvas 2D. Ligue em Configurações › Gráficos › Renderizador › WebGL."
+    "⚡ WebGL agora é o renderizador padrão. Para voltar: Configurações › Gráficos › Renderizador › Canvas 2D.",
+    "🌵 Com WebGL, as decorações paradas (placas, estacas, pedras, árvores…) são desenhadas ao vivo pela placa de vídeo em vez de assadas no chão. Elas não somem mais ao arrastar a tela rápido."
   ],
   "balanceOverridesUrl": "https://raw.githubusercontent.com/SturtEw/necromaquina-nexus-2184/main/patches/balance_v1.json",
   "maintenanceMode": false,

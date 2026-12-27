@@ -1,3 +1,14 @@
+## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.18.3
+
+### ⚡ WebGL é o padrão
+- Teste da 1.18.2 com WebGL: **60–61 FPS em todas as chaves** do teste automático, inclusive com sprites HD e DPR 2,64. O quadro sai em 1 lote para a placa de vídeo.
+- O WebGL passa a ser o renderizador padrão. Para voltar: **Configurações › Gráficos › Renderizador › Canvas 2D** (a escolha fica salva).
+
+### 🌵 Decorações sem sumir ao arrastar
+- As decorações paradas eram "assadas" na imagem do chão, que só cobre a tela mais uma margem. Ao arrastar rápido, as que entravam pela borda sumiam até o chão ser refeito. No WebGL, algumas também deixavam de aparecer depois de assadas.
+- Com WebGL, elas passam a ser desenhadas **ao vivo** a cada quadro, a partir do atlas, no mesmo lote único. Custa pouco na placa de vídeo e acaba com o sumiço.
+- No Canvas 2D continua como antes (assadas no chão).
+
 ## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.18.2
 
 ### 🧪 WebGL etapa 2: o quadro inteiro em 1 lote

@@ -4,7 +4,7 @@
     // seleção e o resto da passada). Desligado por padrão: Configurações › Gráficos › Renderizador, ou chave "gl" do teste A/B.
     var NMG = { on: false, ok: null, err: '', gl: null, cv: null, ov: null, octx: null, real: null, act: false, clip: 0,
       tex: new Map(), texN: 0, q: 0, curTex: null, curBl: -1, upF: 0, ups: 0, bad: 0, fb: 0, lq: 0, ld: 0, lfb: 0, quads: 0, draws: 0, sweepAt: 0, w: 0, h: 0 };
-    try { NMG.on = localStorage.getItem('nm_webgl') === '1'; } catch (e) { }
+    NMG.on = true; try { NMG.on = localStorage.getItem('nm_webgl') !== '0'; } catch (e) { }   // 1.18.3: WebGL é o padrão
     function nmGlWant() { return (NMG.on || !!(window.NMAB && NMAB.gl)) && NMG.ok !== false; }
     function nmGlToggle(v) {
       NMG.on = !!v; try { localStorage.setItem('nm_webgl', v ? '1' : '0'); } catch (e) { }
@@ -203,6 +203,7 @@
     function nmGBegin() {
       if (!nmGlWant() || NMG.act) return false;
       if (!nmGInit()) return false;
+      if (NMB.propsBaked) nmInvalidateBake();   // 1.18.3: no WebGL o cenário parado é desenhado ao vivo (não fica assado no chão)
       const gl = NMG.gl, W = canvas.width, H = canvas.height;
       if (NMG.w !== W || NMG.h !== H || NMG.cv.style.display === 'none') {
         NMG.w = W; NMG.h = H;
