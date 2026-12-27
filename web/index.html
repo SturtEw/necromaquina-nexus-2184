@@ -2771,6 +2771,7 @@ inherits: false;
     .le-b:disabled { opacity: .5; cursor: not-allowed; filter: grayscale(.6); }
     .le-inv { position: fixed; left: max(8px, env(safe-area-inset-left)); top: 50%; transform: translateY(-50%); z-index: 44; width: 172px; max-height: min(70vh, calc(100vh - 140px)); overflow-y: auto;
       display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 14px; background: rgba(12,10,9,.9); border: 1px solid #57534e; touch-action: pan-y; overscroll-behavior: contain; }
+    .mm-on.bot { color: #c4b5fd; }
     .le-inv-h { font: 800 11px 'Orbitron', sans-serif; color: #7df3ff; letter-spacing: .08em; display: flex; justify-content: space-between; } .le-inv-h span { color: #fde68a; }
     .le-item { position: relative; display: grid; grid-template-columns: 30px 1fr; grid-template-rows: auto auto; column-gap: 6px; align-items: center; text-align: left; padding: 7px 8px; border-radius: 10px; cursor: grab;
       border: 1px solid #44403c; background: rgba(41,37,36,.9); color: #e7e5e4; font-family: 'Rajdhani', sans-serif; touch-action: none; user-select: none; }
@@ -11056,7 +11057,7 @@ inherits: false;
           MM.busy = false; mmRender(); MM.timer = setTimeout(() => mmSearch(false), 2600); return;
         }
         const opp = pvpSanitize(Object.assign({}, r.layout, { owner: r.owner, n: r.callsign, t: r.trophies }));
-        opp.online = !!r.online; opp.ranked = true; MM.opp = opp;
+        opp.online = !!r.online; opp.ranked = true; opp.bot = !!r.bot; MM.opp = opp;   // k46
         try { nmSfx('wallChime', 0, 3); } catch (e) { }
       } catch (e) { MM.msg = '⚠️ ' + e.message; }
       MM.busy = false; mmRender();
@@ -11066,7 +11067,7 @@ inherits: false;
       MM.busy = true; mmRender();
       try {
         const r = await rkRpc('nx_start_battle', { p_defender: opp.owner, p_name: pvpName() });
-        opp.battleId = r.id; opp.defOnline = !!r.online;
+        opp.battleId = r.id; opp.defOnline = !!r.online; opp.bot = !!(r.bot || opp.bot);
         mmCancel();
         PVP.pending = opp; startTacticalRaid();
       } catch (e) { MM.busy = false; MM.msg = '⚠️ ' + e.message; MM.opp = null; mmRender(); MM.timer = setTimeout(() => mmSearch(false), 1800); }
@@ -11080,8 +11081,9 @@ inherits: false;
         const nDef = o.b.filter(r => ['TURRET', 'RAIL', 'MORTAR', 'SAM'].includes(r[0])).length, nWall = o.b.filter(r => r[0] === 'WALL').length;
         card = `<div class="mm-card found"><div class="mm-flag">🏴</div><div class="mm-info"><b>${pvpEsc(o.n)}</b>
           <small>🏆 ${o.t} • Núcleo Nv.${o.L} • ${nDef} defesas • ${nWall} muralhas • território ${o.g}×${o.g}</small>
-          <span class="mm-on ${o.online ? 'on' : ''}">${o.online ? '🟢 ONLINE — vai receber o alerta e pode assistir ao vivo' : '⚫ Offline — a defesa roda sozinha'}</span></div></div>`;
-      } else card = `<div class="mm-card"><b>${MM.busy ? 'Procurando Oponente…' : 'Varredura em andamento'}</b><small>${MM.msg ? pvpEsc(MM.msg) : `Colônias ativas e offline com ±${MM.range} 🏆 e sem Escudo Planetário.`}</small></div>`;
+          ${o.bot ? '<span class="mm-on bot">🤖 Base-fantasma (nenhum jogador do seu nível na faixa) • vitória +4 a +8 🏆, derrota −3 🏆</span>'
+                  : `<span class="mm-on ${o.online ? 'on' : ''}">${o.online ? '🟢 ONLINE — vai receber o alerta e pode assistir ao vivo' : '⚫ Offline — a defesa roda sozinha'}</span>`}</div></div>`;
+      } else card = `<div class="mm-card"><b>${MM.busy ? 'Procurando Oponente…' : 'Varredura em andamento'}</b><small>${MM.msg ? pvpEsc(MM.msg) : `Colônias com Núcleo do seu nível (±1), ±${MM.range} 🏆 e sem Escudo Planetário. Se não houver ninguém, entra uma base-fantasma 🤖.`}</small></div>`;
       box.innerHTML = `
         <div class="mm-radar ${MM.busy || !o ? 'scan' : 'lock'}"><div class="mm-sweep"></div><div class="mm-ring r1"></div><div class="mm-ring r2"></div><div class="mm-ring r3"></div>
           ${[0, 1, 2, 3, 4].map(i => `<i class="mm-blip b${i}"></i>`).join('')}${o ? '<i class="mm-target"></i>' : ''}<span class="mm-core">${lg[2]}</span></div>
@@ -11128,7 +11130,7 @@ inherits: false;
         if (opp && opp.ranked && gameMode === 'RAID' && PVP.active === opp) {
           liveStart(opp);
           const hb = document.getElementById('helperBanner');
-          if (hb) hb.innerHTML = `<span class="text-rose-300 font-bold">⚔️ BATALHA RANQUEADA</span> • ${pvpEsc(opp.n)} (🏆 ${opp.t}) • ${opp.defOnline ? '<span class="text-rose-400 font-bold">🔴 DEFENSOR ONLINE (pode assistir)</span>' : 'defensor offline'}`;
+          if (hb) hb.innerHTML = `<span class="text-rose-300 font-bold">⚔️ BATALHA RANQUEADA</span> • ${pvpEsc(opp.n)} (🏆 ${opp.t}) • ${opp.bot ? '🤖 base-fantasma • troféus reduzidos' : opp.defOnline ? '<span class="text-rose-400 font-bold">🔴 DEFENSOR ONLINE (pode assistir)</span>' : 'defensor offline'}`;
         }
         return r;
       }; }
@@ -11142,8 +11144,8 @@ inherits: false;
         const r = await rkRpc('nx_finish_battle', { p_id: opp.battleId, p_stars: stars, p_destruction: Math.round(pct) });
         state.trophies = r.trophies; saveState(); updateAllHUD();
         const lg = rkLeague(r.trophies);
-        if (box) box.innerHTML = `<div class="cp-sum-h">⚔️ BATALHA RANQUEADA</div><div class="rk-delta ${r.delta >= 0 ? 'up' : 'down'}">🏆 ${r.delta >= 0 ? '+' : ''}${r.delta} troféus • agora ${r.trophies}</div><div>${lg[2]} ${lg[1]}</div>`;
-        pushLog(stars ? 'Valeria' : 'Brix', `Batalha ranqueada contra ${opp.n}: ${stars}★ (${Math.round(pct)}%). ${r.delta >= 0 ? '+' : ''}${r.delta} troféus.`);
+        if (box) box.innerHTML = `<div class="cp-sum-h">⚔️ BATALHA RANQUEADA${opp.bot ? ' • 🤖 base-fantasma' : ''}</div><div class="rk-delta ${r.delta >= 0 ? 'up' : 'down'}">🏆 ${r.delta >= 0 ? '+' : ''}${r.delta} troféus • agora ${r.trophies}</div><div>${lg[2]} ${lg[1]}</div>`;
+        pushLog(stars ? 'Valeria' : 'Brix', `Batalha ranqueada contra ${opp.n}${opp.bot ? ' (bot)' : ''}: ${stars}★ (${Math.round(pct)}%). ${r.delta >= 0 ? '+' : ''}${r.delta} troféus.`);
       } catch (e) { if (box) box.innerHTML = `<div class="cp-sum-h">⚔️ BATALHA RANQUEADA</div><div>⚠️ Não foi possível registrar: ${pvpEsc(e.message)}</div>`; }
     };
     function rkSummaryBox() {
