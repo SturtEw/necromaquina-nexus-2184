@@ -1,10 +1,9 @@
 {
-  "version": "1.17.6",
+  "version": "1.17.7",
   "minClientVersion": "1.0.0",
   "patchNotesPT": [
-    "🧱 Muralhas, peças animadas do cenário e bandeiras agora montam a imagem pronta direto na placa de vídeo, sem ler os pixels de volta. Montar ficou bem mais barato e as muralhas aparecem com a luz muito mais rápido.",
-    "⏱️ As outras imagens prontas do cenário respeitam um teto de ~3 ms de montagem por quadro, para não travar.",
-    "🔬 Relatório ganhou 'bitmaps_rapidos'."
+    "♻️ Menos lixo de memória por quadro (-31%): o índice das muralhas e a luz de cada muralha deixam de ser recriados a cada quadro. Menos pausas da coleta de lixo do JavaScript, que eram os picos 'sem causa conhecida'.",
+    "🔬 Relatório ganhou 'heap_mb' e 'indice_muralhas'."
   ],
   "balanceOverridesUrl": "https://raw.githubusercontent.com/SturtEw/necromaquina-nexus-2184/main/patches/balance_v1.json",
   "maintenanceMode": false,

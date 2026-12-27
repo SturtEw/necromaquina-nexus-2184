@@ -1,3 +1,13 @@
+## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.17.7
+
+### ♻️ Menos lixo de memória por quadro
+- Relatório da 1.17.6: **59 FPS**, p95 34 ms, muralhas sem imagem pronta caíram para 21%. Dos picos restantes, 188 eram "sem causa conhecida".
+- Medição da memória alocada por quadro: o jogo criava ~945 KB de objetos temporários por quadro, o que força a coleta de lixo do JavaScript várias vezes por segundo.
+- O índice das muralhas era refeito a cada quadro: agora só quando alguma muralha muda.
+- A luz de cada muralha recriava chave de texto, listas e função de desenho a cada quadro: agora fica guardada por muralha e fase.
+- Resultado no teste de bancada: **945 → 655 KB por quadro** (-31%).
+- Relatório ganhou `heap_mb` e `indice_muralhas`.
+
 ## NECROMÁQUINA: O EVANGELHO DA FERRUGEM — 1.17.6
 
 ### 🧱 Imagens do cenário sem travar
